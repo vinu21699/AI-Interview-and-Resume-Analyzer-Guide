@@ -2,11 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import {
-  FileCheck, Mic, Award, TrendingUp, ArrowUpRight,
-  Code2, Target, ArrowRight, ShieldCheck,
-  ShieldAlert, Building2, AlertTriangle,
-  ChevronRight, RefreshCw, BookOpen, Check, Layout,
-  Sparkles, UploadCloud, Compass, Flame, HelpCircle
+  FileText, TrendingUp, Target, ArrowRight, ShieldCheck,
+  ShieldAlert, ChevronRight, RefreshCw, BookOpen, Check,
+  Sparkles, UploadCloud, Compass, X, CheckCircle2, AlertCircle
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -27,8 +25,6 @@ export default function Dashboard() {
   const [improvementHistory, setImprovementHistory] = useState(null);
   const [selectedCategoryModal, setSelectedCategoryModal] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [retesting, setRetesting] = useState(false);
-  const [retestResult, setRetestResult] = useState(null);
 
   useEffect(() => {
     loadDashboardData();
@@ -89,31 +85,11 @@ export default function Dashboard() {
     }
   };
 
-  const handleRunRetest = async () => {
-    if (isNewCandidate) {
-      addToast('Please complete your first assessment before running a retest.', 'warning');
-      return;
-    }
-    setRetesting(true);
-    try {
-      const res = await api.post('/readiness/retest', {
-        category: 'DSA',
-        topic: 'HashMap'
-      });
-      setRetestResult(res.data);
-      loadDashboardData();
-      addToast('Retest complete. Improvement deltas updated.', 'success');
-    } catch (err) {
-      addToast('Retest evaluation failed.', 'error');
-    } finally {
-      setRetesting(false);
-    }
-  };
+  const latestResume = stats?.latest_resume || null;
 
-  // Determine if this user is a fresh new customer without assessments
   const isNewCandidate = Boolean(
-    readinessData?.is_new_candidate ||
-    (stats && stats.total_resumes === 0 && (!improvementHistory?.snapshots || improvementHistory.snapshots.length === 0))
+    readinessData?.is_new_candidate &&
+    (!stats || stats.total_resumes === 0)
   );
 
   const readinessScore = isNewCandidate ? 0 : (readinessData?.placement_readiness ?? 0);
@@ -124,89 +100,210 @@ export default function Dashboard() {
     A: isNewCandidate ? 0 : c.score,
     fullMark: 100
   })) || [
-    { subject: 'DSA', A: 0, fullMark: 100 },
-    { subject: 'SQL', A: 0, fullMark: 100 },
-    { subject: 'Python', A: 0, fullMark: 100 },
-    { subject: 'Communication', A: 0, fullMark: 100 },
-    { subject: 'Tech Interview', A: 0, fullMark: 100 },
+    { subject: 'Resume ATS', A: 0, fullMark: 100 },
+    { subject: 'Skills & Keywords', A: 0, fullMark: 100 },
+    { subject: 'Experience & Impact', A: 0, fullMark: 100 },
     { subject: 'Projects', A: 0, fullMark: 100 },
-    { subject: 'Resume', A: 0, fullMark: 100 }
+    { subject: 'DSA Coding', A: 0, fullMark: 100 },
+    { subject: 'Tech Interview', A: 0, fullMark: 100 },
+    { subject: 'Communication', A: 0, fullMark: 100 }
   ];
 
+  const groupedSkills = latestResume?.grouped_skills || {};
+  const detectedSkillsList = Object.entries(groupedSkills).flatMap(([group, items]) =>
+    (items || []).map(skill => ({ group, skill }))
+  );
+
+  const breakdownEntries = readinessData?.breakdown ? Object.entries(readinessData.breakdown) : [];
+  const realWeaknesses = readinessData?.weaknesses || [];
+  const realStrengths = readinessData?.strengths || [];
+  const realNextSteps = readinessData?.next_steps || [];
+
+  const getScoreColor = (score) => {
+    if (score >= 75) return 'text-emerald-400';
+    if (score >= 60) return 'text-amber-400';
+    return 'text-rose-400';
+  };
+
   return (
-    <div className="p-6 sm:p-8 space-y-6 max-w-7xl mx-auto font-sans">
+    <div className="p-6 sm:p-8 space-y-6 max-w-6xl mx-auto font-sans">
       
-      {/* Header Context Bar */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+      {/* Clean Header Bar */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-mono text-[#85858b]">
-            <span>Placement readiness dashboard</span>
+            <span>Candidate workspace</span>
             <span>•</span>
             <span className="text-emerald-400">Target: {user?.preferred_job_role || 'Software Engineer'}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-medium tracking-tight text-[#ededed]">
-            Candidate assessment overview
+            Resume & readiness overview
           </h1>
         </div>
 
-        <div className="flex items-center flex-wrap gap-2.5">
-          <Link to="/resume-builder" className="btn-secondary text-xs py-1.5 flex items-center gap-1.5 text-emerald-400 border-emerald-500/30">
-            <Layout className="w-3.5 h-3.5 text-emerald-400" /> 4 Resume Templates
-          </Link>
-          <Link to="/project-defense" className="btn-secondary text-xs py-1.5 flex items-center gap-1.5">
-            <ShieldAlert className="w-3.5 h-3.5 text-purple-400" /> Project defense
-          </Link>
-          <Link to="/mock-interview" className="btn-secondary text-xs py-1.5 flex items-center gap-1.5">
-            <Mic className="w-3.5 h-3.5 text-rose-400" /> Pressure interview
-          </Link>
-          <Link to="/resume-claim-verification" className="btn-secondary text-xs py-1.5 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Verify claims
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={loadDashboardData}
+            disabled={loading}
+            className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+          <Link
+            to="/resume-analyzer"
+            className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#0f0f10] text-xs font-semibold flex items-center gap-1.5 transition-colors"
+          >
+            <UploadCloud className="w-3.5 h-3.5" />
+            <span>{latestResume ? 'Upload new resume' : 'Upload resume'}</span>
           </Link>
         </div>
       </div>
 
-      {/* Fresh New Customer Welcome Banner (Only shown if 0 assessments completed) */}
+      {/* Fresh New Customer Welcome Banner */}
       {isNewCandidate && (
-        <div className="p-5 sm:p-6 rounded-xl bg-gradient-to-r from-emerald-500/10 via-[#19191b] to-[#19191b] border border-emerald-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="p-6 rounded-xl bg-gradient-to-r from-emerald-500/10 via-[#19191b] to-[#19191b] border border-emerald-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono text-emerald-400 uppercase font-semibold">New Candidate Onboarding</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300">Fresh Account</span>
-              </div>
+              <span className="text-xs font-mono text-emerald-400 uppercase font-semibold">New Candidate Onboarding</span>
               <h2 className="text-base font-semibold text-white">Welcome, {user?.name || user?.email?.split('@')[0]}!</h2>
               <p className="text-xs text-slate-300 max-w-xl leading-relaxed">
-                Your account is fresh and ready. Upload your resume or take your first interview round below to calculate your calibrated placement readiness score.
+                Upload your resume first so we can extract your real skills, audit ATS parsability, and tailor your interview readiness dashboard.
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto">
+          <div className="flex items-center gap-2.5 shrink-0">
             <Link
               to="/resume-analyzer"
-              className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm w-full md:w-auto"
+              className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-semibold flex items-center gap-1.5 transition-colors"
             >
-              <UploadCloud className="w-3.5 h-3.5 text-black" />
+              <UploadCloud className="w-3.5 h-3.5" />
               <span>Upload first resume</span>
             </Link>
             <Link
               to="/project-defense"
-              className="px-4 py-2 rounded-lg bg-[#272727] hover:bg-[#313131] text-white text-xs font-semibold border border-white/[0.08] transition-colors flex items-center justify-center gap-1.5 w-full md:w-auto"
+              className="px-4 py-2 rounded-lg bg-[#272727] hover:bg-[#313131] text-white text-xs font-semibold border border-white/[0.08] transition-colors flex items-center gap-1.5"
             >
               <ShieldAlert className="w-3.5 h-3.5 text-purple-400" />
-              <span>Take project viva</span>
+              <span>Project defense</span>
             </Link>
           </div>
         </div>
       )}
 
-      {/* Placement Readiness Unified Scorecard */}
+      {/* SECTION 1: ACTIVE UPLOADED RESUME SUMMARY (Directly from uploaded resume) */}
+      {latestResume && (
+        <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-6 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-lg bg-[#232325] border border-white/[0.08] flex items-center justify-center text-emerald-400 shrink-0">
+                <FileText className="w-5 h-5" />
+              </div>
+              <div className="space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#85858b]">Active uploaded resume</span>
+                  {latestResume.grade && (
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-mono">
+                      {latestResume.grade}
+                    </span>
+                  )}
+                </div>
+                <h2 className="text-base font-semibold text-white font-mono break-all">
+                  {latestResume.filename}
+                </h2>
+                <p className="text-xs text-[#85858b]">
+                  ATS Score: <span className="text-white font-mono">{latestResume.ats_score}/100</span>
+                  {latestResume.total_checks_count > 0 && (
+                    <> • Checks passed: <span className="text-white font-mono">{latestResume.passed_checks_count}/{latestResume.total_checks_count}</span></>
+                  )}
+                  {stats?.total_resumes > 1 && (
+                    <> • Showing latest of {stats.total_resumes} uploads</>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <Link
+              to="/resume-analyzer"
+              className="btn-secondary text-xs py-1.5 px-3 inline-flex items-center gap-1.5 shrink-0"
+            >
+              <span>Inspect full ATS report</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {/* Detected Skills from Uploaded Resume */}
+          <div className="space-y-2">
+            <span className="text-[11px] font-mono text-[#85858b] uppercase tracking-wider block">
+              Skills detected in your uploaded resume ({detectedSkillsList.length})
+            </span>
+            {detectedSkillsList.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {detectedSkillsList.map((item, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2.5 py-1 rounded-md bg-[#232325] border border-white/[0.08] text-xs text-slate-200 font-mono"
+                  >
+                    {item.skill}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-[#85858b]">
+                No technical skills keywords were indexed from this file. Consider listing a dedicated Technical Skills section.
+              </p>
+            )}
+          </div>
+
+          {/* Real Resume Strengths vs Resume Gaps */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div className="p-4 rounded-lg bg-[#232325] border border-white/[0.08] space-y-2">
+              <span className="text-xs font-mono text-emerald-400 flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Verified in resume
+              </span>
+              {latestResume.strengths?.length > 0 ? (
+                <ul className="space-y-1.5 text-xs text-[#a1a1a6]">
+                  {latestResume.strengths.slice(0, 3).map((item, i) => (
+                    <li key={i} className="leading-relaxed">• {item.replace(/^\[[^\]]+\]\s*/, '')}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-[#85858b]">No strengths recorded yet.</p>
+              )}
+            </div>
+
+            <div className="p-4 rounded-lg bg-[#232325] border border-white/[0.08] space-y-2">
+              <span className="text-xs font-mono text-amber-400 flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5" />
+                Resume improvement gaps
+              </span>
+              {(latestResume.weaknesses?.length > 0 || latestResume.missing_keywords?.length > 0) ? (
+                <ul className="space-y-1.5 text-xs text-[#a1a1a6]">
+                  {latestResume.weaknesses?.slice(0, 2).map((item, i) => (
+                    <li key={i} className="leading-relaxed">• {item.replace(/^\[[^\]]+\]\s*/, '')}</li>
+                  ))}
+                  {latestResume.missing_keywords?.length > 0 && (
+                    <li className="leading-relaxed text-amber-300/90">
+                      • Missing keywords: {latestResume.missing_keywords.join(', ')}
+                    </li>
+                  )}
+                </ul>
+              ) : (
+                <p className="text-xs text-emerald-400/90">No major gaps flagged in your latest upload.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SECTION 2: PLACEMENT READINESS SCORECARD */}
       <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-6 space-y-6">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border-b border-white/[0.08] pb-6">
           <div className="flex items-center gap-5">
-            {/* Clean Monospace Numerical Display */}
             <div className="w-24 h-24 rounded-lg bg-[#232325] border border-white/[0.08] flex flex-col items-center justify-center shrink-0">
               <span className="text-3xl font-medium text-[#ededed] font-mono tabular-nums leading-none">
                 {isNewCandidate ? '--' : readinessScore}
@@ -222,138 +319,125 @@ export default function Dashboard() {
             <div className="space-y-1">
               <span className="text-xs font-mono text-[#85858b] uppercase tracking-wider">Placement readiness index</span>
               <h2 className="text-lg font-medium text-[#ededed]">
-                {isNewCandidate ? 'Preparation readiness: Baseline pending' : `Preparation readiness: ${readinessScore}/100`}
+                {isNewCandidate ? 'Preparation readiness: Baseline pending' : `Readiness: ${readinessScore}/100`}
               </h2>
               <p className="text-xs text-[#a1a1a6] max-w-lg leading-relaxed">
                 {isNewCandidate
-                  ? 'No assessments recorded yet. Complete an audit or viva below to calculate your placement readiness.'
-                  : 'Calculated across Resume, DSA coding, SQL queries, technical interviews, and project defense vivas.'}
+                  ? 'No assessments recorded yet. Upload a resume or take an interview to calculate readiness.'
+                  : `Computed across ${readinessData?.evaluated_count || 0} of ${readinessData?.total_dimensions || 6} evaluated modules. Unattempted modules remain Pending until tested.`}
               </p>
             </div>
           </div>
 
-          {/* Category Weighting Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 w-full lg:w-auto">
-            {[
-              { label: 'Resume 15%', key: 'Resume ATS', color: 'emerald' },
-              { label: 'DSA 20%', key: 'Data Structures & Algorithms', color: 'rose' },
-              { label: 'SQL 15%', key: 'SQL & Database', color: 'amber' },
-              { label: 'Interview 20%', key: 'Technical Interview', color: 'rose' },
-              { label: 'Projects 15%', key: 'Project Defense', color: 'white' },
-              { label: 'Comms 15%', key: 'Communication', color: 'emerald' },
-            ].map((cat, idx) => {
-              const val = readinessData?.breakdown?.[cat.key]?.score;
-              const isPending = isNewCandidate || val === undefined || val === 0;
+          {/* 6 Real Pillars */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full lg:w-auto shrink-0">
+            {breakdownEntries.map(([label, info], idx) => {
+              const isPending = isNewCandidate || !info?.evaluated;
               return (
-                <div key={idx} className="bg-[#232325] border border-white/[0.08] p-2.5 rounded-lg text-center">
-                  <span className="text-[11px] text-[#85858b] block font-mono">{cat.label}</span>
-                  <strong className={`text-sm font-mono tabular-nums ${isPending ? 'text-slate-500' : 'text-emerald-400'}`}>
-                    {isPending ? 'Pending' : `${val}%`}
+                <div key={idx} className="bg-[#232325] border border-white/[0.08] px-3 py-2.5 rounded-lg text-center min-w-[116px]">
+                  <span className="text-[11px] text-[#85858b] block font-mono whitespace-nowrap" title={label}>{label}</span>
+                  <strong className={`text-sm font-mono tabular-nums ${isPending ? 'text-slate-500' : getScoreColor(info.score)}`}>
+                    {isPending ? 'Pending' : `${info.score}%`}
                   </strong>
+                  <span className="text-[9px] text-[#6e6e73] font-mono block">{info?.weight}</span>
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* Highlights Row */}
+        {/* Dynamic Highlights Row (No hardcoded fake metrics) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           
-          {/* Column 1: Weak Areas */}
-          <div className="p-3.5 rounded-lg bg-[#232325] border border-white/[0.08] space-y-1.5">
+          {/* Weak Areas (< 75% ONLY) */}
+          <div className="p-3.5 rounded-lg bg-[#232325] border border-white/[0.08] space-y-2">
             <span className="text-[11px] font-mono text-rose-400 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
-              High-priority weak areas
+              Areas below target (&lt;75%)
             </span>
             {isNewCandidate ? (
-              <div className="py-2 text-[#85858b] text-[11px] font-mono">
-                <span>Baseline scan pending</span>
-                <p className="text-[10px] text-slate-500 font-sans mt-0.5">Upload a resume or take a test to diagnose skill gaps.</p>
+              <p className="text-[11px] text-[#85858b] font-mono">Upload a resume or complete a test first.</p>
+            ) : realWeaknesses.length > 0 ? (
+              <div className="space-y-1.5 font-mono text-[11px]">
+                {realWeaknesses.map((w, i) => (
+                  <div key={i} className="flex justify-between items-center text-[#a1a1a6]">
+                    <span>{w.label}</span>
+                    <span className={w.score < 60 ? 'text-rose-400' : 'text-amber-400'}>{w.score}%</span>
+                  </div>
+                ))}
               </div>
             ) : (
-              <div className="space-y-1 font-mono text-[11px]">
-                <div className="flex justify-between text-[#a1a1a6]">
-                  <span>DSA performance</span>
-                  <span className="text-rose-400">{readinessData?.breakdown?.["Data Structures & Algorithms"]?.score || 42}%</span>
-                </div>
-                <div className="flex justify-between text-[#a1a1a6]">
-                  <span>Technical interview</span>
-                  <span className="text-rose-400">{readinessData?.breakdown?.["Technical Interview"]?.score || 48}%</span>
-                </div>
-              </div>
+              <p className="text-[11px] text-emerald-400/90 font-mono">
+                All evaluated areas are 75% or above.
+              </p>
             )}
           </div>
 
-          {/* Column 2: Confirmed Strengths */}
-          <div className="p-3.5 rounded-lg bg-[#232325] border border-white/[0.08] space-y-1.5">
+          {/* Confirmed Strengths (>= 75% ONLY) */}
+          <div className="p-3.5 rounded-lg bg-[#232325] border border-white/[0.08] space-y-2">
             <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Confirmed strengths
+              Verified strengths (&ge;75%)
             </span>
             {isNewCandidate ? (
-              <div className="py-2 text-[#85858b] text-[11px] font-mono">
-                <span>Awaiting evaluation</span>
-                <p className="text-[10px] text-slate-500 font-sans mt-0.5">Complete an assessment to verify technical strengths.</p>
+              <p className="text-[11px] text-[#85858b] font-mono">Awaiting baseline assessment.</p>
+            ) : realStrengths.length > 0 ? (
+              <div className="space-y-1.5 font-mono text-[11px]">
+                {realStrengths.map((s, i) => (
+                  <div key={i} className="flex justify-between items-center text-[#a1a1a6]">
+                    <span>{s.label}</span>
+                    <span className="text-emerald-400">{s.score}%</span>
+                  </div>
+                ))}
               </div>
             ) : (
-              <div className="space-y-1 font-mono text-[11px]">
-                <div className="flex justify-between text-[#a1a1a6]">
-                  <span>Python fundamentals</span>
-                  <span className="text-emerald-400">{readinessData?.breakdown?.["Communication"]?.score || 84}%</span>
-                </div>
-                <div className="flex justify-between text-[#a1a1a6]">
-                  <span>Resume structure</span>
-                  <span className="text-emerald-400">{readinessData?.breakdown?.["Resume ATS"]?.score || 79}%</span>
-                </div>
-              </div>
+              <p className="text-[11px] text-[#85858b] font-mono">Complete evaluations to confirm strengths.</p>
             )}
           </div>
 
-          {/* Column 3: Recommended Next Step */}
-          <div className="p-3.5 rounded-lg bg-[#232325] border border-white/[0.08] space-y-1.5">
+          {/* Dynamic Recommended Next Steps */}
+          <div className="p-3.5 rounded-lg bg-[#232325] border border-white/[0.08] space-y-2">
             <span className="text-[11px] font-mono text-[#ededed] flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Recommended next step
+              Recommended next steps
             </span>
-            <div className="space-y-1 text-[#a1a1a6] text-[11px]">
-              <Link to="/resume-analyzer" className="flex items-center gap-1.5 hover:text-white transition-colors">
-                <ArrowRight className="w-3 h-3 text-emerald-400 shrink-0" />
-                <span>Upload resume for baseline ATS score</span>
-              </Link>
-              <Link to="/project-defense" className="flex items-center gap-1.5 hover:text-white transition-colors">
-                <ArrowRight className="w-3 h-3 text-emerald-400 shrink-0" />
-                <span>Complete 7-round project defense</span>
-              </Link>
+            <div className="space-y-1.5 text-[#a1a1a6] text-[11px]">
+              {realNextSteps.map((step, i) => (
+                <Link key={i} to={step.route || '/resume-analyzer'} className="flex items-center gap-1.5 hover:text-white transition-colors">
+                  <ArrowRight className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <span className="truncate">{step.title}</span>
+                </Link>
+              ))}
             </div>
           </div>
 
         </div>
       </div>
 
-      {/* Weakness Radar & Topic Drill-Down */}
+      {/* SECTION 3: SKILL & ASSESSMENT RADAR */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
             <div>
               <h3 className="text-sm font-medium text-[#ededed] flex items-center gap-2">
-                <Target className="w-4 h-4 text-purple-400" /> AI weakness radar
+                <Target className="w-4 h-4 text-purple-400" /> Skill & resume radar
               </h3>
               <p className="text-[11px] text-[#85858b]">
-                {isNewCandidate ? 'Awaiting initial assessment data' : 'Select a category to inspect sub-topics'}
+                {isNewCandidate ? 'Awaiting initial assessment data' : 'Derived strictly from uploaded resume & tests'}
               </p>
             </div>
             <span className="text-[11px] px-2 py-0.5 rounded bg-[#232325] border border-white/[0.08] text-[#85858b] font-mono">
-              7 dimensions
+              7 axes
             </span>
           </div>
 
           <div className="h-64 flex items-center justify-center relative">
             <ResponsiveContainer width="100%" height="100%">
-              <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarItems}>
+              <RadarChart cx="50%" cy="50%" outerRadius="58%" data={radarItems}>
                 <PolarGrid stroke="#2c2c30" />
                 <PolarAngleAxis dataKey="subject" stroke="#85858b" tick={{ fontSize: 10 }} />
                 <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#2c2c30" />
-                <Radar name="Candidate" dataKey="A" stroke="#10b981" fill="#10b981" fillOpacity={isNewCandidate ? 0.05 : 0.2} />
+                <Radar name="Candidate" dataKey="A" stroke="#10b981" fill="#10b981" fillOpacity={isNewCandidate ? 0.05 : 0.22} />
               </RadarChart>
             </ResponsiveContainer>
             
@@ -361,9 +445,9 @@ export default function Dashboard() {
               <div className="absolute inset-0 bg-[#19191b]/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center rounded-lg space-y-2">
                 <Compass className="w-6 h-6 text-slate-500" />
                 <span className="text-xs font-medium text-slate-200">Radar awaiting baseline data</span>
-                <p className="text-[11px] text-slate-400 max-w-xs">Complete your first test, resume audit, or interview to map your technical skills.</p>
-                <Link to="/project-defense" className="text-xs font-mono text-emerald-400 hover:underline pt-1 flex items-center gap-1">
-                  <span>Start Project Defense</span>
+                <p className="text-[11px] text-slate-400 max-w-xs">Upload your resume to populate ATS, skills, experience, and project dimensions.</p>
+                <Link to="/resume-analyzer" className="text-xs font-mono text-emerald-400 hover:underline pt-1 flex items-center gap-1">
+                  <span>Upload resume</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
@@ -373,40 +457,40 @@ export default function Dashboard() {
 
         <div className="lg:col-span-7 bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-            <h3 className="text-sm font-medium text-[#ededed]">Competency breakdown</h3>
+            <h3 className="text-sm font-medium text-[#ededed]">Dimension breakdown</h3>
             <span className="text-[11px] text-[#85858b] font-mono">
-              {isNewCandidate ? 'Pending assessment' : 'Click to inspect'}
+              {isNewCandidate ? 'Pending assessment' : 'Click evaluated card to inspect'}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {weaknessData?.categories?.map((cat, idx) => {
-              const isCatPending = isNewCandidate || cat.score === 0;
+              const isCatPending = isNewCandidate || !cat.evaluated;
               return (
                 <div
                   key={idx}
                   onClick={() => !isCatPending && setSelectedCategoryModal(cat)}
                   className={`p-3 rounded-lg bg-[#232325] border border-white/[0.08] transition-colors flex items-center justify-between group ${
-                    isCatPending ? 'opacity-80 cursor-default' : 'hover:border-white/[0.16] cursor-pointer'
+                    isCatPending ? 'opacity-70 cursor-default' : 'hover:border-white/[0.16] cursor-pointer'
                   }`}
                 >
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 min-w-0 pr-2">
                     <div className="flex items-center gap-2">
-                      <span className={`w-1.5 h-1.5 rounded-full ${
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                         isCatPending ? 'bg-slate-500' : (cat.score >= 75 ? 'bg-emerald-400' : cat.score >= 60 ? 'bg-amber-400' : 'bg-rose-500')
                       }`} />
-                      <span className="text-xs font-medium text-[#ededed] group-hover:text-emerald-400 transition-colors">
+                      <span className="text-xs font-medium text-[#ededed] group-hover:text-emerald-400 transition-colors truncate">
                         {cat.name}
                       </span>
                     </div>
-                    <span className="text-[11px] text-[#85858b] font-mono block">
-                      {isCatPending ? 'Status: Pending test' : `Weak: ${cat.weakest_topic || 'None detected'}`}
+                    <span className="text-[11px] text-[#85858b] font-mono block truncate">
+                      {isCatPending ? 'Status: Pending' : (cat.weakest_topic || cat.status)}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 font-mono text-xs">
-                    <span className={isCatPending ? 'text-slate-500' : (cat.score >= 75 ? 'text-emerald-400' : cat.score >= 60 ? 'text-amber-400' : 'text-rose-400')}>
-                      {isCatPending ? '--' : `${cat.score}%`}
+                  <div className="flex items-center gap-1.5 font-mono text-xs shrink-0">
+                    <span className={isCatPending ? 'text-slate-500' : getScoreColor(cat.score)}>
+                      {isCatPending ? 'Pending' : `${cat.score}%`}
                     </span>
                     {!isCatPending && <ChevronRight className="w-3.5 h-3.5 text-[#85858b]" />}
                   </div>
@@ -417,221 +501,152 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* 7-Day Targeted Recovery Curriculum & Retest Progress */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
-        <div className="lg:col-span-7 bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-3">
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-            <div>
-              <h3 className="text-sm font-medium text-[#ededed] flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-emerald-400" /> 7-day personalized practice plan
-              </h3>
-              <p className="text-[11px] text-[#85858b] font-mono">
-                {activePlan ? `Targeting: ${activePlan.weakness_topic} (${activePlan.weakness_category})` : 'Curriculum generated from detected weaknesses'}
-              </p>
-            </div>
-
-            {activePlan && (
-              <span className="px-2 py-0.5 rounded bg-[#232325] border border-white/[0.08] text-emerald-400 text-[11px] font-mono">
-                {activePlan.completed_days?.length || 0}/7 completed
-              </span>
-            )}
-          </div>
-
-          {activePlan ? (
-            <div className="space-y-2">
-              {activePlan.days_plan?.map((d) => {
-                const isCompleted = activePlan.completed_days?.includes(d.day);
-                return (
-                  <div
-                    key={d.day}
-                    onClick={() => handleToggleDay(activePlan.id, d.day, isCompleted)}
-                    className={`p-3 rounded-lg border transition-colors cursor-pointer flex items-start justify-between gap-3 ${
-                      isCompleted
-                        ? 'bg-[#19191b] border-emerald-500/30 opacity-70'
-                        : 'bg-[#232325] border-white/[0.08] hover:border-white/[0.16]'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <div className={`w-4 h-4 rounded border mt-0.5 flex items-center justify-center shrink-0 transition-colors ${
-                        isCompleted ? 'bg-emerald-500 border-emerald-500 text-[#0f0f10]' : 'border-white/[0.2] bg-[#19191b]'
-                      }`}>
-                        {isCompleted && <Check className="w-3 h-3 stroke-[3]" />}
-                      </div>
-
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono text-[#85858b]">Day {d.day}</span>
-                          <h5 className={`text-xs font-medium ${isCompleted ? 'line-through text-[#85858b]' : 'text-[#ededed]'}`}>{d.title}</h5>
-                        </div>
-                        <p className="text-[11px] text-[#a1a1a6] leading-relaxed">{d.description}</p>
-                        <span className="text-[10px] text-emerald-400/90 font-mono block mt-0.5">Exercise: {d.recommended_practice}</span>
-                      </div>
-                    </div>
-
-                    <span className="text-[10px] text-[#85858b] font-mono shrink-0">{d.estimated_minutes}m</span>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="p-8 text-center space-y-3 bg-[#232325] rounded-lg border border-dashed border-white/[0.08]">
-              <BookOpen className="w-6 h-6 text-[#85858b] mx-auto" />
-              <div className="space-y-1">
-                <p className="text-xs text-white font-medium">No active practice plan</p>
-                <p className="text-[11px] text-[#a1a1a6]">
-                  {isNewCandidate
-                    ? 'Complete an assessment to diagnose your weakest technical areas and unlock a personalized 7-day drill.'
-                    : 'Select a weak category from your radar to generate an automated 7-day practice roadmap.'}
-                </p>
+      {/* SECTION 4: ACTIVE PRACTICE PLAN OR REAL TRAJECTORY (Only when present, no fake deltas) */}
+      {(activePlan || (improvementHistory?.chart_data?.length > 1)) && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {activePlan && (
+            <div className={`${improvementHistory?.chart_data?.length > 1 ? 'lg:col-span-7' : 'lg:col-span-12'} bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-3`}>
+              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                <div>
+                  <h3 className="text-sm font-medium text-[#ededed] flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-emerald-400" /> 7-day personalized practice plan
+                  </h3>
+                  <p className="text-[11px] text-[#85858b] font-mono">
+                    Targeting: {activePlan.weakness_topic} ({activePlan.weakness_category})
+                  </p>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-[#232325] border border-white/[0.08] text-emerald-400 text-[11px] font-mono">
+                  {activePlan.completed_days?.length || 0}/7 completed
+                </span>
               </div>
-              <div className="pt-2 flex justify-center gap-2">
-                <Link to="/project-defense" className="btn-primary text-xs">
-                  Take project defense
-                </Link>
-                <Link to="/mock-interview" className="btn-secondary text-xs">
-                  Pressure interview
-                </Link>
+
+              <div className="space-y-2">
+                {activePlan.days_plan?.map((d) => {
+                  const isCompleted = activePlan.completed_days?.includes(d.day);
+                  return (
+                    <div
+                      key={d.day}
+                      onClick={() => handleToggleDay(activePlan.id, d.day, isCompleted)}
+                      className={`p-3 rounded-lg border transition-colors cursor-pointer flex items-start justify-between gap-3 ${
+                        isCompleted
+                          ? 'bg-[#19191b] border-emerald-500/30 opacity-70'
+                          : 'bg-[#232325] border-white/[0.08] hover:border-white/[0.16]'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <div className={`w-4 h-4 rounded border mt-0.5 flex items-center justify-center shrink-0 transition-colors ${
+                          isCompleted ? 'bg-emerald-500 border-emerald-500 text-[#0f0f10]' : 'border-white/[0.2] bg-[#19191b]'
+                        }`}>
+                          {isCompleted && <Check className="w-3 h-3 stroke-[3]" />}
+                        </div>
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] font-mono text-[#85858b]">Day {d.day}</span>
+                            <h5 className={`text-xs font-medium ${isCompleted ? 'line-through text-[#85858b]' : 'text-[#ededed]'}`}>{d.title}</h5>
+                          </div>
+                          <p className="text-[11px] text-[#a1a1a6] leading-relaxed">{d.description}</p>
+                        </div>
+                      </div>
+                      <span className="text-[10px] text-[#85858b] font-mono shrink-0">{d.estimated_minutes}m</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {improvementHistory?.chart_data?.length > 1 && (
+            <div className={`${activePlan ? 'lg:col-span-5' : 'lg:col-span-12'} bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-3`}>
+              <div className="border-b border-white/[0.08] pb-3">
+                <h3 className="text-sm font-medium text-[#ededed] flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-emerald-400" /> Readiness history
+                </h3>
+                <p className="text-[11px] text-[#85858b]">Recorded snapshot progression across assessments</p>
+              </div>
+              <div className="h-52 p-2 bg-[#232325] rounded-lg border border-white/[0.08]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={improvementHistory.chart_data}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#2c2c30" />
+                    <XAxis dataKey="name" stroke="#85858b" tick={{ fontSize: 10 }} />
+                    <YAxis domain={[0, 100]} stroke="#85858b" tick={{ fontSize: 10 }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#19191b', borderColor: 'rgba(237,237,237,0.08)', borderRadius: '8px', fontSize: '11px' }} />
+                    <Line type="monotone" dataKey="readiness" stroke="#ededed" strokeWidth={1.5} dot={{ fill: '#ededed', r: 3 }} />
+                    <Line type="monotone" dataKey="dsa" stroke="#10b981" strokeWidth={1.5} dot={{ fill: '#10b981', r: 3 }} />
+                  </LineChart>
+                </ResponsiveContainer>
               </div>
             </div>
           )}
         </div>
+      )}
 
-        {/* Retest & Score Delta Comparison */}
-        <div className="lg:col-span-5 bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-3">
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-            <div>
-              <h3 className="text-sm font-medium text-[#ededed] flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-emerald-400" /> AI retest & progress tracker
-              </h3>
-              <p className="text-[11px] text-[#85858b]">Historical deltas after targeted practice</p>
-            </div>
-            
-            {!isNewCandidate && (
-              <button
-                onClick={handleRunRetest}
-                disabled={retesting}
-                className="btn-secondary text-xs py-1 flex items-center gap-1.5"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${retesting ? 'animate-spin' : ''}`} />
-                {retesting ? 'Evaluating...' : 'Retest now'}
-              </button>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            {isNewCandidate ? (
-              <div className="p-8 text-center space-y-2 bg-[#232325] rounded-lg border border-dashed border-white/[0.08]">
-                <TrendingUp className="w-6 h-6 text-[#85858b] mx-auto" />
-                <p className="text-xs text-white font-medium">No test history recorded yet</p>
-                <p className="text-[11px] text-[#a1a1a6] max-w-xs mx-auto">
-                  Historical progression charts and score deltas will appear here after you complete consecutive evaluations.
-                </p>
+      {/* CATEGORY INSPECTION MODAL */}
+      {selectedCategoryModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedCategoryModal(null)}
+        >
+          <div
+            className="w-full max-w-lg bg-[#19191b] border border-white/[0.12] rounded-xl p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between border-b border-white/[0.08] pb-3">
+              <div>
+                <span className="text-[10px] font-mono uppercase text-[#85858b]">Dimension inspection</span>
+                <h3 className="text-base font-semibold text-white flex items-center gap-2">
+                  <span>{selectedCategoryModal.name}</span>
+                  <span className={`font-mono text-sm ${getScoreColor(selectedCategoryModal.score)}`}>
+                    {selectedCategoryModal.score}%
+                  </span>
+                </h3>
               </div>
-            ) : (
-              <>
-                <div className="p-3.5 rounded-lg bg-[#232325] border border-white/[0.08] space-y-2.5 font-mono text-xs">
-                  <div className="flex items-center justify-between text-[11px] text-[#85858b]">
-                    <span>Category</span>
-                    <div className="flex gap-4">
-                      <span>Initial</span>
-                      <span>Retest</span>
+              <button
+                onClick={() => setSelectedCategoryModal(null)}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#a1a1a6] leading-relaxed">
+              {selectedCategoryModal.diagnostic}
+            </p>
+
+            {selectedCategoryModal.subtopics?.length > 0 && (
+              <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                {selectedCategoryModal.subtopics.map((sub, i) => (
+                  <div key={i} className="p-3 rounded-lg bg-[#232325] border border-white/[0.08] space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-white">{sub.topic}</span>
+                      <span className={`font-mono ${getScoreColor(sub.score)}`}>{sub.status} ({sub.score}%)</span>
                     </div>
+                    {sub.detail && <p className="text-[11px] text-[#85858b]">{sub.detail}</p>}
                   </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between p-1.5 rounded bg-[#19191b]">
-                      <span className="text-[#a1a1a6]">DSA challenge</span>
-                      <div className="flex items-center gap-3">
-                        <span className="text-[#85858b] line-through">42%</span>
-                        <span className="text-emerald-400 font-medium">67% (+25)</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between p-1.5 rounded bg-[#19191b]">
-                      <span className="text-[#a1a1a6]">SQL & database</span>
-                      <div className="flex items-center gap-3">
-                        <span className="text-[#85858b] line-through">61%</span>
-                        <span className="text-emerald-400 font-medium">72% (+11)</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between p-1.5 rounded bg-[#19191b]">
-                      <span className="text-[#a1a1a6]">Technical interview</span>
-                      <div className="flex items-center gap-3">
-                        <span className="text-[#85858b] line-through">48%</span>
-                        <span className="text-emerald-400 font-medium">71% (+23)</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between p-1.5 rounded bg-[#19191b] border border-white/[0.08]">
-                      <span className="text-[#ededed] font-medium">Overall readiness</span>
-                      <div className="flex items-center gap-3">
-                        <span className="text-[#85858b] line-through">64%</span>
-                        <span className="text-[#ededed] font-medium">76% (+12)</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {improvementHistory?.chart_data?.length > 0 && (
-                  <div className="h-40 p-2 bg-[#232325] rounded-lg border border-white/[0.08]">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={improvementHistory.chart_data}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#2c2c30" />
-                        <XAxis dataKey="name" stroke="#85858b" tick={{ fontSize: 10 }} />
-                        <YAxis domain={[30, 100]} stroke="#85858b" tick={{ fontSize: 10 }} />
-                        <Tooltip contentStyle={{ backgroundColor: '#19191b', borderColor: 'rgba(237,237,237,0.08)', borderRadius: '8px', fontSize: '11px' }} />
-                        <Line type="monotone" dataKey="readiness" stroke="#ededed" strokeWidth={1.5} dot={{ fill: '#ededed', r: 3 }} />
-                        <Line type="monotone" dataKey="dsa" stroke="#10b981" strokeWidth={1.5} dot={{ fill: '#10b981', r: 3 }} />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </>
+                ))}
+              </div>
             )}
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-white/[0.08]">
+              <button
+                onClick={() => setSelectedCategoryModal(null)}
+                className="btn-secondary text-xs py-1.5 px-3"
+              >
+                Close
+              </button>
+              <button
+                onClick={() => handleGeneratePractice(
+                  selectedCategoryModal.name,
+                  selectedCategoryModal.weakest_topic || selectedCategoryModal.name,
+                  selectedCategoryModal.score
+                )}
+                className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#0f0f10] text-xs font-semibold transition-colors"
+              >
+                Generate 7-day plan
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Quick Access Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <Link to="/resume-claim-verification" className="p-4 rounded-xl bg-[#19191b] border border-white/[0.08] hover:border-white/[0.16] transition-colors block group">
-          <div className="flex items-center justify-between mb-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#85858b] group-hover:text-[#ededed] transition-colors" />
-          </div>
-          <h4 className="text-xs font-medium text-[#ededed] group-hover:text-emerald-400 transition-colors">Resume claim verification</h4>
-          <p className="text-[11px] text-[#85858b] mt-1 leading-relaxed">Cross-examine metric inflation and technical ownership.</p>
-        </Link>
-
-        <Link to="/project-defense" className="p-4 rounded-xl bg-[#19191b] border border-white/[0.08] hover:border-white/[0.16] transition-colors block group">
-          <div className="flex items-center justify-between mb-2">
-            <ShieldAlert className="w-4 h-4 text-purple-400" />
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#85858b] group-hover:text-[#ededed] transition-colors" />
-          </div>
-          <h4 className="text-xs font-medium text-[#ededed] group-hover:text-purple-400 transition-colors">7-round project defense</h4>
-          <p className="text-[11px] text-[#85858b] mt-1 leading-relaxed">Defend database choices, tradeoffs, and scale.</p>
-        </Link>
-
-        <Link to="/mock-interview" className="p-4 rounded-xl bg-[#19191b] border border-white/[0.08] hover:border-white/[0.16] transition-colors block group">
-          <div className="flex items-center justify-between mb-2">
-            <Mic className="w-4 h-4 text-rose-400" />
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#85858b] group-hover:text-[#ededed] transition-colors" />
-          </div>
-          <h4 className="text-xs font-medium text-[#ededed] group-hover:text-rose-400 transition-colors">Pressure interview mode</h4>
-          <p className="text-[11px] text-[#85858b] mt-1 leading-relaxed">Interviewer pushback with 45s answer countdown.</p>
-        </Link>
-
-        <Link to="/company-prep" className="p-4 rounded-xl bg-[#19191b] border border-white/[0.08] hover:border-white/[0.16] transition-colors block group">
-          <div className="flex items-center justify-between mb-2">
-            <Building2 className="w-4 h-4 text-amber-400" />
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#85858b] group-hover:text-[#ededed] transition-colors" />
-          </div>
-          <h4 className="text-xs font-medium text-[#ededed] group-hover:text-amber-400 transition-colors">Target company prep</h4>
-          <p className="text-[11px] text-[#85858b] mt-1 leading-relaxed">Company-specific question banks for top tech.</p>
-        </Link>
-      </div>
+      )}
 
     </div>
   );

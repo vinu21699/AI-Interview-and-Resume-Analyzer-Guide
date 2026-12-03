@@ -194,16 +194,20 @@ def get_resume_history(current_user: User = Depends(get_current_user_or_guest), 
 @router.get("/my-stats")
 def get_user_analytics(current_user: User = Depends(get_current_user_or_guest), db: Session = Depends(get_db)):
     analyses = db.query(ResumeAnalysis).filter(ResumeAnalysis.user_id == current_user.id).order_by(ResumeAnalysis.id.asc()).all()
+    resumes = db.query(Resume).filter(Resume.user_id == current_user.id).order_by(Resume.id.asc()).all()
+    resume_map = {r.id: r for r in resumes}
     job_matches = db.query(JobMatch).filter(JobMatch.user_id == current_user.id).order_by(JobMatch.id.desc()).all()
     
     total_resumes = len(analyses)
     latest_analysis = analyses[-1] if analyses else None
+    latest_resume_obj = resume_map.get(latest_analysis.resume_id) if latest_analysis else (resumes[-1] if resumes else None)
     
     # Generate real ATS score trajectory from uploaded resumes
     trajectory = []
     for idx, a in enumerate(analyses):
+        res_obj = resume_map.get(a.resume_id)
         trajectory.append({
-            "name": f"Upload #{idx + 1}",
+            "name": res_obj.filename if res_obj else f"Upload #{idx + 1}",
             "score": a.ats_score,
             "formatting": a.formatting_score,
             "keywords": a.keywords_score,
@@ -213,6 +217,48 @@ def get_user_analytics(current_user: User = Depends(get_current_user_or_guest), 
         })
         
     avg_ats = round(sum(a.ats_score for a in analyses) / total_resumes, 1) if total_resumes > 0 else 0
+
+    latest_resume_summary = None
+    if latest_analysis:
+        report = latest_analysis.report_data if isinstance(latest_analysis.report_data, dict) else {}
+        latest_resume_summary = {
+            "resume_id": latest_analysis.resume_id,
+            "analysis_id": latest_analysis.id,
+            "filename": latest_resume_obj.filename if latest_resume_obj else "Uploaded Resume",
+            "uploaded_at": latest_analysis.created_at.isoformat() if latest_analysis.created_at else None,
+            "ats_score": latest_analysis.ats_score,
+            "formatting_score": latest_analysis.formatting_score,
+            "keywords_score": latest_analysis.keywords_score,
+            "skills_score": latest_analysis.skills_score,
+            "experience_score": latest_analysis.experience_score,
+            "education_score": latest_analysis.education_score,
+            "projects_score": latest_analysis.projects_score,
+            "certifications_score": latest_analysis.certifications_score,
+            "grammar_score": report.get("grammar_score", 0),
+            "grade": report.get("grade", ""),
+            "percentile_text": report.get("percentile_text", ""),
+            "passed_checks_count": report.get("passed_checks_count", 0),
+            "warning_checks_count": report.get("warning_checks_count", 0),
+            "critical_checks_count": report.get("critical_checks_count", 0),
+            "total_checks_count": report.get("total_checks_count", 0),
+            "grouped_skills": report.get("grouped_skills", {}),
+            "strengths": latest_analysis.strengths or [],
+            "weaknesses": latest_analysis.weaknesses or [],
+            "missing_skills": latest_analysis.missing_skills or [],
+            "missing_keywords": latest_analysis.missing_keywords or [],
+            "improved_summary": latest_analysis.improved_summary or ""
+        }
+
+    recent_resumes = []
+    for a in reversed(analyses[-5:]):
+        res_obj = resume_map.get(a.resume_id)
+        recent_resumes.append({
+            "analysis_id": a.id,
+            "resume_id": a.resume_id,
+            "filename": res_obj.filename if res_obj else "Uploaded Resume",
+            "ats_score": a.ats_score,
+            "uploaded_at": a.created_at.isoformat() if a.created_at else None
+        })
 
     return {
         "total_resumes": total_resumes,
@@ -225,7 +271,9 @@ def get_user_analytics(current_user: User = Depends(get_current_user_or_guest), 
         "education_score": latest_analysis.education_score if latest_analysis else 0,
         "projects_score": latest_analysis.projects_score if latest_analysis else 0,
         "trajectory": trajectory,
-        "job_matches_count": len(job_matches)
+        "job_matches_count": len(job_matches),
+        "latest_resume": latest_resume_summary,
+        "recent_resumes": recent_resumes
     }
 
 @router.post("/generate-ats-resume")
