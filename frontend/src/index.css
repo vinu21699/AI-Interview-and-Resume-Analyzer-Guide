@@ -173,184 +173,249 @@ body {
 
 @layer utilities {
   /* ==========================================================================
-     MILITARY-INDUSTRIAL UTILITARIAN DESIGN SYSTEM
-     Function-First • Grid Layout • Monospaced Signage • Muted Stone & Olive
+     TENEBRISM CHIAROSCURO DESIGN SYSTEM
+     Pitch-Black Shadows • Candlelight Spotlighting • Oil Canvas • 3D Rounded Buttons
      ========================================================================== */
-  .workspace-util-bg {
-    background-color: #E4E3DC;
-    color: #1B1D1A;
+  .workspace-tenebrism-bg {
+    background-color: #050404;
+    color: #F5EFE6;
     background-image:
-      linear-gradient(to right, rgba(27, 29, 26, 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(27, 29, 26, 0.06) 1px, transparent 1px);
-    background-size: 32px 32px;
+      radial-gradient(ellipse 65% 42% at 50% 0%, rgba(212, 161, 85, 0.20), rgba(120, 62, 22, 0.07) 48%, transparent 74%),
+      radial-gradient(circle 480px at 14% 28%, rgba(168, 85, 38, 0.11), transparent 72%),
+      radial-gradient(circle 440px at 86% 62%, rgba(212, 161, 85, 0.08), transparent 72%),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='oilGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23oilGrain)' opacity='0.045'/%3E%3C/svg%3E");
   }
 
-  .util-panel {
-    background-color: #F2F1EC;
-    color: #1B1D1A;
-    border: 1px solid #1B1D1A;
-    border-radius: 2px;
+  .tenebrism-card {
+    background: radial-gradient(120% 90% at 50% 0%, rgba(42, 31, 22, 0.72) 0%, rgba(12, 9, 8, 0.96) 58%, #070504 100%);
+    color: #F5EFE6;
+    border: 1px solid rgba(230, 190, 122, 0.20);
+    border-radius: 1.5rem;
+    box-shadow:
+      inset 0 1px 0 0 rgba(246, 216, 156, 0.22),
+      0 26px 60px -16px rgba(0, 0, 0, 0.92),
+      0 0 38px -12px rgba(212, 161, 85, 0.12);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .util-subpanel {
-    background-color: #E9E8E1;
-    color: #1B1D1A;
-    border: 1px solid rgba(27, 29, 26, 0.35);
-    border-radius: 2px;
+  .tenebrism-card-hover:hover {
+    transform: translateY(-2px);
+    border-color: rgba(246, 216, 156, 0.42);
+    box-shadow:
+      inset 0 1px 0 0 rgba(246, 216, 156, 0.35),
+      0 32px 70px -14px rgba(0, 0, 0, 0.96),
+      0 0 46px -8px rgba(212, 161, 85, 0.22);
   }
 
-  .util-header-strip {
-    background-color: #D7D6CE;
-    color: #1B1D1A;
-    border-bottom: 1px solid #1B1D1A;
+  .tenebrism-well {
+    background: linear-gradient(180deg, rgba(10, 8, 7, 0.92) 0%, rgba(19, 14, 11, 0.96) 100%);
+    border: 1px solid rgba(230, 190, 122, 0.14);
+    border-radius: 1rem;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
   }
 
-  .util-btn {
-    border: 1px solid #1B1D1A;
-    border-radius: 2px;
-    font-family: 'IBM Plex Mono', 'Geist Mono', monospace;
+  .tenebrism-title {
+    background: linear-gradient(180deg, #FFF8EE 0%, #EBD1A7 55%, #B88644 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Sculptural Rounded 3D Chiaroscuro Buttons */
+  .btn-3d-gold {
+    background: linear-gradient(180deg, #FAE1B4 0%, #DCA95B 58%, #B27B2E 100%);
+    color: #160E06;
+    font-weight: 700;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 240, 206, 0.75);
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.7),
+      inset 0 -2px 2px rgba(92, 54, 12, 0.45),
+      0 5px 0 #5E3B11,
+      0 12px 24px -4px rgba(0, 0, 0, 0.85),
+      0 0 22px rgba(220, 169, 91, 0.28);
+    transition: transform 110ms ease, box-shadow 110ms ease, filter 160ms ease;
+  }
+  .btn-3d-gold:hover {
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.8),
+      inset 0 -2px 2px rgba(92, 54, 12, 0.45),
+      0 5px 0 #5E3B11,
+      0 14px 28px -4px rgba(0, 0, 0, 0.9),
+      0 0 32px rgba(230, 190, 122, 0.42);
+  }
+  .btn-3d-gold:active {
+    transform: translateY(4px);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.5),
+      0 1px 0 #5E3B11,
+      0 4px 10px rgba(0, 0, 0, 0.75);
+  }
+
+  .btn-3d-obsidian {
+    background: linear-gradient(180deg, #27201B 0%, #15110E 65%, #0D0A08 100%);
+    color: #F5EFE6;
     font-weight: 600;
-    letter-spacing: 0.03em;
-    transition: background-color 120ms ease, color 120ms ease;
+    border-radius: 9999px;
+    border: 1px solid rgba(230, 190, 122, 0.28);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 236, 206, 0.26),
+      inset 0 -2px 2px rgba(0, 0, 0, 0.75),
+      0 5px 0 #050403,
+      0 10px 22px rgba(0, 0, 0, 0.82);
+    transition: transform 110ms ease, box-shadow 110ms ease, border-color 160ms ease;
   }
-  .util-btn:active {
-    transform: translateY(1px);
+  .btn-3d-obsidian:hover {
+    border-color: rgba(246, 216, 156, 0.55);
+    background: linear-gradient(180deg, #312822 0%, #1B1511 65%, #110D0B 100%);
   }
-
-  /* Scoped Utilitarian Adaptation for Shared Internal Pages */
-  .workspace-util-bg .glass-card,
-  .workspace-util-bg .app-card,
-  .workspace-util-bg .bg-\[\#19191b\],
-  .workspace-util-bg .bg-slate-900,
-  .workspace-util-bg .bg-slate-900\/60,
-  .workspace-util-bg .bg-slate-900\/70,
-  .workspace-util-bg .bg-slate-900\/80 {
-    background-color: #F2F1EC !important;
-    background-image: none !important;
-    border: 1px solid #1B1D1A !important;
-    border-radius: 2px !important;
-    box-shadow: none !important;
-    color: #1B1D1A !important;
+  .btn-3d-obsidian:active {
+    transform: translateY(4px);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 236, 206, 0.16),
+      0 1px 0 #050403,
+      0 4px 10px rgba(0, 0, 0, 0.7);
   }
 
-  .workspace-util-bg .app-card-raised,
-  .workspace-util-bg .bg-\[\#232325\],
-  .workspace-util-bg .bg-slate-800,
-  .workspace-util-bg .bg-slate-800\/60 {
-    background-color: #E7E6DF !important;
-    border: 1px solid rgba(27, 29, 26, 0.4) !important;
-    border-radius: 2px !important;
-    color: #1B1D1A !important;
+  .btn-3d-crimson {
+    background: linear-gradient(180deg, #CF4A4A 0%, #9E2323 60%, #741414 100%);
+    color: #FFF7F2;
+    font-weight: 700;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 196, 196, 0.45);
+    box-shadow:
+      inset 0 2px 1px rgba(255, 225, 225, 0.4),
+      inset 0 -2px 2px rgba(60, 8, 8, 0.6),
+      0 5px 0 #440B0B,
+      0 10px 22px rgba(0, 0, 0, 0.85);
+    transition: transform 110ms ease, box-shadow 110ms ease, filter 160ms ease;
+  }
+  .btn-3d-crimson:hover {
+    filter: brightness(1.08);
+  }
+  .btn-3d-crimson:active {
+    transform: translateY(4px);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 225, 225, 0.3),
+      0 1px 0 #440B0B,
+      0 4px 10px rgba(0, 0, 0, 0.75);
   }
 
-  .workspace-util-bg .bg-\[\#141415\],
-  .workspace-util-bg .bg-\[\#0f0f10\] {
+  /* Scoped Tenebrism Adaptation for Shared Internal Workspace Pages */
+  .workspace-tenebrism-bg .glass-card,
+  .workspace-tenebrism-bg .app-card,
+  .workspace-tenebrism-bg .bg-\[\#19191b\],
+  .workspace-tenebrism-bg .bg-slate-900,
+  .workspace-tenebrism-bg .bg-slate-900\/60,
+  .workspace-tenebrism-bg .bg-slate-900\/70,
+  .workspace-tenebrism-bg .bg-slate-900\/80 {
+    background: radial-gradient(120% 90% at 50% 0%, rgba(42, 31, 22, 0.7) 0%, rgba(12, 9, 8, 0.96) 60%, #070504 100%) !important;
+    border: 1px solid rgba(230, 190, 122, 0.2) !important;
+    border-radius: 1.25rem !important;
+    box-shadow: inset 0 1px 0 rgba(246, 216, 156, 0.2), 0 20px 45px -12px rgba(0, 0, 0, 0.9) !important;
+    color: #F5EFE6 !important;
+  }
+
+  .workspace-tenebrism-bg .app-card-raised,
+  .workspace-tenebrism-bg .bg-\[\#232325\],
+  .workspace-tenebrism-bg .bg-slate-800,
+  .workspace-tenebrism-bg .bg-slate-800\/60 {
+    background: linear-gradient(180deg, rgba(16, 12, 10, 0.94) 0%, rgba(24, 18, 14, 0.96) 100%) !important;
+    border: 1px solid rgba(230, 190, 122, 0.16) !important;
+    border-radius: 0.9rem !important;
+    color: #F5EFE6 !important;
+  }
+
+  .workspace-tenebrism-bg .bg-\[\#141415\],
+  .workspace-tenebrism-bg .bg-\[\#0f0f10\] {
     background-color: transparent !important;
   }
 
-  .workspace-util-bg .text-white:not(.util-ink-light),
-  .workspace-util-bg .text-slate-100:not(.util-ink-light),
-  .workspace-util-bg .text-slate-200:not(.util-ink-light),
-  .workspace-util-bg .text-\[\#ededed\]:not(.util-ink-light) {
-    color: #1B1D1A !important;
-  }
-
-  .workspace-util-bg .text-slate-300:not(.util-ink-light),
-  .workspace-util-bg .text-slate-400:not(.util-ink-light),
-  .workspace-util-bg .text-\[\#a1a1a6\]:not(.util-ink-light),
-  .workspace-util-bg .text-\[\#85858b\]:not(.util-ink-light) {
-    color: #4B4F47 !important;
-  }
-
-  .workspace-util-bg .text-emerald-400:not(.util-ink-light),
-  .workspace-util-bg .text-emerald-300:not(.util-ink-light) {
-    color: #364B2E !important;
-  }
-
-  .workspace-util-bg .text-amber-400:not(.util-ink-light),
-  .workspace-util-bg .text-amber-300:not(.util-ink-light) {
-    color: #9A4D06 !important;
-  }
-
-  .workspace-util-bg .text-rose-400:not(.util-ink-light),
-  .workspace-util-bg .text-rose-300:not(.util-ink-light) {
-    color: #991B1B !important;
-  }
-
-  .workspace-util-bg .text-indigo-400:not(.util-ink-light),
-  .workspace-util-bg .text-cyan-400:not(.util-ink-light),
-  .workspace-util-bg .text-purple-400:not(.util-ink-light) {
-    color: #3A4435 !important;
-  }
-
-  .workspace-util-bg input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-  .workspace-util-bg textarea,
-  .workspace-util-bg select {
-    background-color: #FFFFFF !important;
-    color: #1B1D1A !important;
-    border: 1px solid #1B1D1A !important;
-    border-radius: 2px !important;
+  .workspace-tenebrism-bg input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .workspace-tenebrism-bg textarea,
+  .workspace-tenebrism-bg select {
+    background-color: #0D0A08 !important;
+    color: #F5EFE6 !important;
+    border: 1px solid rgba(230, 190, 122, 0.25) !important;
+    border-radius: 0.75rem !important;
   }
 
   .gradient-text {
-    color: #1B1D1A;
+    background: linear-gradient(180deg, #FFF8EE 0%, #EBD1A7 60%, #B88644 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
     font-weight: 700;
   }
 
   .gradient-btn,
   .btn-primary {
-    background-color: #1B1D1A !important;
-    color: #F2F1EC !important;
-    font-family: 'IBM Plex Mono', 'Geist Mono', monospace;
-    font-weight: 600;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.5rem 0.875rem;
-    border-radius: 2px !important;
-    border: 1px solid #1B1D1A !important;
-    box-shadow: none !important;
-    transition: background-color 120ms ease;
+    background: linear-gradient(180deg, #FAE1B4 0%, #DCA95B 58%, #B27B2E 100%) !important;
+    color: #160E06 !important;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    padding: 0.55rem 1.25rem;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(255, 240, 206, 0.75) !important;
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.7),
+      0 4px 0 #5E3B11,
+      0 10px 20px rgba(0, 0, 0, 0.85) !important;
+    transition: transform 110ms ease, box-shadow 110ms ease, filter 160ms ease;
   }
   .gradient-btn:hover,
   .btn-primary:hover {
-    background-color: #3D4635 !important;
+    filter: brightness(1.06);
+  }
+  .gradient-btn:active,
+  .btn-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #5E3B11, 0 4px 10px rgba(0, 0, 0, 0.75) !important;
   }
 
   .btn-secondary {
-    background-color: #E4E3DC !important;
-    color: #1B1D1A !important;
-    border: 1px solid #1B1D1A !important;
-    font-family: 'IBM Plex Mono', 'Geist Mono', monospace;
+    background: linear-gradient(180deg, #27201B 0%, #15110E 65%, #0D0A08 100%) !important;
+    color: #F5EFE6 !important;
     font-weight: 600;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.5rem 0.875rem;
-    border-radius: 2px !important;
-    box-shadow: none !important;
-    transition: background-color 120ms ease;
+    font-size: 0.8125rem;
+    padding: 0.55rem 1.15rem;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(230, 190, 122, 0.28) !important;
+    box-shadow:
+      inset 0 1px 1px rgba(255, 236, 206, 0.25),
+      0 4px 0 #050403,
+      0 8px 18px rgba(0, 0, 0, 0.8) !important;
+    transition: transform 110ms ease, box-shadow 110ms ease, border-color 160ms ease;
   }
   .btn-secondary:hover {
-    background-color: #D2D1C8 !important;
+    border-color: rgba(246, 216, 156, 0.55) !important;
+  }
+  .btn-secondary:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #050403, 0 4px 8px rgba(0, 0, 0, 0.7) !important;
   }
 
   .btn-accent {
-    background-color: #4B5542 !important;
-    color: #F2F1EC !important;
-    font-family: 'IBM Plex Mono', 'Geist Mono', monospace;
-    font-weight: 600;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.5rem 0.875rem;
-    border-radius: 2px !important;
-    border: 1px solid #1B1D1A !important;
-    box-shadow: none !important;
-    transition: background-color 120ms ease;
+    background: linear-gradient(180deg, #CF4A4A 0%, #9E2323 60%, #741414 100%) !important;
+    color: #FFF7F2 !important;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    padding: 0.55rem 1.25rem;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(255, 196, 196, 0.45) !important;
+    box-shadow:
+      inset 0 2px 1px rgba(255, 225, 225, 0.4),
+      0 4px 0 #440B0B,
+      0 10px 20px rgba(0, 0, 0, 0.85) !important;
+    transition: transform 110ms ease, box-shadow 110ms ease, filter 160ms ease;
   }
   .btn-accent:hover {
-    background-color: #3B4433 !important;
+    filter: brightness(1.08);
+  }
+  .btn-accent:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #440B0B, 0 4px 10px rgba(0, 0, 0, 0.75) !important;
   }
 
   .tabular-nums {
@@ -374,13 +439,13 @@ html:not(.dark) body {
   color: #171717;
 }
 
-html:not(.dark) main:not(.util-main),
+html:not(.dark) main:not(.tenebrism-main),
 html:not(.dark) .bg-slate-950,
 html:not(.dark) .bg-\[\#070b14\] {
   background-color: #fafafa !important;
 }
 
-html:not(.dark) header:not(.util-header) {
+html:not(.dark) header:not(.tenebrism-header) {
   background-color: rgba(255, 255, 255, 0.9) !important;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
 }

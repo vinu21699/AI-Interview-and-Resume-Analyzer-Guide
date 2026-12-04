@@ -25,9 +25,10 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['IBM Plex Sans', 'Manrope', 'system-ui', 'sans-serif'],
-        display: ['IBM Plex Mono', 'monospace'],
-        mono: ['IBM Plex Mono', 'Geist Mono', 'ui-monospace', 'monospace'],
+        sans: ['Plus Jakarta Sans', 'Manrope', 'system-ui', 'sans-serif'],
+        display: ['Cormorant Garamond', 'Georgia', 'serif'],
+        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+        mono: ['JetBrains Mono', 'Geist Mono', 'ui-monospace', 'monospace'],
       }
     },
   },

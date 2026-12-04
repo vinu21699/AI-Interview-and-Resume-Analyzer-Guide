@@ -68,10 +68,10 @@ function ProtectedLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen workspace-util-bg text-[#1B1D1A] flex items-center justify-center font-mono">
-        <div className="util-panel px-4 py-2.5 flex items-center gap-2.5 text-xs uppercase">
-          <span className="w-3.5 h-3.5 border-2 border-[#1B1D1A] border-t-transparent animate-spin"></span>
-          <span>SYS // INITIALIZING WORKSPACE...</span>
+      <div className="min-h-screen workspace-tenebrism-bg text-[#F5EFE6] flex items-center justify-center font-mono">
+        <div className="tenebrism-card px-6 py-3.5 rounded-full flex items-center gap-3 text-xs text-[#EBD1A7]">
+          <span className="w-4 h-4 rounded-full border-2 border-[#DCA95B] border-t-transparent animate-spin"></span>
+          <span>Illuminating workspace...</span>
         </div>
       </div>
     );
@@ -83,10 +83,10 @@ function ProtectedLayout() {
   }
 
   return (
-    <div className="min-h-screen workspace-util-bg text-[#1B1D1A] flex flex-col font-sans">
+    <div className="min-h-screen workspace-tenebrism-bg text-[#F5EFE6] flex flex-col font-sans">
       <Navbar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
       <Sidebar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
-      <main className="util-main flex-1 w-full">
+      <main className="tenebrism-main flex-1 w-full">
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/resume-claim-verification" element={<ResumeClaimVerification />} />

@@ -18,14 +18,13 @@ import {
   Users,
   Activity,
   Database,
-  Terminal
+  Flame
 } from 'lucide-react';
 
 const WORKSPACE_HUBS = [
   {
     id: 'overview',
-    code: '01',
-    label: 'OVERVIEW',
+    label: 'Overview',
     icon: LayoutDashboard,
     items: [
       { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -35,21 +34,19 @@ const WORKSPACE_HUBS = [
   },
   {
     id: 'resume',
-    code: '02',
-    label: 'RESUME',
+    label: 'Resume Suite',
     icon: FileCheck,
     items: [
       { path: '/resume-analyzer', label: 'Analyzer', icon: FileCheck },
       { path: '/resume-claim-verification', label: 'Claims', icon: ShieldCheck },
-      { path: '/resume-builder', label: 'Builder', icon: FileText },
+      { path: '/resume-builder', label: 'Studio', icon: FileText },
       { path: '/job-match', label: 'Job Match', icon: Briefcase },
     ]
   },
   {
     id: 'interview',
-    code: '03',
-    label: 'INTERVIEW',
-    icon: Terminal,
+    label: 'Interview Stage',
+    icon: Flame,
     items: [
       { path: '/mock-interview', label: 'Mock Interview', icon: Mic },
       { path: '/project-defense', label: 'Project Viva', icon: ShieldAlert },
@@ -58,8 +55,7 @@ const WORKSPACE_HUBS = [
   },
   {
     id: 'growth',
-    code: '04',
-    label: 'SANDBOX',
+    label: 'Sandbox & Growth',
     icon: Code2,
     items: [
       { path: '/coding-interview', label: 'Coding Sandbox', icon: Code2 },
@@ -70,10 +66,10 @@ const WORKSPACE_HUBS = [
 ];
 
 const adminNavItems = [
-  { path: '/admin?tab=overview', tab: 'overview', label: '01_CONTROL_CENTER', icon: ShieldCheck },
-  { path: '/admin?tab=users', tab: 'users', label: '02_USER_DIRECTORY', icon: Users },
-  { path: '/admin?tab=analytics', tab: 'analytics', label: '03_SYS_ANALYTICS', icon: Activity },
-  { path: '/admin?tab=logs', tab: 'logs', label: '04_AUDIT_LOGS', icon: Database },
+  { path: '/admin?tab=overview', tab: 'overview', label: 'Control Center', icon: ShieldCheck },
+  { path: '/admin?tab=users', tab: 'users', label: 'User Directory', icon: Users },
+  { path: '/admin?tab=analytics', tab: 'analytics', label: 'System Analytics', icon: Activity },
+  { path: '/admin?tab=logs', tab: 'logs', label: 'Audit Logs', icon: Database },
 ];
 
 export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
@@ -100,8 +96,8 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
 
   if (isAdmin) {
     return (
-      <nav aria-label="Admin navigation" className="w-full bg-[#E9E8E1] border-b border-[#1B1D1A] font-mono">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center">
+      <nav aria-label="Admin navigation" className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+        <div className="tenebrism-card rounded-full p-2 flex flex-wrap items-center gap-2.5 border border-[#E6BE7A]/20">
           {adminNavItems.map((item) => {
             const Icon = item.icon;
             const isTabActive = activeTab === item.tab;
@@ -109,14 +105,12 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
               <NavLink
                 key={item.tab}
                 to={item.path}
-                className={`flex items-center gap-2 px-4 py-2.5 text-[11px] font-semibold border-r border-[#1B1D1A]/30 transition-colors ${
-                  isTabActive
-                    ? 'bg-[#1B1D1A] text-[#F2F1EC] util-ink-light'
-                    : 'text-[#1B1D1A] hover:bg-[#D7D6CE]'
+                className={`px-4 py-2 text-xs flex items-center gap-2 ${
+                  isTabActive ? 'btn-3d-gold' : 'btn-3d-obsidian text-[#C5B8A8]'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 shrink-0 ${isTabActive ? 'util-ink-light' : ''}`} />
-                <span className={isTabActive ? 'util-ink-light' : ''}>{item.label}</span>
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span>{item.label}</span>
               </NavLink>
             );
           })}
@@ -135,12 +129,12 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
   };
 
   return (
-    <div className="w-full bg-[#E9E8E1] border-b border-[#1B1D1A] font-mono">
-      <div className={`${mobileMenuOpen ? 'block' : 'hidden md:block'} max-w-7xl mx-auto px-4 sm:px-6`}>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-2.5">
+      <div className={`${mobileMenuOpen ? 'block' : 'hidden md:block'}`}>
+        <div className="tenebrism-card rounded-3xl px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border border-[#E6BE7A]/20">
           
-          {/* Primary Section Tabs */}
-          <div className="flex flex-wrap items-center border-b lg:border-b-0 border-[#1B1D1A]/25">
+          {/* Primary 3D Hub Pills */}
+          <div className="flex flex-wrap items-center gap-2">
             {WORKSPACE_HUBS.map((hub) => {
               const Icon = hub.icon;
               const isHubActive = activeHub.id === hub.id;
@@ -148,24 +142,19 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
                 <button
                   key={hub.id}
                   onClick={() => handleSelectHub(hub)}
-                  className={`flex items-center gap-1.5 px-3.5 py-2.5 text-[11px] font-semibold border-r border-[#1B1D1A]/25 transition-colors ${
-                    isHubActive
-                      ? 'bg-[#1B1D1A] text-[#F2F1EC] util-ink-light'
-                      : 'text-[#1B1D1A] hover:bg-[#D7D6CE]'
+                  className={`px-4 py-2 text-xs flex items-center gap-2 ${
+                    isHubActive ? 'btn-3d-gold' : 'btn-3d-obsidian text-[#C5B8A8]'
                   }`}
                 >
-                  <span className={`text-[10px] ${isHubActive ? 'util-ink-light opacity-75' : 'text-[#4B4F47]'}`}>
-                    {hub.code}/
-                  </span>
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isHubActive ? 'util-ink-light' : ''}`} />
-                  <span className={isHubActive ? 'util-ink-light' : ''}>{hub.label}</span>
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{hub.label}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Sub-Module Utility Tabs */}
-          <div className="flex flex-wrap items-center gap-1 py-1.5 lg:py-0">
+          {/* Sub-Module Spotlight Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 tenebrism-well rounded-full px-2 py-1.5">
             {activeHub.items.map((item) => {
               const Icon = item.icon;
               return (
@@ -173,19 +162,15 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
                   key={item.path}
                   to={item.path}
                   className={({ isActive }) =>
-                    `flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] uppercase border transition-colors ${
+                    `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                       isActive
-                        ? 'bg-[#4B5542] text-[#F2F1EC] border-[#1B1D1A] util-ink-light font-semibold'
-                        : 'border-transparent text-[#1B1D1A] hover:bg-[#D7D6CE] hover:border-[#1B1D1A]/30'
+                        ? 'bg-gradient-to-b from-[#2E241C] to-[#1A130E] text-[#FAE1B4] border border-[#DCA95B]/50 shadow-[0_2px_0_#050403,0_0_12px_rgba(220,169,91,0.2)]'
+                        : 'text-[#9C8E7E] hover:text-[#FFF8EE]'
                     }`
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      <Icon className={`w-3 h-3 shrink-0 ${isActive ? 'util-ink-light' : ''}`} />
-                      <span className={isActive ? 'util-ink-light' : ''}>{item.label}</span>
-                    </>
-                  )}
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{item.label}</span>
                 </NavLink>
               );
             })}
@@ -194,18 +179,16 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
         </div>
       </div>
 
-      {/* Mobile Compact Scroll Strip */}
+      {/* Mobile Scrollable Pills */}
       {!mobileMenuOpen && (
-        <div className="flex md:hidden items-center gap-1.5 px-4 py-2 overflow-x-auto">
+        <div className="flex md:hidden items-center gap-2 overflow-x-auto pb-1">
           {WORKSPACE_HUBS.flatMap((h) => h.items).map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `px-2.5 py-1 border border-[#1B1D1A] text-[10px] uppercase whitespace-nowrap ${
-                  isActive
-                    ? 'bg-[#4B5542] text-[#F2F1EC] util-ink-light font-semibold'
-                    : 'bg-[#F2F1EC] text-[#1B1D1A]'
+                `px-3.5 py-1.5 text-xs whitespace-nowrap ${
+                  isActive ? 'btn-3d-gold' : 'btn-3d-obsidian text-[#C5B8A8]'
                 }`
               }
             >
