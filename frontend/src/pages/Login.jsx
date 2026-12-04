@@ -39,62 +39,66 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0C0E] text-[#EDE7DC] flex items-center justify-center p-6 relative">
+    <div className="min-h-screen bg-[#FDFCF8] text-[#292524] flex items-center justify-center p-6 relative overflow-hidden">
+      <div className="softly-grain-overlay" aria-hidden="true" />
+      <div className="pointer-events-none absolute top-10 left-1/4 w-96 h-96 rounded-full bg-[#FFE4E1] opacity-60 blur-[90px] animate-floatBlob" />
+      <div className="pointer-events-none absolute bottom-10 right-1/4 w-96 h-96 rounded-full bg-[#E6E6FA] opacity-60 blur-[90px] animate-floatBlobAlt" />
+
       <Link
         to="/"
-        className="label-btn-wire rounded-full absolute top-6 left-6 inline-flex items-center gap-2 px-4 py-2"
+        className="soft-pill-white absolute top-6 left-6 inline-flex items-center gap-1.5 text-xs px-4 py-2 z-10"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Portal</span>
+        <span>Back home</span>
       </Link>
 
-      <div className="label-surface max-w-sm w-full p-8 space-y-6">
-        <div className="space-y-2 border-b border-[rgba(237,231,220,.13)] pb-5">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E8913C]" />
-            <span className="label-kicker text-[#9EA5A8]">CANDIDATE ACCESS</span>
+      <div className="soft-card max-w-sm w-full p-8 space-y-6 relative z-10">
+        <div className="space-y-2 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#292524] mx-auto flex items-center justify-center mb-3 shadow-soft">
+            <span className="w-3 h-3 rounded-full bg-[#FFB7B2]" />
           </div>
-          <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[#EDE7DC]">
-            Enter stage<span className="text-[#E8913C]">.</span>
+          <h2 className="text-3xl font-medium tracking-[-0.025em] text-[#292524]">
+            Welcome{' '}
+            <span className="font-handwriting text-4xl font-normal text-[#78716C]">back</span>
           </h2>
-          <p className="text-xs text-[#9EA5A8]">
-            Authenticate with your account credentials.
+          <p className="text-xs text-[#78716C]">
+            Sign in softly to open your living room studio
           </p>
         </div>
 
         {errorMsg && (
-          <div className="p-3 border border-[#E8913C] text-xs text-[#E8913C] text-center">
+          <div className="p-3 rounded-2xl bg-[#FFE4E1] border border-[#FFB7B2] text-xs text-[#292524] text-center">
             {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block label-kicker text-[#9EA5A8]">Email Address</label>
+            <label className="block text-xs font-medium text-[#78716C]">Email address</label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#6C7378] absolute left-3.5 top-3" />
+              <Mail className="w-4 h-4 text-[#78716C] absolute left-4 top-3.5" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full py-2.5 pl-10 pr-4 text-xs bg-[#0A0C0E] border border-[rgba(237,231,220,.18)] text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-xs bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#FFB7B2] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="block label-kicker text-[#9EA5A8]">Password</label>
+            <label className="block text-xs font-medium text-[#78716C]">Password</label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#6C7378] absolute left-3.5 top-3" />
+              <Lock className="w-4 h-4 text-[#78716C] absolute left-4 top-3.5" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full py-2.5 pl-10 pr-4 text-xs bg-[#0A0C0E] border border-[rgba(237,231,220,.18)] text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-xs bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#FFB7B2] focus:outline-none"
               />
             </div>
           </div>
@@ -102,23 +106,23 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full label-btn-bone rounded-full py-3 flex items-center justify-center gap-2 mt-2"
+            className="w-full soft-pill-dark py-3.5 text-xs sm:text-sm flex items-center justify-center gap-2 mt-2"
           >
             {loading ? (
-              <span className="w-4 h-4 rounded-full border border-[#0A0C0E] border-t-transparent animate-spin"></span>
+              <span className="w-4 h-4 rounded-full border-2 border-[#FDFCF8] border-t-transparent animate-spin"></span>
             ) : (
               <>
-                <span>Sign In</span>
+                <span>Enter studio</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </>
             )}
           </button>
         </form>
 
-        <div className="text-center text-xs text-[#9EA5A8] pt-4 border-t border-[rgba(237,231,220,.13)]">
-          New to NexHire?{' '}
-          <Link to="/register" className="text-[#E8913C] hover:underline underline-offset-4">
-            Create Vault
+        <div className="text-center text-xs text-[#78716C] pt-3 border-t border-stone-100">
+          New here?{' '}
+          <Link to="/register" className="text-[#292524] font-medium underline underline-offset-4">
+            Create your space
           </Link>
         </div>
       </div>

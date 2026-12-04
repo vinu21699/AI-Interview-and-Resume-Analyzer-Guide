@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { User, Mail, Lock, Briefcase, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export default function Register() {
+  const [searchParams] = useSearchParams();
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => searchParams.get('email') || '');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('Software Engineer');
   const [errorMsg, setErrorMsg] = useState('');
@@ -29,7 +30,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(name, email, password, role);
-      addToast('Account created successfully.', 'success');
+      addToast('Account created softly.', 'success');
       navigate('/dashboard');
     } catch (err) {
       const msg = err.response?.data?.detail || (err.request ? 'Cannot connect to backend server on port 8000.' : 'Registration failed.');
@@ -41,89 +42,93 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0C0E] text-[#EDE7DC] flex items-center justify-center p-6 relative">
+    <div className="min-h-screen bg-[#FDFCF8] text-[#292524] flex items-center justify-center p-6 relative overflow-hidden">
+      <div className="softly-grain-overlay" aria-hidden="true" />
+      <div className="pointer-events-none absolute top-10 left-1/4 w-96 h-96 rounded-full bg-[#E8EFE8] opacity-70 blur-[90px] animate-floatBlob" />
+      <div className="pointer-events-none absolute bottom-10 right-1/4 w-96 h-96 rounded-full bg-[#FFE4E1] opacity-60 blur-[90px] animate-floatBlobAlt" />
+
       <Link
         to="/"
-        className="label-btn-wire rounded-full absolute top-6 left-6 inline-flex items-center gap-2 px-4 py-2"
+        className="soft-pill-white absolute top-6 left-6 inline-flex items-center gap-1.5 text-xs px-4 py-2 z-10"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Portal</span>
+        <span>Back home</span>
       </Link>
 
-      <div className="label-surface max-w-sm w-full p-8 space-y-5">
-        <div className="space-y-2 border-b border-[rgba(237,231,220,.13)] pb-5">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B72]" />
-            <span className="label-kicker text-[#9EA5A8]">NEW CANDIDATE VAULT</span>
+      <div className="soft-card max-w-sm w-full p-8 space-y-5 relative z-10">
+        <div className="space-y-2 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#FFB7B2] mx-auto flex items-center justify-center mb-3 shadow-soft">
+            <span className="w-3 h-3 rounded-full bg-white" />
           </div>
-          <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[#EDE7DC]">
-            Create account<span className="text-[#E8913C]">.</span>
+          <h2 className="text-3xl font-medium tracking-[-0.025em] text-[#292524]">
+            Create your{' '}
+            <span className="font-handwriting text-4xl font-normal text-[#78716C]">space</span>
           </h2>
-          <p className="text-xs text-[#9EA5A8]">
-            Initialize your placement telemetry profile.
+          <p className="text-xs text-[#78716C]">
+            Save resumes and practice sessions at your own pace
           </p>
         </div>
 
         {errorMsg && (
-          <div className="p-3 border border-[#E8913C] text-xs text-[#E8913C] text-center">
+          <div className="p-3 rounded-2xl bg-[#FFE4E1] border border-[#FFB7B2] text-xs text-[#292524] text-center">
             {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div className="space-y-1">
-            <label className="block label-kicker text-[#9EA5A8]">Full Name</label>
+            <label className="block text-xs font-medium text-[#78716C]">Full name</label>
             <div className="relative">
-              <User className="w-4 h-4 text-[#6C7378] absolute left-3.5 top-3" />
+              <User className="w-4 h-4 text-[#78716C] absolute left-4 top-3.5" />
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Alex Mercer"
-                className="w-full py-2.5 pl-10 pr-4 text-xs bg-[#0A0C0E] border border-[rgba(237,231,220,.18)] text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-xs bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#FFB7B2] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="block label-kicker text-[#9EA5A8]">Email</label>
+            <label className="block text-xs font-medium text-[#78716C]">Email</label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#6C7378] absolute left-3.5 top-3" />
+              <Mail className="w-4 h-4 text-[#78716C] absolute left-4 top-3.5" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="alex@example.com"
-                className="w-full py-2.5 pl-10 pr-4 text-xs bg-[#0A0C0E] border border-[rgba(237,231,220,.18)] text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-xs bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#FFB7B2] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="block label-kicker text-[#9EA5A8]">Password</label>
+            <label className="block text-xs font-medium text-[#78716C]">Password</label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#6C7378] absolute left-3.5 top-3" />
+              <Lock className="w-4 h-4 text-[#78716C] absolute left-4 top-3.5" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full py-2.5 pl-10 pr-4 text-xs bg-[#0A0C0E] border border-[rgba(237,231,220,.18)] text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-xs bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#FFB7B2] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="block label-kicker text-[#9EA5A8]">Target Role</label>
+            <label className="block text-xs font-medium text-[#78716C]">Target role</label>
             <div className="relative">
-              <Briefcase className="w-4 h-4 text-[#6C7378] absolute left-3.5 top-3" />
+              <Briefcase className="w-4 h-4 text-[#78716C] absolute left-4 top-3.5" />
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full py-2.5 pl-10 pr-4 text-xs bg-[#0A0C0E] border border-[rgba(237,231,220,.18)] text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-xs bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#FFB7B2] focus:outline-none"
               >
                 <option value="Software Engineer">Software Engineer</option>
                 <option value="Frontend Developer">Frontend Developer</option>
@@ -139,23 +144,23 @@ export default function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full label-btn-bone rounded-full py-3 flex items-center justify-center gap-2 mt-2"
+            className="w-full soft-pill-dark py-3.5 text-xs sm:text-sm flex items-center justify-center gap-2 mt-2"
           >
             {loading ? (
-              <span className="w-4 h-4 rounded-full border border-[#0A0C0E] border-t-transparent animate-spin"></span>
+              <span className="w-4 h-4 rounded-full border-2 border-[#FDFCF8] border-t-transparent animate-spin"></span>
             ) : (
               <>
-                <span>Initialize Account</span>
+                <span>Create space</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </>
             )}
           </button>
         </form>
 
-        <div className="text-center text-xs text-[#9EA5A8] pt-4 border-t border-[rgba(237,231,220,.13)]">
+        <div className="text-center text-xs text-[#78716C] pt-3 border-t border-stone-100">
           Already registered?{' '}
-          <Link to="/login" className="text-[#E8913C] hover:underline underline-offset-4">
-            Sign In
+          <Link to="/login" className="text-[#292524] font-medium underline underline-offset-4">
+            Sign in
           </Link>
         </div>
       </div>

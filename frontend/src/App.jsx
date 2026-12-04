@@ -33,25 +33,25 @@ function AdminAccessGuard({ children }) {
 
   if (!isAdmin) {
     return (
-      <div className="p-8 max-w-lg mx-auto my-12 label-surface text-center space-y-4">
-        <div className="w-10 h-10 border border-[rgba(237,231,220,.2)] text-[#E8913C] mx-auto flex items-center justify-center">
-          <ShieldAlert className="w-4 h-4" />
+      <div className="p-8 max-w-lg mx-auto my-12 soft-card text-center space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-[#EFEDF4] text-[#292524] mx-auto flex items-center justify-center">
+          <ShieldAlert className="w-5 h-5" />
         </div>
         <div className="space-y-1.5">
-          <span className="label-kicker text-[#E8913C]">
-            RESTRICTED ACCESS
+          <span className="text-xs font-medium text-[#78716C]">
+            Gentle notice
           </span>
-          <h2 className="font-display text-2xl font-bold text-[#EDE7DC] pt-1">Administrator access required</h2>
-          <p className="text-xs text-[#9EA5A8] max-w-sm mx-auto leading-relaxed">
-            The Administration panel is restricted to system administrators. Your account (<span className="font-mono text-[#EDE7DC]">{user?.email || 'Candidate User'}</span>) has candidate permissions.
+          <h2 className="text-2xl font-medium text-[#292524]">Administrator space</h2>
+          <p className="text-xs text-[#78716C] max-w-sm mx-auto leading-relaxed">
+            The Administration view belongs to system administrators. Your account (<span className="text-[#292524] font-medium">{user?.email || 'Candidate User'}</span>) has candidate studio access.
           </p>
         </div>
         <div className="pt-2 flex items-center justify-center gap-3">
-          <Link to="/analytics" className="label-btn-wire rounded-full px-4 py-2">
-            Career Analytics
+          <Link to="/analytics" className="soft-pill-white px-5 py-2.5 text-xs">
+            Career analytics
           </Link>
-          <Link to="/dashboard" className="label-btn-bone rounded-full px-4 py-2">
-            Dashboard
+          <Link to="/dashboard" className="soft-pill-coral px-5 py-2.5 text-xs">
+            Return to studio
           </Link>
         </div>
       </div>
@@ -68,10 +68,11 @@ function ProtectedLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen workspace-label-bg flex items-center justify-center font-mono">
-        <div className="label-surface px-6 py-3.5 rounded-full flex items-center gap-3 text-xs text-[#EDE7DC]">
-          <span className="w-3.5 h-3.5 rounded-full border border-[#E8913C] border-t-transparent animate-spin"></span>
-          <span className="label-kicker">LOADING WORKSPACE</span>
+      <div className="min-h-screen workspace-softly-bg flex items-center justify-center font-sans">
+        <div className="softly-grain-overlay" aria-hidden="true" />
+        <div className="soft-card px-6 py-3.5 rounded-full flex items-center gap-3 text-xs text-[#292524]">
+          <span className="w-3.5 h-3.5 rounded-full border-2 border-[#FFB7B2] border-t-transparent animate-spin"></span>
+          <span>Preparing your living room...</span>
         </div>
       </div>
     );
@@ -83,10 +84,11 @@ function ProtectedLayout() {
   }
 
   return (
-    <div className="min-h-screen workspace-label-bg flex flex-col font-sans">
+    <div className="min-h-screen workspace-softly-bg flex flex-col font-sans relative">
+      <div className="softly-grain-overlay" aria-hidden="true" />
       <Navbar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
       <Sidebar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
-      <main className="flex-1 w-full px-5 sm:px-8">
+      <main className="flex-1 w-full px-4 sm:px-6 relative z-10">
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/resume-claim-verification" element={<ResumeClaimVerification />} />

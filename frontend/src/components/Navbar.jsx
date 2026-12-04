@@ -16,70 +16,70 @@ export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }) {
   };
 
   return (
-    <header
-      className="sticky top-0 z-40 h-[58px] border-b border-[rgba(237,231,220,.13)] w-full"
-      style={{
-        backgroundColor: 'rgba(10, 12, 14, 0.78)',
-        backdropFilter: 'blur(14px)',
-        WebkitBackdropFilter: 'blur(14px)',
-      }}
-    >
-      <div className="max-w-7xl mx-auto h-full px-5 sm:px-8 flex items-center justify-between gap-4">
+    <div className="sticky top-3 z-40 px-4">
+      <header
+        className="w-[calc(100%-8px)] sm:w-full max-w-6xl mx-auto h-14 px-4 sm:px-6 rounded-full border border-stone-200/70 shadow-soft flex items-center justify-between gap-4"
+        style={{
+          backgroundColor: 'rgba(255, 255, 255, 0.72)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+        }}
+      >
         <div className="flex items-center gap-3">
           {setMobileMenuOpen && (
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-1.5 border border-[rgba(237,231,220,.18)] text-[#EDE7DC] hover:border-[#E8913C]"
+              className="md:hidden p-1.5 rounded-full bg-stone-100 text-[#292524]"
               aria-label="Toggle workspace menu"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           )}
 
-          <Link to={isAdmin ? '/admin' : '/dashboard'} className="flex items-center gap-3">
-            <span className="font-display text-[15px] font-extrabold tracking-[-0.02em] text-[#EDE7DC]">
-              NEXHIRE<span className="text-[#E8913C]">.</span>
+          <Link to={isAdmin ? '/admin' : '/dashboard'} className="flex items-center gap-2.5">
+            <span className="w-7 h-7 rounded-full bg-[#FFB7B2] flex items-center justify-center shrink-0">
+              <span className="w-2 h-2 rounded-full bg-white" />
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 label-kicker text-[#9EA5A8]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B72]" />
-              {isAdmin ? 'ADMIN STAGE' : 'WORKSPACE'}
+            <span className="font-sans text-[15px] font-medium tracking-tight text-[#292524]">
+              nexhire
+            </span>
+            <span className="hidden sm:inline-block text-xs px-2.5 py-0.5 rounded-full bg-[#E8EFE8] text-[#292524]">
+              {isAdmin ? 'admin space' : 'studio'}
             </span>
           </Link>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {isAdmin ? (
-            <span className="hidden md:inline-flex items-center gap-1.5 label-kicker text-[#E8913C]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E8913C]" />
-              ADMIN AUTHORITY
+            <span className="hidden md:inline-block text-xs px-3 py-1 rounded-full bg-[#EFEDF4] text-[#292524]">
+              Admin authority
             </span>
           ) : (
             user?.preferred_job_role && (
-              <span className="hidden md:inline-flex items-center gap-1.5 label-kicker text-[#9EA5A8]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B72]" />
+              <span className="hidden md:inline-block text-xs px-3 py-1 rounded-full bg-[#EFEDF4] text-[#292524]">
                 {user.preferred_job_role}
               </span>
             )
           )}
 
           {user ? (
-            <div className="flex items-center gap-3 pl-4 border-l border-[rgba(237,231,220,.13)]">
+            <div className="flex items-center gap-2.5 pl-2.5 border-l border-stone-200">
               <Link
                 to="/profile"
-                className={`flex items-center gap-2.5 px-3 py-1 rounded-full border transition-colors ${
+                className={`flex items-center gap-2 px-3 py-1 rounded-full border transition-colors ${
                   location.pathname === '/profile'
-                    ? 'border-[#E8913C] text-[#EDE7DC]'
-                    : 'border-[rgba(237,231,220,.16)] text-[#9EA5A8] hover:border-[#EDE7DC] hover:text-[#EDE7DC]'
+                    ? 'bg-[#FFE4E1] border-[#FFB7B2] text-[#292524]'
+                    : 'bg-stone-50 border-stone-200 text-[#78716C] hover:text-[#292524]'
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E8913C]" />
-                <span className="text-[11px] font-medium text-[#EDE7DC]">{user.name}</span>
-                <span className="hidden sm:inline font-mono text-[10px] text-[#6C7378]">{user.email}</span>
+                <span className="w-2 h-2 rounded-full bg-[#FFB7B2]" />
+                <span className="text-xs font-medium text-[#292524]">{user.name}</span>
+                <span className="hidden sm:inline text-[11px] text-[#78716C]">{user.email}</span>
               </Link>
 
               <button
                 onClick={handleLogout}
-                className="p-2 rounded-full border border-[rgba(237,231,220,.18)] text-[#9EA5A8] hover:text-[#E8913C] hover:border-[#E8913C] transition-colors"
+                className="p-2 rounded-full bg-stone-100 hover:bg-[#FFB7B2]/40 text-[#78716C] hover:text-[#292524] transition-colors"
                 title="Logout"
                 aria-label="Logout"
               >
@@ -88,16 +88,16 @@ export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }) {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Link to="/login" className="label-btn-wire rounded-full px-4 py-1.5">
-                Sign In
+              <Link to="/login" className="soft-pill-white px-4 py-1.5 text-xs">
+                Sign in
               </Link>
-              <Link to="/register" className="label-btn-bone rounded-full px-4 py-1.5">
-                Register
+              <Link to="/register" className="soft-pill-dark px-4 py-1.5 text-xs">
+                Begin
               </Link>
             </div>
           )}
         </div>
-      </div>
-    </header>
+      </header>
+    </div>
   );
 }

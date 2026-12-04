@@ -11,15 +11,15 @@ import {
   AreaChart, Area
 } from 'recharts';
 
-const LabelChartTooltip = ({ active, payload, label }) => {
+const SoftlyChartTooltip = ({ active, payload, label }) => {
   if (!active || !payload || !payload.length) return null;
   return (
-    <div className="bg-[#0A0C0E] border border-[rgba(237,231,220,.22)] px-3.5 py-2.5">
-      <p className="label-kicker text-[#E8913C] mb-1">{label}</p>
+    <div className="bg-white border border-stone-100 rounded-2xl px-3.5 py-2.5 shadow-soft">
+      <p className="text-xs font-medium text-[#78716C] mb-1">{label}</p>
       {payload.map((entry, idx) => (
-        <div key={idx} className="flex items-center justify-between gap-4 text-xs text-[#EDE7DC]">
-          <span className="text-[#9EA5A8]">{entry.name || entry.dataKey}:</span>
-          <span className="font-mono text-[#EDE7DC]">{entry.value}</span>
+        <div key={idx} className="flex items-center justify-between gap-4 text-xs text-[#292524]">
+          <span className="text-[#78716C]">{entry.name || entry.dataKey}:</span>
+          <span className="font-semibold text-[#292524]">{entry.value}</span>
         </div>
       ))}
     </div>
@@ -116,46 +116,47 @@ export default function AdminPanel() {
   ];
 
   return (
-    <div className="space-y-8 pb-8">
-      <div className="border-b border-[rgba(237,231,220,.13)] pb-6 pt-2 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#E8913C]" />
-            <span className="label-kicker text-[#9EA5A8]">PLATFORM ADMINISTRATION</span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#EDE7DC]">
-            System Control<span className="text-[#E8913C]">.</span>
+    <div className="space-y-6 pb-8">
+      <div className="soft-card p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFEDF4] text-xs font-medium text-[#292524]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#FFB7B2]" />
+            <span>Platform administration</span>
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-[#292524]">
+            System{' '}
+            <span className="font-handwriting text-[1.15em] font-normal text-[#78716C]">control</span>
           </h1>
-          <p className="text-sm text-[#9EA5A8] max-w-2xl leading-relaxed">
-            User directory governance, telemetry analytics, database audit logs, and service health.
+          <p className="text-sm text-[#78716C] max-w-2xl leading-relaxed">
+            User directory governance, telemetry analytics, database audit logging, and service health.
           </p>
         </div>
 
         <button
           onClick={fetchAdminData}
           disabled={loading}
-          className="label-btn-bone rounded-full px-5 py-2.5 flex items-center gap-2 self-start md:self-auto shrink-0"
+          className="soft-pill-dark px-5 py-2.5 text-xs flex items-center gap-2 self-start md:self-auto shrink-0"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh Metrics</span>
+          <span>Refresh metrics</span>
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-3 overflow-x-auto pb-2 border-b border-[rgba(237,231,220,.13)]">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {[
           { id: 'overview', label: 'Overview' },
-          { id: 'users', label: 'User Directory' },
-          { id: 'analytics', label: 'System Analytics' },
-          { id: 'logs', label: 'Audit Logs' }
+          { id: 'users', label: 'User directory' },
+          { id: 'analytics', label: 'System analytics' },
+          { id: 'logs', label: 'Audit logs' }
         ].map((tab) => (
           <button
             key={tab.id}
             onClick={() => setSearchParams({ tab: tab.id })}
-            className={`px-4 py-1.5 rounded-full label-kicker border shrink-0 transition-colors ${
+            className={`px-5 py-2 rounded-full text-xs font-medium shrink-0 transition-colors ${
               activeTab === tab.id
-                ? 'border-[#E8913C] text-[#E8913C]'
-                : 'border-[rgba(237,231,220,.13)] text-[#9EA5A8] hover:text-[#EDE7DC]'
+                ? 'bg-[#FFB7B2] text-[#292524]'
+                : 'bg-white border border-stone-200 text-[#78716C] hover:text-[#292524]'
             }`}
           >
             {tab.label}
@@ -164,8 +165,8 @@ export default function AdminPanel() {
       </div>
 
       {loading ? (
-        <div className="label-surface p-12 text-center text-[#9EA5A8] text-xs flex items-center justify-center gap-2.5">
-          <span className="w-4 h-4 rounded-full border border-[#E8913C] border-t-transparent animate-spin"></span>
+        <div className="soft-card p-12 text-center text-[#78716C] text-xs flex items-center justify-center gap-2.5">
+          <span className="w-4 h-4 rounded-full border-2 border-[#FFB7B2] border-t-transparent animate-spin"></span>
           <span>Loading system diagnostics...</span>
         </div>
       ) : (
@@ -173,61 +174,61 @@ export default function AdminPanel() {
           {activeTab === 'overview' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="label-surface p-5 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="label-kicker text-[#6C7378]">REGISTERED USERS</span>
-                    <Users className="w-3.5 h-3.5 text-[#E8913C]" />
+                <div className="soft-card p-5 space-y-1.5">
+                  <div className="flex items-center justify-between text-[#78716C] text-xs">
+                    <span>Registered users</span>
+                    <Users className="w-4 h-4 text-[#FFB7B2]" />
                   </div>
-                  <div className="font-display text-3xl font-extrabold text-[#EDE7DC] tabular-nums">{stats?.total_users || 0}</div>
-                  <span className="text-[11px] text-[#9EA5A8]">Active accounts</span>
+                  <div className="text-3xl font-medium text-[#292524]">{stats?.total_users || 0}</div>
+                  <span className="text-xs text-[#78716C]">Active accounts</span>
                 </div>
 
-                <div className="label-surface p-5 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="label-kicker text-[#6C7378]">RESUMES ANALYZED</span>
-                    <FileText className="w-3.5 h-3.5 text-[#2E6B72]" />
+                <div className="soft-card-sage p-5 space-y-1.5">
+                  <div className="flex items-center justify-between text-[#78716C] text-xs">
+                    <span>Resumes analyzed</span>
+                    <FileText className="w-4 h-4 text-[#292524]" />
                   </div>
-                  <div className="font-display text-3xl font-extrabold text-[#EDE7DC] tabular-nums">{stats?.total_resumes_analyzed || 0}</div>
-                  <span className="text-[11px] text-[#9EA5A8]">ATS parsing jobs</span>
+                  <div className="text-3xl font-medium text-[#292524]">{stats?.total_resumes_analyzed || 0}</div>
+                  <span className="text-xs text-[#78716C]">ATS parsing jobs</span>
                 </div>
 
-                <div className="label-surface p-5 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="label-kicker text-[#6C7378]">INTERVIEWS</span>
-                    <Mic className="w-3.5 h-3.5 text-[#E8913C]" />
+                <div className="soft-card-lavender p-5 space-y-1.5">
+                  <div className="flex items-center justify-between text-[#78716C] text-xs">
+                    <span>Interviews</span>
+                    <Mic className="w-4 h-4 text-[#292524]" />
                   </div>
-                  <div className="font-display text-3xl font-extrabold text-[#EDE7DC] tabular-nums">{stats?.total_interviews_conducted || 0}</div>
-                  <span className="text-[11px] text-[#9EA5A8]">Mock sessions completed</span>
+                  <div className="text-3xl font-medium text-[#292524]">{stats?.total_interviews_conducted || 0}</div>
+                  <span className="text-xs text-[#78716C]">Mock sessions completed</span>
                 </div>
 
-                <div className="label-surface p-5 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="label-kicker text-[#6C7378]">CODING TESTS</span>
-                    <Code2 className="w-3.5 h-3.5 text-[#2E6B72]" />
+                <div className="soft-card p-5 space-y-1.5">
+                  <div className="flex items-center justify-between text-[#78716C] text-xs">
+                    <span>Coding tests</span>
+                    <Code2 className="w-4 h-4 text-[#FFB7B2]" />
                   </div>
-                  <div className="font-display text-3xl font-extrabold text-[#EDE7DC] tabular-nums">{stats?.total_coding_tests || 0}</div>
-                  <span className="text-[11px] text-[#9EA5A8]">Sandbox submissions</span>
+                  <div className="text-3xl font-medium text-[#292524]">{stats?.total_coding_tests || 0}</div>
+                  <span className="text-xs text-[#78716C]">Sandbox submissions</span>
                 </div>
               </div>
 
-              <div className="label-surface p-6 space-y-4">
-                <h3 className="label-kicker text-[#EDE7DC] flex items-center gap-2">
-                  <Server className="w-3.5 h-3.5 text-[#E8913C]" />
-                  <span>INFRASTRUCTURE STATUS</span>
+              <div className="soft-card p-6 space-y-4">
+                <h3 className="text-sm font-medium text-[#292524] flex items-center gap-2">
+                  <Server className="w-4 h-4 text-[#FFB7B2]" />
+                  <span>Infrastructure status</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                   {[
                     { name: 'FastAPI backend', detail: 'Port 8000 · operational' },
                     { name: 'Google Gemini API', detail: 'Verified · operational' },
                     { name: 'SQLite database', detail: 'Local · healthy' },
                     { name: 'Auth & RBAC guard', detail: 'JWT security active' },
                   ].map((svc) => (
-                    <div key={svc.name} className="border-t border-[rgba(237,231,220,.13)] pt-3 space-y-1">
+                    <div key={svc.name} className="bg-stone-50 rounded-2xl p-4 space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="font-medium text-[#EDE7DC]">{svc.name}</span>
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B72]"></span>
+                        <span className="font-medium text-[#292524]">{svc.name}</span>
+                        <span className="w-2 h-2 rounded-full bg-[#a3c4aa]"></span>
                       </div>
-                      <p className="text-[11px] text-[#6C7378] font-mono">{svc.detail}</p>
+                      <p className="text-[11px] text-[#78716C]">{svc.detail}</p>
                     </div>
                   ))}
                 </div>
@@ -236,22 +237,22 @@ export default function AdminPanel() {
           )}
 
           {activeTab === 'users' && (
-            <div className="label-surface p-6 space-y-4">
+            <div className="soft-card p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h3 className="label-kicker text-[#EDE7DC] flex items-center gap-2">
-                  <Users className="w-3.5 h-3.5 text-[#E8913C]" />
-                  <span>USER DIRECTORY ({filteredUsers.length})</span>
+                <h3 className="text-sm font-medium text-[#292524] flex items-center gap-2">
+                  <Users className="w-4 h-4 text-[#FFB7B2]" />
+                  <span>User directory ({filteredUsers.length})</span>
                 </h3>
 
                 <div className="flex flex-col sm:flex-row items-center gap-2">
                   <div className="relative w-full sm:w-56">
-                    <Search className="w-3.5 h-3.5 text-[#6C7378] absolute left-3 top-2.5" />
+                    <Search className="w-3.5 h-3.5 text-[#78716C] absolute left-3.5 top-2.5" />
                     <input
                       type="text"
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
                       placeholder="Search users..."
-                      className="w-full py-1.5 pl-9 pr-3 text-xs"
+                      className="w-full py-2 pl-9 pr-3 text-xs rounded-full bg-stone-50 border border-stone-200"
                     />
                   </div>
 
@@ -260,8 +261,8 @@ export default function AdminPanel() {
                       <button
                         key={rf}
                         onClick={() => setRoleFilter(rf)}
-                        className={`px-3 py-1.5 rounded-full label-kicker border ${
-                          roleFilter === rf ? 'border-[#E8913C] text-[#E8913C]' : 'border-[rgba(237,231,220,.13)] text-[#9EA5A8]'
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-medium ${
+                          roleFilter === rf ? 'bg-[#292524] text-[#FDFCF8]' : 'bg-stone-100 text-[#78716C]'
                         }`}
                       >
                         {rf}
@@ -274,33 +275,35 @@ export default function AdminPanel() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[rgba(237,231,220,.13)] text-[#6C7378] label-kicker">
-                      <th className="p-2.5">ID</th>
-                      <th className="p-2.5">Name</th>
-                      <th className="p-2.5">Email</th>
-                      <th className="p-2.5">Role</th>
-                      <th className="p-2.5">Access</th>
-                      <th className="p-2.5 text-right">Action</th>
+                    <tr className="border-b border-stone-200 text-[#78716C]">
+                      <th className="p-2.5 font-medium">ID</th>
+                      <th className="p-2.5 font-medium">Name</th>
+                      <th className="p-2.5 font-medium">Email</th>
+                      <th className="p-2.5 font-medium">Role</th>
+                      <th className="p-2.5 font-medium">Access</th>
+                      <th className="p-2.5 text-right font-medium">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[rgba(237,231,220,.13)]">
+                  <tbody className="divide-y divide-stone-100">
                     {filteredUsers.map((u) => {
                       const userIsAdmin = u.is_admin || u.email?.includes('admin');
                       return (
-                        <tr key={u.id} className="hover:bg-[#0A0C0E] transition-colors">
-                          <td className="p-2.5 text-[#6C7378] font-mono">#{u.id}</td>
-                          <td className="p-2.5 font-medium text-[#EDE7DC]">{u.name}</td>
-                          <td className="p-2.5 text-[#9EA5A8] font-mono text-[11px]">{u.email}</td>
-                          <td className="p-2.5 text-[#EDE7DC]">{u.preferred_job_role || 'Software Engineer'}</td>
+                        <tr key={u.id} className="hover:bg-stone-50 transition-colors">
+                          <td className="p-2.5 text-[#78716C]">#{u.id}</td>
+                          <td className="p-2.5 font-medium text-[#292524]">{u.name}</td>
+                          <td className="p-2.5 text-[#78716C]">{u.email}</td>
+                          <td className="p-2.5 text-[#292524]">{u.preferred_job_role || 'Software Engineer'}</td>
                           <td className="p-2.5">
-                            <span className={`label-kicker ${userIsAdmin ? 'text-[#E8913C]' : 'text-[#2E6B72]'}`}>
+                            <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] ${
+                              userIsAdmin ? 'bg-[#FFE4E1] text-[#292524]' : 'bg-[#E8EFE8] text-[#292524]'
+                            }`}>
                               {userIsAdmin ? 'Admin' : 'Candidate'}
                             </span>
                           </td>
                           <td className="p-2.5 text-right">
                             <button
                               onClick={() => handleDeleteUser(u.id)}
-                              className="p-1.5 text-[#6C7378] hover:text-[#E8913C]"
+                              className="p-1.5 rounded-full hover:bg-[#FFE4E1] text-[#78716C] hover:text-[#292524]"
                               title="Delete user"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -318,104 +321,104 @@ export default function AdminPanel() {
           {activeTab === 'analytics' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="label-surface p-5 space-y-1">
-                  <div className="flex items-center justify-between label-kicker text-[#6C7378]">
-                    <span>SYSTEM HEALTH</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B72]"></span>
+                <div className="soft-card-sage p-5 space-y-1">
+                  <div className="flex items-center justify-between text-xs text-[#78716C]">
+                    <span>System health</span>
+                    <span className="w-2 h-2 rounded-full bg-[#a3c4aa]"></span>
                   </div>
-                  <div className="font-display text-2xl font-bold text-[#2E6B72]">
+                  <div className="text-2xl font-medium text-[#292524]">
                     {analyticsData?.kpis?.system_health || 'Healthy'}
                   </div>
-                  <span className="text-[11px] text-[#9EA5A8]">Uptime: {analyticsData?.kpis?.api_uptime || '99.98%'}</span>
+                  <span className="text-xs text-[#78716C]">Uptime: {analyticsData?.kpis?.api_uptime || '99.98%'}</span>
                 </div>
 
-                <div className="label-surface p-5 space-y-1">
-                  <div className="flex items-center justify-between label-kicker text-[#6C7378]">
-                    <span>AVG API LATENCY</span>
-                    <Cpu className="w-3.5 h-3.5 text-[#E8913C]" />
+                <div className="soft-card p-5 space-y-1">
+                  <div className="flex items-center justify-between text-xs text-[#78716C]">
+                    <span>Avg API latency</span>
+                    <Cpu className="w-4 h-4 text-[#FFB7B2]" />
                   </div>
-                  <div className="font-display text-2xl font-bold text-[#EDE7DC]">
+                  <div className="text-2xl font-medium text-[#292524]">
                     {analyticsData?.kpis?.avg_latency_ms || 125} ms
                   </div>
-                  <span className="text-[11px] text-[#9EA5A8]">Gemini 2.5 Flash gateway</span>
+                  <span className="text-xs text-[#78716C]">Gemini 2.5 Flash gateway</span>
                 </div>
 
-                <div className="label-surface p-5 space-y-1">
-                  <div className="flex items-center justify-between label-kicker text-[#6C7378]">
-                    <span>THROUGHPUT</span>
-                    <Activity className="w-3.5 h-3.5 text-[#E8913C]" />
+                <div className="soft-card-lavender p-5 space-y-1">
+                  <div className="flex items-center justify-between text-xs text-[#78716C]">
+                    <span>Platform throughput</span>
+                    <Activity className="w-4 h-4 text-[#292524]" />
                   </div>
-                  <div className="font-display text-2xl font-bold text-[#E8913C]">
+                  <div className="text-2xl font-medium text-[#292524]">
                     {(stats?.total_resumes_analyzed || 0) + (stats?.total_interviews_conducted || 0) + (stats?.total_coding_tests || 0)} ops
                   </div>
-                  <span className="text-[11px] text-[#9EA5A8]">Total evaluations</span>
+                  <span className="text-xs text-[#78716C]">Total evaluations</span>
                 </div>
 
-                <div className="label-surface p-5 space-y-1">
-                  <div className="flex items-center justify-between label-kicker text-[#6C7378]">
-                    <span>DIRECTORY</span>
-                    <Users className="w-3.5 h-3.5 text-[#2E6B72]" />
+                <div className="soft-card p-5 space-y-1">
+                  <div className="flex items-center justify-between text-xs text-[#78716C]">
+                    <span>Directory</span>
+                    <Users className="w-4 h-4 text-[#FFB7B2]" />
                   </div>
-                  <div className="font-display text-2xl font-bold text-[#EDE7DC]">
+                  <div className="text-2xl font-medium text-[#292524]">
                     {stats?.total_users || 0} registered
                   </div>
-                  <span className="text-[11px] text-[#9EA5A8]">SQLite connection pool</span>
+                  <span className="text-xs text-[#78716C]">SQLite connection pool</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="label-surface p-6 space-y-4">
-                  <h3 className="label-kicker text-[#EDE7DC] flex items-center gap-2">
-                    <Activity className="w-3.5 h-3.5 text-[#E8913C]" />
-                    <span>WEEKLY FEATURE USAGE</span>
+                <div className="soft-card p-6 space-y-4">
+                  <h3 className="text-sm font-medium text-[#292524] flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-[#FFB7B2]" />
+                    <span>Weekly feature usage</span>
                   </h3>
-                  <div className="bg-[#0A0C0E] border border-[rgba(237,231,220,.13)] p-3 h-64">
+                  <div className="bg-[#FDFCF8] border border-stone-100 rounded-3xl p-3 h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={analyticsData?.usage_trends || usageChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(237,231,220,0.08)" />
-                        <XAxis dataKey="name" stroke="#9EA5A8" tick={{ fontSize: 10 }} />
-                        <YAxis stroke="#9EA5A8" tick={{ fontSize: 10 }} />
-                        <Tooltip content={<LabelChartTooltip />} />
-                        <Bar dataKey="Resumes" fill="#E8913C" />
-                        <Bar dataKey="Interviews" fill="#2E6B72" />
-                        <Bar dataKey="Coding" fill="#9EA5A8" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f0ece4" />
+                        <XAxis dataKey="name" stroke="#78716C" tick={{ fontSize: 10 }} />
+                        <YAxis stroke="#78716C" tick={{ fontSize: 10 }} />
+                        <Tooltip content={<SoftlyChartTooltip />} />
+                        <Bar dataKey="Resumes" fill="#FFB7B2" radius={[8, 8, 8, 8]} />
+                        <Bar dataKey="Interviews" fill="#c7d8c7" radius={[8, 8, 8, 8]} />
+                        <Bar dataKey="Coding" fill="#d5cfe3" radius={[8, 8, 8, 8]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
 
-                <div className="label-surface p-6 space-y-4">
-                  <h3 className="label-kicker text-[#EDE7DC] flex items-center gap-2">
-                    <Cpu className="w-3.5 h-3.5 text-[#2E6B72]" />
-                    <span>API RESPONSE TIME (MS)</span>
+                <div className="soft-card p-6 space-y-4">
+                  <h3 className="text-sm font-medium text-[#292524] flex items-center gap-2">
+                    <Cpu className="w-4 h-4 text-[#78716C]" />
+                    <span>API response time (ms)</span>
                   </h3>
-                  <div className="bg-[#0A0C0E] border border-[rgba(237,231,220,.13)] p-3 h-64">
+                  <div className="bg-[#FDFCF8] border border-stone-100 rounded-3xl p-3 h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={analyticsData?.latency_trends || latencyChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(237,231,220,0.08)" />
-                        <XAxis dataKey="time" stroke="#9EA5A8" tick={{ fontSize: 10 }} />
-                        <YAxis stroke="#9EA5A8" tick={{ fontSize: 10 }} />
-                        <Tooltip content={<LabelChartTooltip />} />
-                        <Area type="monotone" dataKey="Latency" stroke="#E8913C" fill="#2E6B72" fillOpacity={0.22} strokeWidth={2} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f0ece4" />
+                        <XAxis dataKey="time" stroke="#78716C" tick={{ fontSize: 10 }} />
+                        <YAxis stroke="#78716C" tick={{ fontSize: 10 }} />
+                        <Tooltip content={<SoftlyChartTooltip />} />
+                        <Area type="monotone" dataKey="Latency" stroke="#e0827b" fill="#FFB7B2" fillOpacity={0.3} strokeWidth={2} />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
               </div>
 
-              <div className="label-surface p-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[rgba(237,231,220,.13)]">
-                  <h3 className="label-kicker text-[#EDE7DC] flex items-center gap-2">
-                    <Server className="w-3.5 h-3.5 text-[#E8913C]" />
-                    <span>CORE SUBSYSTEMS</span>
+              <div className="soft-card p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-medium text-[#292524] flex items-center gap-2">
+                    <Server className="w-4 h-4 text-[#FFB7B2]" />
+                    <span>Core subsystems</span>
                   </h3>
-                  <span className="label-kicker text-[#2E6B72] flex items-center gap-1.5">
+                  <span className="text-xs px-3 py-1 rounded-full bg-[#E8EFE8] text-[#292524] flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    ALL 6 SERVICES NOMINAL
+                    All 6 services nominal
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {(analyticsData?.services || [
                     { name: 'FastAPI Core Gateway', status: 'Operational', latency_ms: 18, uptime: '99.99%' },
                     { name: 'Gemini 2.5 Flash Engine', status: 'Operational', latency_ms: 142, uptime: '99.95%' },
@@ -424,14 +427,16 @@ export default function AdminPanel() {
                     { name: 'SQLite Database Engine', status: 'Operational', latency_ms: 6, uptime: '100.00%' },
                     { name: 'Auth JWT Token Engine', status: 'Operational', latency_ms: 4, uptime: '100.00%' },
                   ]).map((svc, idx) => (
-                    <div key={idx} className="border-t border-[rgba(237,231,220,.13)] pt-3 space-y-1.5">
+                    <div key={idx} className="bg-stone-50 rounded-2xl p-4 space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-[#EDE7DC] font-medium">{svc.name}</span>
-                        <span className="label-kicker text-[#2E6B72]">{svc.status}</span>
+                        <span className="text-[#292524] font-medium">{svc.name}</span>
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#E8EFE8] text-[#292524]">
+                          {svc.status}
+                        </span>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] font-mono text-[#6C7378]">
-                        <span>Latency: <strong className="text-[#EDE7DC] font-normal">{svc.latency_ms}ms</strong></span>
-                        <span>Uptime: <strong className="text-[#EDE7DC] font-normal">{svc.uptime}</strong></span>
+                      <div className="flex items-center justify-between text-[11px] text-[#78716C]">
+                        <span>Latency: <strong className="text-[#292524] font-medium">{svc.latency_ms}ms</strong></span>
+                        <span>Uptime: <strong className="text-[#292524] font-medium">{svc.uptime}</strong></span>
                       </div>
                     </div>
                   ))}
@@ -441,22 +446,22 @@ export default function AdminPanel() {
           )}
 
           {activeTab === 'logs' && (
-            <div className="label-surface p-6 space-y-4">
+            <div className="soft-card p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h3 className="label-kicker text-[#EDE7DC] flex items-center gap-2">
-                  <Database className="w-3.5 h-3.5 text-[#E8913C]" />
-                  <span>AUDIT LOGS ({filteredLogs.length})</span>
+                <h3 className="text-sm font-medium text-[#292524] flex items-center gap-2">
+                  <Database className="w-4 h-4 text-[#FFB7B2]" />
+                  <span>Audit logs ({filteredLogs.length})</span>
                 </h3>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative w-full sm:w-56">
-                    <Search className="w-3.5 h-3.5 text-[#6C7378] absolute left-3 top-2.5" />
+                    <Search className="w-3.5 h-3.5 text-[#78716C] absolute left-3.5 top-2.5" />
                     <input
                       type="text"
                       value={logSearch}
                       onChange={(e) => setLogSearch(e.target.value)}
                       placeholder="Search logs..."
-                      className="w-full py-1.5 pl-9 pr-3 text-xs"
+                      className="w-full py-2 pl-9 pr-3 text-xs rounded-full bg-stone-50 border border-stone-200"
                     />
                   </div>
 
@@ -465,8 +470,8 @@ export default function AdminPanel() {
                       <button
                         key={lvl}
                         onClick={() => setLogFilter(lvl)}
-                        className={`px-3 py-1.5 rounded-full label-kicker border ${
-                          logFilter === lvl ? 'border-[#E8913C] text-[#E8913C]' : 'border-[rgba(237,231,220,.13)] text-[#9EA5A8]'
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-medium ${
+                          logFilter === lvl ? 'bg-[#292524] text-[#FDFCF8]' : 'bg-stone-100 text-[#78716C]'
                         }`}
                       >
                         {lvl}
@@ -476,22 +481,26 @@ export default function AdminPanel() {
                 </div>
               </div>
 
-              <div className="divide-y divide-[rgba(237,231,220,.13)] border-y border-[rgba(237,231,220,.13)] font-mono text-xs">
+              <div className="space-y-2 text-xs">
                 {filteredLogs.length === 0 ? (
-                  <div className="p-8 text-center text-[#6C7378] text-xs">No matching audit logs.</div>
+                  <div className="p-8 text-center text-[#78716C] text-xs">No matching audit logs.</div>
                 ) : (
                   filteredLogs.map((log, idx) => (
-                    <div key={idx} className="py-3 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <span className={`label-kicker ${
-                          log.level === 'error' ? 'text-[#E8913C]' : log.level === 'warn' ? 'text-[#E8913C]' : 'text-[#2E6B72]'
+                    <div key={idx} className="bg-stone-50 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <span className={`text-[10px] px-2.5 py-0.5 rounded-full uppercase font-medium ${
+                          log.level === 'error'
+                            ? 'bg-[#FFE4E1] text-[#292524]'
+                            : log.level === 'warn'
+                            ? 'bg-[#EFEDF4] text-[#292524]'
+                            : 'bg-[#E8EFE8] text-[#292524]'
                         }`}>
                           {log.level}
                         </span>
-                        <span className="text-[#EDE7DC]">{log.action}:</span>
-                        <span className="text-[#9EA5A8]">{log.details}</span>
+                        <span className="font-medium text-[#292524]">{log.action}:</span>
+                        <span className="text-[#78716C]">{log.details}</span>
                       </div>
-                      <span className="text-[10px] text-[#6C7378] shrink-0">{log.created_at}</span>
+                      <span className="text-[11px] text-[#78716C] shrink-0">{log.created_at}</span>
                     </div>
                   ))
                 )}

@@ -1,88 +1,83 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
+import { Plus, ArrowRight, Upload, Sparkles } from 'lucide-react';
 import api from '../services/api';
 
-const SLEEVE_DECK = [
+const SCENARIOS = [
   {
-    code: 'NH-01',
-    tag: 'PARSER ENGINE',
-    accent: 'amber',
-    title: '27-Point ATS Audit',
-    date: 'REV 2026.12',
-    metric: '27 CHECKS',
-    summary: 'Deterministic structural inspection across contact integrity, action-verb density, bullet quantification, and keyword saturation.',
+    time: '08:30 am',
+    text: 'Before your morning espresso — check 27 ATS rules calmly.',
+    hoverClass: 'group-hover:text-[#d97770]',
     route: '/resume-analyzer',
   },
   {
-    code: 'NH-02',
-    tag: 'CLAIM ENGINE',
-    accent: 'teal',
-    title: 'Claim Verification',
-    date: 'REV 2026.12',
-    metric: 'RESUME LINKED',
-    summary: 'Extracts technical stack assertions directly from your uploaded PDF or DOCX and probes depth before panels do.',
+    time: '11:15 am',
+    text: 'Test your own resume bullet claims without the panic.',
+    hoverClass: 'group-hover:text-[#5c7f67]',
     route: '/resume-claim-verification',
   },
   {
-    code: 'NH-03',
-    tag: 'ARCHITECTURE VIVA',
-    accent: 'amber',
-    title: 'Project Defense',
-    date: 'REV 2026.12',
-    metric: '07 ROUNDS',
-    summary: 'Seven-stage interrogation covering schema design, latency bottlenecks, cache invalidation, and failure recovery.',
-    route: '/project-defense',
-  },
-  {
-    code: 'NH-04',
-    tag: 'EXECUTION STAGE',
-    accent: 'teal',
-    title: 'Coding & SQL Sandbox',
-    date: 'REV 2026.12',
-    metric: 'LIVE TESTS',
-    summary: 'Algorithmic and SQL problem sets with verified execution output wired directly into Placement Readiness.',
+    time: '02:40 pm',
+    text: 'Warm up with one clean DSA or SQL query in peace.',
+    hoverClass: 'group-hover:text-[#7c6da8]',
     route: '/coding-interview',
   },
   {
-    code: 'NH-05',
-    tag: 'INTERVIEW STAGE',
-    accent: 'amber',
-    title: 'Adaptive Mock Stage',
-    date: 'REV 2026.12',
-    metric: 'ROLE TUNED',
-    summary: 'Technical and pressure simulation calibrated to Software Engineering, Backend, Full Stack, and AI roles.',
-    route: '/mock-interview',
+    time: '05:10 pm',
+    text: 'Walk through seven quiet rounds of project defense.',
+    hoverClass: 'group-hover:text-[#d97770]',
+    route: '/project-defense',
   },
   {
-    code: 'NH-06',
-    tag: 'TELEMETRY MATRIX',
-    accent: 'teal',
-    title: '7-Axis Weakness Radar',
-    date: 'REV 2026.12',
-    metric: '07 DIMENSIONS',
-    summary: 'Live radial breakdown paired with curated 7-day remedial drill schedules tracking daily completion.',
+    time: '08:00 pm',
+    text: 'Review your 7-day drill and close the laptop on time.',
+    hoverClass: 'group-hover:text-[#5c7f67]',
     route: '/dashboard',
   },
 ];
 
-const ROSTER_ROWS = [
-  { kicker: 'CORE // 01', accent: 'text-[#E8913C]', name: 'ATS Structural Engine', count: '27 CHECKS', route: '/resume-analyzer' },
-  { kicker: 'CORE // 02', accent: 'text-[#2E6B72]', name: 'Claim Verification Protocol', count: 'PDF / DOCX', route: '/resume-claim-verification' },
-  { kicker: 'CORE // 03', accent: 'text-[#E8913C]', name: 'Project Defense Viva', count: '07 ROUNDS', route: '/project-defense' },
-  { kicker: 'CORE // 04', accent: 'text-[#2E6B72]', name: 'DSA & SQL Coding Sandbox', count: '03 STACKS', route: '/coding-interview' },
-  { kicker: 'CORE // 05', accent: 'text-[#E8913C]', name: 'Adaptive Mock Interviewer', count: '07 ROLES', route: '/mock-interview' },
-  { kicker: 'CORE // 06', accent: 'text-[#2E6B72]', name: 'Placement Readiness Index', count: '06 PILLARS', route: '/dashboard' },
+const DIARY_NOTES = [
+  {
+    rotate: '-rotate-1',
+    note: 'Every other site threw loud red warnings and made-up scores at me. Having all 27 ATS checks tied straight to my uploaded PDF actually let me breathe before applying.',
+    author: 'ananya, backend eng',
+  },
+  {
+    rotate: 'rotate-1',
+    note: 'I practiced my Redis caching architecture calmly across all seven viva rounds in my living room. By the real final loop, nothing surprised me.',
+    author: 'rohan, full stack dev',
+  },
+  {
+    rotate: 'rotate-1',
+    note: 'The 7-axis radar showed that my communication and Python were solid, and only my SQL indexing needed work. Five quiet days on the drill closed the gap.',
+    author: 'meera, data engineer',
+  },
+  {
+    rotate: '-rotate-1',
+    note: 'No noisy gamification, just real numbers from the code I ran and the resume I uploaded. It made interview season feel human again.',
+    author: 'karthik, software dev',
+  },
 ];
 
-const SCHEDULE_DATES = [
-  { module: 'Resume Structural Audit', format: 'On-Demand Upload', scope: '15% Readiness Weight', code: 'NH-01 · 27 Checks', route: '/resume-analyzer' },
-  { module: 'DSA Coding Trial', format: 'Timed Sandbox', scope: '20% Readiness Weight', code: 'NH-04 · Test Verified', route: '/coding-interview' },
-  { module: 'SQL Query Benchmark', format: 'Schema Execution', scope: '15% Readiness Weight', code: 'NH-04 · Live Query', route: '/coding-interview' },
-  { module: 'Technical Mock Stage', format: 'Multi-Turn Session', scope: '20% Readiness Weight', code: 'NH-05 · Role Specific', route: '/mock-interview' },
-  { module: 'Project Defense Viva', format: '7-Round Drill', scope: '15% Readiness Weight', code: 'NH-03 · Architecture', route: '/project-defense' },
-  { module: '7-Day Remediation Sprint', format: 'Daily Checklist', scope: '15% Comms + Radar', code: 'NH-06 · Auto Forged', route: '/dashboard' },
+const FAQS = [
+  {
+    q: 'Are the dashboard metrics really traced to my own resume?',
+    a: 'Yes. New accounts begin without fabricated benchmarks. As soon as you upload a PDF or DOCX, your ATS percentage, 27-point structural tally, extracted skills, and pillar scores compute directly from that file.',
+  },
+  {
+    q: 'How does the seven-round project defense help before interviews?',
+    a: 'Instead of asking generic flashcards, the viva reads your actual stack claims and walks you through seven structured deep-dive rounds covering schema trade-offs, bottlenecks, and failure recovery.',
+  },
+  {
+    q: 'What does the Placement Index combine?',
+    a: 'Your Placement Index weights Resume ATS (15%), DSA Coding (20%), SQL Queries (15%), Technical Mock Interview (20%), Project Defense (15%), and Communication Clarity (15%).',
+  },
+  {
+    q: 'Can I save a 7-day drill plan for my weakest area?',
+    a: 'Yes. Select any dimension in your 7-Axis Radar on the dashboard to inspect subtopics and generate a tailored seven-day practice plan with checkable daily sessions.',
+  },
 ];
 
 export default function LandingPage() {
@@ -90,170 +85,50 @@ export default function LandingPage() {
   const { addToast } = useNotification();
   const navigate = useNavigate();
 
-  const heroSectionRef = useRef(null);
-  const statementSectionRef = useRef(null);
-  const deckContainerRef = useRef(null);
-  const resumeInputRef = useRef(null);
-
-  const [portalProgress, setPortalProgress] = useState(0);
-  const [discProgress, setDiscProgress] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  // Throwable Deck State
-  const [topIndex, setTopIndex] = useState(0);
-  const [dragState, setDragState] = useState({ active: false, dx: 0, dy: 0 });
-  const [throwingDir, setThrowingDir] = useState(0); // -1 left, 1 right, 0 idle
-  const pointerStartRef = useRef({ id: null, x: 0, y: 0 });
+  const [openFaq, setOpenFaq] = useState(0);
+  const [waitlistEmail, setWaitlistEmail] = useState('');
   const [uploading, setUploading] = useState(false);
 
-  const handleProtectedNavigation = useCallback(
-    (path, featureName = 'this module') => {
-      if (!user) {
-        addToast(`Sign in to open ${featureName}.`, 'warning');
-        navigate('/login', { state: { from: { pathname: path } } });
-        return;
-      }
-      navigate(path);
-    },
-    [user, addToast, navigate]
-  );
-
-  // Respect prefers-reduced-motion; enable once-only entry reveals only if motion is allowed
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const isReduced = mq.matches;
-    setReducedMotion(isReduced);
-
-    if (isReduced) {
-      setPortalProgress(1);
+  const handleProtectedNavigation = (path, featureName = 'this studio') => {
+    if (!user) {
+      addToast(`Sign in softly to open ${featureName}.`, 'warning');
+      navigate('/login', { state: { from: { pathname: path } } });
       return;
     }
+    navigate(path);
+  };
 
-    document.documentElement.classList.add('reveal-ready');
-    const nodes = document.querySelectorAll('.reveal-item');
-    const observer = new IntersectionObserver(
+  // Slow 0.8s reveal-on-scroll scoped respectfully
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    document.documentElement.classList.add('soft-reveal-ready');
+    const items = document.querySelectorAll('.soft-reveal');
+    const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
+            io.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.14 }
+      { threshold: 0.12 }
     );
-    nodes.forEach((n) => observer.observe(n));
+    items.forEach((el) => io.observe(el));
 
     return () => {
-      observer.disconnect();
-      document.documentElement.classList.remove('reveal-ready');
+      io.disconnect();
+      document.documentElement.classList.remove('soft-reveal-ready');
     };
   }, []);
-
-  // Scroll-bound portal & rotating disc animation (strictly reversible on scroll up)
-  useEffect(() => {
-    if (reducedMotion) return;
-
-    let rafId = null;
-    const updateScroll = () => {
-      rafId = null;
-      if (heroSectionRef.current) {
-        const rect = heroSectionRef.current.getBoundingClientRect();
-        const scrollable = Math.max(1, rect.height - window.innerHeight);
-        const raw = -rect.top / scrollable;
-        setPortalProgress(Math.max(0, Math.min(1, raw)));
-      }
-      if (statementSectionRef.current) {
-        const sRect = statementSectionRef.current.getBoundingClientRect();
-        const total = window.innerHeight + sRect.height;
-        const passed = window.innerHeight - sRect.top;
-        setDiscProgress(Math.max(0, Math.min(1, passed / Math.max(1, total))));
-      }
-    };
-
-    const onScroll = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(updateScroll);
-      }
-    };
-
-    updateScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-    };
-  }, [reducedMotion]);
-
-  // Trigger throw animation (used by drag threshold release AND keyboard arrows)
-  const triggerThrow = useCallback(
-    (direction) => {
-      if (throwingDir !== 0) return;
-      setThrowingDir(direction);
-      setDragState({ active: false, dx: 0, dy: 0 });
-      window.setTimeout(() => {
-        setTopIndex((prev) => (prev + 1) % SLEEVE_DECK.length);
-        setThrowingDir(0);
-      }, 280);
-    },
-    [throwingDir]
-  );
-
-  const stepBackward = useCallback(() => {
-    if (throwingDir !== 0) return;
-    setTopIndex((prev) => (prev - 1 + SLEEVE_DECK.length) % SLEEVE_DECK.length);
-  }, [throwingDir]);
-
-  const handlePointerDown = (e) => {
-    if (throwingDir !== 0) return;
-    if (e.target.closest('button, a')) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    pointerStartRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    setDragState({ active: true, dx: 0, dy: 0 });
-  };
-
-  const handlePointerMove = (e) => {
-    if (!dragState.active || pointerStartRef.current.id !== e.pointerId) return;
-    setDragState({
-      active: true,
-      dx: e.clientX - pointerStartRef.current.x,
-      dy: (e.clientY - pointerStartRef.current.y) * 0.25,
-    });
-  };
-
-  const handlePointerUpOrCancel = (e) => {
-    if (!dragState.active || pointerStartRef.current.id !== e.pointerId) return;
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {
-      // ignore if already released
-    }
-    const deckWidth = deckContainerRef.current?.offsetWidth || 380;
-    const threshold = deckWidth * 0.1;
-    if (Math.abs(dragState.dx) >= threshold) {
-      triggerThrow(dragState.dx >= 0 ? 1 : -1);
-    } else {
-      setDragState({ active: false, dx: 0, dy: 0 });
-    }
-  };
-
-  const handleDeckKeyDown = (e) => {
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      triggerThrow(1);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      stepBackward();
-    }
-  };
 
   const handleQuickFileChange = async (e) => {
     const selected = e.target.files?.[0];
     if (!selected) return;
     if (!user) {
-      addToast('Sign in required before uploading resumes.', 'warning');
+      addToast('Sign in first before analyzing a resume.', 'warning');
       navigate('/login');
       return;
     }
@@ -264,7 +139,7 @@ export default function LandingPage() {
       const res = await api.post('/resume/analyze', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      addToast('Resume analyzed.', 'success');
+      addToast('Resume analyzed gently.', 'success');
       navigate(`/dashboard?analysis_id=${res.data.id || ''}`);
     } catch {
       addToast('Resume upload failed.', 'error');
@@ -273,620 +148,444 @@ export default function LandingPage() {
     }
   };
 
-  // Portal continuous interpolation values
-  const p = portalProgress;
-  const imgScale = 1.18 - p * 0.18; // settles overscaled -> 1.0
-  const duotoneOpacity = p * 0.28; // raises 0 -> 0.28
-  const doorOffset = p * 104; // % past its own 51% width -> clears frame completely
-  const titleScale = 1 + p * 0.18;
-  const titleTrackingEm = (0.06 - p * 0.088).toFixed(4); // grows while tightening
-  const wordHalfTranslatePct = p * 54; // two halves split outward past >100px total travel
-  const dotXvw = p * 44;
-  const dotYvh = p * 41;
-
-  // Statement disc gentle drift + rotation on scroll
-  const discRotateDeg = -18 + discProgress * 64;
-  const discTranslateY = (discProgress - 0.5) * -70;
+  const handleWaitlistSubmit = (e) => {
+    e.preventDefault();
+    if (user) {
+      navigate('/dashboard');
+      return;
+    }
+    if (!waitlistEmail.trim()) {
+      navigate('/register');
+      return;
+    }
+    navigate(`/register?email=${encodeURIComponent(waitlistEmail.trim())}`);
+  };
 
   return (
-    <div className="bg-[#0A0C0E] text-[#EDE7DC] font-sans antialiased overflow-x-clip">
-      {/* ─── NAVIGATION (Fixed 58px bar, 14px blur, bottom hairline, wordmark w/ amber period, ONE pill CTA) ─── */}
-      <header
-        className="fixed top-0 inset-x-0 z-50 h-[58px] border-b border-[rgba(237,231,220,.13)]"
-        style={{
-          backgroundColor: 'rgba(10, 12, 14, 0.76)',
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-        }}
-      >
-        <div className="max-w-7xl mx-auto h-full px-5 sm:px-8 flex items-center justify-between gap-4">
-          <Link to="/" className="font-display text-[15px] font-extrabold tracking-[-0.02em] text-[#EDE7DC]">
-            NEXHIRE<span className="text-[#E8913C]">.</span>
+    <div className="min-h-screen bg-[#FDFCF8] text-[#292524] font-sans antialiased overflow-x-clip relative">
+      {/* Global Analog Grain Overlay */}
+      <div className="softly-grain-overlay" aria-hidden="true" />
+
+      {/* ─── FLOATING PILL NAVIGATION (70% white, 20px backdrop-blur, coral logo w/ white dot, stone pill CTA) ─── */}
+      <div className="fixed top-4 inset-x-0 z-40 px-4">
+        <header
+          className="w-[calc(100%-32px)] sm:w-full max-w-5xl mx-auto h-14 px-4 sm:px-6 rounded-full border border-stone-200/70 shadow-soft flex items-center justify-between gap-4"
+          style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.70)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+          }}
+        >
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <span className="w-7 h-7 rounded-full bg-[#FFB7B2] flex items-center justify-center">
+              <span className="w-2 h-2 rounded-full bg-white" />
+            </span>
+            <span className="font-sans text-[15px] font-medium tracking-tight text-[#292524]">
+              nexhire
+            </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#9EA5A8]">
-            <a href="#statement" className="hover:text-[#E8913C] transition-colors">
-              Statement
+          <nav className="hidden md:flex items-center gap-7 text-[14px] font-medium text-[#78716C]">
+            <a href="#moments" className="hover:text-[#292524] transition-colors">
+              Moments
             </a>
-            <a href="#releases" className="hover:text-[#E8913C] transition-colors">
-              Catalogue
+            <a href="#preview" className="hover:text-[#292524] transition-colors">
+              Preview
             </a>
-            <a href="#roster" className="hover:text-[#E8913C] transition-colors">
-              Roster
+            <a href="#notes" className="hover:text-[#292524] transition-colors">
+              Notes
             </a>
-            <a href="#dates" className="hover:text-[#E8913C] transition-colors">
-              Schedule
+            <a href="#faq" className="hover:text-[#292524] transition-colors">
+              Questions
             </a>
           </nav>
 
-          <div>
+          <div className="flex items-center gap-2.5 shrink-0">
             {user ? (
-              <div className="flex items-center gap-4">
+              <>
                 <button
                   type="button"
                   onClick={logout}
-                  className="text-[10.5px] uppercase tracking-[0.14em] text-[#9EA5A8] hover:text-[#E8913C] transition-colors"
+                  className="text-[13px] font-medium text-[#78716C] hover:text-[#292524] px-2 transition-colors"
                 >
-                  Sign Out
+                  Sign out
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate(user?.is_admin ? '/admin' : '/dashboard')}
-                  className="label-btn-bone rounded-full px-4 py-1.5"
+                  className="soft-pill-dark px-4 py-2 text-[13px]"
                 >
-                  Workspace
+                  Open studio
                 </button>
-              </div>
+              </>
             ) : (
-              <Link to="/login" className="label-btn-bone inline-block rounded-full px-4 py-1.5">
-                Enter Stage
+              <Link to="/login" className="soft-pill-dark px-5 py-2 text-[13px]">
+                Enter studio
               </Link>
             )}
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
-      {/* ─── SECTION 1: PORTAL HERO (~250vh, sticky full-height isolated stage) ─── */}
-      <section ref={heroSectionRef} className="relative h-[250vh]">
-        <div className="sticky top-0 h-screen w-full overflow-hidden isolate bg-[#0A0C0E]">
-          {/* Layer 1: Full-bleed photograph starting overscaled */}
-          <img
-            src="/portal-hero.jpg"
-            alt="Obsidian studio stage lit in amber and deep teal"
-            className="absolute inset-0 w-full h-full object-cover will-change-transform"
-            style={{
-              transform: `scale(${imgScale})`,
-              transformOrigin: 'center center',
-            }}
-          />
+      {/* ─── 1. HERO SECTION (Center-aligned, floating blurred blobs, 72px Outfit + Reenie Beanie word) ─── */}
+      <section className="relative pt-36 pb-20 sm:pt-44 sm:pb-28 px-5 overflow-hidden">
+        {/* Two Large Blurred Background Blobs at 60% opacity floating calmly */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-10 left-1/4 -translate-x-1/2 w-[380px] sm:w-[540px] h-[380px] sm:h-[540px] rounded-full bg-[#FFE4E1] opacity-60 blur-[90px] animate-floatBlob"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-24 right-1/4 translate-x-1/3 w-[340px] sm:w-[480px] h-[340px] sm:h-[480px] rounded-full bg-[#E6E6FA] opacity-60 blur-[90px] animate-floatBlobAlt"
+        />
 
-          {/* Layer 2: Duotone wash (#E8913C + #2E6B72) at mix-blend-mode: overlay raising opacity on scroll */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: 'linear-gradient(135deg, #2E6B72 0%, #E8913C 100%)',
-              mixBlendMode: 'overlay',
-              opacity: duotoneOpacity,
-            }}
-          />
-
-          {/* Layer 3: Edge darkening radial veil */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(circle at center, rgba(10,12,14,0.12) 25%, rgba(10,12,14,0.88) 100%)',
-            }}
-          />
-
-          {/* Layer 4: TWO opaque solid panels starting closed in middle, parting outward past own width */}
-          <div
-            aria-hidden="true"
-            className="absolute top-0 bottom-0 left-0 w-[51%] bg-[#0A0C0E] border-r border-[rgba(237,231,220,.13)] will-change-transform"
-            style={{
-              transform: `translate3d(-${doorOffset}%, 0, 0)`,
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute top-0 bottom-0 right-0 w-[51%] bg-[#0A0C0E] border-l border-[rgba(237,231,220,.13)] will-change-transform"
-            style={{
-              transform: `translate3d(${doorOffset}%, 0, 0)`,
-            }}
-          />
-
-          {/* Layer 5: Two accent dots at center travelling toward opposite corners (no glow) */}
-          <div
-            aria-hidden="true"
-            className="absolute top-1/2 left-1/2 w-2.5 h-2.5 -mt-1.5 -ml-3 rounded-full bg-[#E8913C] will-change-transform pointer-events-none"
-            style={{
-              transform: `translate3d(-${dotXvw}vw, -${dotYvh}vh, 0)`,
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute top-1/2 left-1/2 w-2.5 h-2.5 -mt-1.5 ml-1 rounded-full bg-[#2E6B72] will-change-transform pointer-events-none"
-            style={{
-              transform: `translate3d(${dotXvw}vw, ${dotYvh}vh, 0)`,
-            }}
-          />
-
-          {/* Layer 6: Portal Wordmark (split into two spans: grows UP, tracking tightens, halves split apart) */}
-          <div className="relative z-10 h-full flex items-center justify-center px-6 pointer-events-none">
-            <h1
-              className="font-display font-extrabold uppercase text-[#EDE7DC] flex items-center justify-center whitespace-nowrap select-none will-change-transform"
-              style={{
-                fontSize: 'clamp(42px, 8.6vw, 132px)',
-                lineHeight: 0.9,
-                transform: `scale(${titleScale})`,
-                letterSpacing: `${titleTrackingEm}em`,
-              }}
-            >
-              <span
-                className="inline-block will-change-transform"
-                style={{
-                  transform: `translate3d(-${wordHalfTranslatePct}%, 0, 0)`,
-                }}
-              >
-                NEX
-              </span>
-              <span
-                className="inline-block will-change-transform text-[#EDE7DC]"
-                style={{
-                  transform: `translate3d(${wordHalfTranslatePct}%, 0, 0)`,
-                }}
-              >
-                HIRE<span className="text-[#E8913C]">.</span>
-              </span>
-            </h1>
+        <div className="relative z-10 max-w-4xl mx-auto text-center space-y-7">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-stone-200 shadow-soft text-xs font-medium text-[#78716C]">
+            <Sparkles className="w-3.5 h-3.5 text-[#FFB7B2]" />
+            <span>A quieter space for technical interview prep</span>
           </div>
 
-          {/* Corner Metadata pinned to top (under fixed header) & bottom edges */}
-          <div className="absolute top-[74px] inset-x-0 px-5 sm:px-8 flex items-center justify-between text-[10.5px] uppercase tracking-[0.14em] text-[#9EA5A8] pointer-events-none">
-            <span className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E8913C]" />
-              CAT // NH-01 — NH-06
+          <h1 className="text-5xl sm:text-6xl lg:text-[72px] font-medium tracking-[-0.025em] text-[#292524] leading-[1.04]">
+            Prepare{' '}
+            <span className="font-handwriting text-[1.22em] font-normal text-[#e0827b] tracking-normal inline-block -rotate-2 px-1">
+              softly
             </span>
-            <span className="text-[#6C7378] hidden sm:inline">
-              TECHNICAL PLACEMENT ARCHIVE
-            </span>
-          </div>
+            , walk into your loop grounded.
+          </h1>
 
-          <div className="absolute bottom-7 inset-x-0 px-5 sm:px-8 flex items-center justify-between text-[10.5px] uppercase tracking-[0.14em] text-[#9EA5A8]">
-            <span className="flex items-center gap-2 pointer-events-none">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B72]" />
-              {p < 0.85 ? 'SCROLL TO PART PORTAL' : 'STAGE OPEN'}
-            </span>
+          <p className="text-base sm:text-lg text-[#78716C] max-w-[500px] mx-auto leading-relaxed">
+            Audit your resume across 27 gentle checks, rehearse live coding at your own pace, and practice calm project defenses.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <button
               type="button"
-              onClick={() => handleProtectedNavigation('/dashboard', 'Placement Index')}
-              className="hover:text-[#E8913C] transition-colors border-b border-[rgba(237,231,220,.25)] hover:border-[#E8913C] pb-0.5"
+              onClick={() =>
+                user
+                  ? navigate(user?.is_admin ? '/admin' : '/dashboard')
+                  : navigate('/register')
+              }
+              className="soft-pill-coral px-7 py-3.5 text-sm inline-flex items-center gap-2"
             >
-              OPEN WORKSPACE &rarr;
+              <span>{user ? 'Open living room' : 'Begin calmly'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <label className="soft-pill-white px-7 py-3.5 text-sm inline-flex items-center gap-2 cursor-pointer">
+              <Upload className="w-4 h-4 text-[#78716C]" />
+              <span>{uploading ? 'Checking resume...' : 'Check my resume'}</span>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                onChange={handleQuickFileChange}
+                className="hidden"
+              />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 2. HORIZONTAL SCENARIO SCROLL (288x160 rounded-3xl white cards) ─── */}
+      <section id="moments" className="py-12 sm:py-16">
+        <div className="max-w-5xl mx-auto px-5 mb-6 flex items-baseline justify-between gap-4 soft-reveal">
+          <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-[#292524]">
+            Little rhythms throughout your day
+          </h2>
+          <span className="text-xs font-medium text-[#78716C] hidden sm:inline">
+            Scroll sideways &rarr;
+          </span>
+        </div>
+
+        <div className="flex gap-5 overflow-x-auto px-5 sm:px-[max(1.25rem,calc((100vw-64rem)/2+1.25rem))] pb-6 soft-reveal">
+          {SCENARIOS.map((item) => (
+            <button
+              key={item.time}
+              type="button"
+              onClick={() => handleProtectedNavigation(item.route, item.text)}
+              className="group w-[288px] h-[160px] shrink-0 bg-white rounded-3xl p-6 shadow-soft border border-stone-100 flex flex-col justify-between text-left transition-transform duration-300 hover:-translate-y-1"
+            >
+              <span className="text-[14px] text-stone-400">{item.time}</span>
+              <p className={`text-[20px] leading-snug font-medium text-stone-800 transition-colors duration-300 ${item.hoverClass}`}>
+                {item.text}
+              </p>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* ─── 3. APP EXPERIENCE PREVIEW (Three-Mockup Cascading Phone Stack) ─── */}
+      <section id="preview" className="py-20 sm:py-28 px-5 overflow-hidden">
+        <div className="max-w-5xl mx-auto text-center space-y-4 mb-16 soft-reveal">
+          <h2 className="text-4xl sm:text-5xl font-medium tracking-[-0.025em] text-[#292524]">
+            Everything your loop asks for, without the noise
+          </h2>
+          <p className="text-sm sm:text-base text-[#78716C] max-w-md mx-auto">
+            Three quiet spaces anchored to your real resume uploads and live sandbox scores.
+          </p>
+        </div>
+
+        <div className="max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-6 lg:pb-24 soft-reveal">
+          {/* Left Phone: 280x580, 80% opacity, +48px vertical cascade, Lavender #EFEDF4 */}
+          <div className="w-[280px] h-[580px] opacity-80 lg:translate-y-12 rounded-[3rem] bg-[#EFEDF4] border-[6px] border-white shadow-softLg p-6 flex flex-col justify-between shrink-0">
+            <div className="space-y-4">
+              <div className="w-16 h-1.5 rounded-full bg-stone-300/70 mx-auto" />
+              <div className="pt-2">
+                <span className="text-xs text-[#78716C]">Resume Suite</span>
+                <h3 className="text-2xl font-medium text-[#292524] mt-1">
+                  27-point ATS check
+                </h3>
+              </div>
+              <div className="bg-white/90 rounded-[2rem] p-5 shadow-soft space-y-2">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-xs text-[#78716C]">Latest score</span>
+                  <span className="text-2xl font-semibold text-[#292524]">91%</span>
+                </div>
+                <div className="h-2 rounded-full bg-[#EFEDF4] overflow-hidden">
+                  <div className="h-full w-[91%] bg-[#FFB7B2] rounded-full" />
+                </div>
+                <p className="text-[11px] text-[#78716C]">25 passed · 1 gentle note</p>
+              </div>
+              <div className="flex flex-wrap gap-2 pt-2">
+                {['Python', 'FastAPI', 'SQL', 'React'].map((skill) => (
+                  <span
+                    key={skill}
+                    className="px-3 py-1 rounded-full bg-white text-xs text-[#292524] shadow-soft"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume Analyzer')}
+              className="soft-pill-white w-full py-3 text-xs text-center"
+            >
+              Inspect resume
+            </button>
+          </div>
+
+          {/* Center Phone: 300x620, 100% opaque, Pulsing Coral 'Breathe' button, Sage + Cream */}
+          <div className="w-[300px] h-[620px] opacity-100 z-10 rounded-[3.2rem] bg-[#E8EFE8] border-[6px] border-white shadow-softLg p-7 flex flex-col justify-between shrink-0">
+            <div className="space-y-5 text-center">
+              <div className="w-16 h-1.5 rounded-full bg-stone-400/40 mx-auto" />
+              <div className="pt-2 space-y-1">
+                <span className="text-xs text-[#78716C]">Placement index</span>
+                <h3 className="text-3xl font-medium text-[#292524]">
+                  Feeling{' '}
+                  <span className="font-handwriting text-4xl text-[#78716C] font-normal">
+                    ready
+                  </span>
+                </h3>
+              </div>
+
+              <div className="w-40 h-40 mx-auto rounded-full bg-[#FDFCF8] shadow-soft flex flex-col items-center justify-center">
+                <span className="text-4xl font-medium text-[#292524]">86</span>
+                <span className="text-xs text-[#78716C]">out of 100</span>
+              </div>
+
+              <div className="bg-[#FDFCF8] rounded-[2rem] p-4 shadow-soft text-left space-y-1.5">
+                <span className="text-xs text-[#78716C]">Today&rsquo;s gentle focus</span>
+                <p className="text-sm font-medium text-[#292524]">
+                  SQL indexing &amp; 7-round viva review
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleProtectedNavigation('/dashboard', 'Candidate Living Room')}
+              className="w-full py-4 rounded-full bg-[#FFB7B2] text-[#292524] font-medium text-sm shadow-soft animate-pulse hover:animate-none transition-transform hover:scale-[1.02]"
+            >
+              Breathe &amp; enter studio
+            </button>
+          </div>
+
+          {/* Right Phone: 280x580, 80% opacity, +96px vertical cascade, Sage #E8EFE8 */}
+          <div className="w-[280px] h-[580px] opacity-80 lg:translate-y-24 rounded-[3rem] bg-[#E8EFE8] border-[6px] border-white shadow-softLg p-6 flex flex-col justify-between shrink-0">
+            <div className="space-y-4">
+              <div className="w-16 h-1.5 rounded-full bg-stone-400/40 mx-auto" />
+              <div className="pt-2">
+                <span className="text-xs text-[#78716C]">Weakness radar</span>
+                <h3 className="text-2xl font-medium text-[#292524] mt-1">
+                  7 quiet axes
+                </h3>
+              </div>
+              <div className="space-y-2.5">
+                {[
+                  { name: 'DSA Coding', score: '100%' },
+                  { name: 'Skills & Keywords', score: '100%' },
+                  { name: 'Communication', score: '77%' },
+                  { name: 'Experience', score: '64%' },
+                ].map((row) => (
+                  <div
+                    key={row.name}
+                    className="bg-white/90 rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs shadow-soft"
+                  >
+                    <span className="text-[#292524] font-medium">{row.name}</span>
+                    <span className="text-[#78716C]">{row.score}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleProtectedNavigation('/project-defense', 'Project Viva')}
+              className="soft-pill-white w-full py-3 text-xs text-center"
+            >
+              Practice project viva
             </button>
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 2: STATEMENT FOLD (min-h-screen, ~22ch display, outlined numeral, drifting/rotating disc) ─── */}
-      <section
-        id="statement"
-        ref={statementSectionRef}
-        className="relative min-h-screen flex items-center border-t border-[rgba(237,231,220,.13)] bg-[#0A0C0E] overflow-hidden py-24"
-      >
-        {/* Circular right-edge floating image rotating & drifting on scroll */}
-        <img
-          src="/statement-disc.jpg"
-          alt="Master pressing groove detail"
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute -right-32 md:-right-24 top-1/2 -mt-[260px] w-[420px] h-[420px] md:w-[520px] md:h-[520px] rounded-full object-cover opacity-30 will-change-transform"
-          style={{
-            transform: `translate3d(0, ${discTranslateY}px, 0) rotate(${discRotateDeg}deg)`,
-          }}
-        />
-
-        <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
-          <div className="lg:col-span-9 space-y-8 reveal-item">
-            <div className="flex items-center gap-3">
-              <span className="w-6 h-px bg-[#2E6B72]" />
-              <span className="label-kicker text-[#9EA5A8]">
-                CALIBRATED PLACEMENT MANIFESTO
-              </span>
-            </div>
-
-            <h2
-              className="font-display font-bold text-[#EDE7DC] tracking-[-0.025em] leading-[1.08]"
-              style={{
-                fontSize: 'clamp(24px, 3.6vw, 52px)',
-                maxWidth: '22ch',
-              }}
-            >
-              Unfiltered technical evaluation calibrated{' '}
-              <span className="text-[#E8913C]">against real code</span> and the claims written on your own sleeve.
+      {/* ─── 4. DIARY ENTRY TESTIMONIALS (2-col grid, slight +/- 1deg rotation, Reenie Beanie signature) ─── */}
+      <section id="notes" className="py-20 sm:py-24 px-5">
+        <div className="max-w-5xl mx-auto space-y-12">
+          <div className="text-center space-y-3 soft-reveal">
+            <h2 className="text-4xl sm:text-5xl font-medium tracking-[-0.025em] text-[#292524]">
+              Notes left on the table
             </h2>
-
-            <div className="flex flex-wrap items-center gap-5 pt-2">
-              <label className="label-btn-bone rounded-full px-6 py-3 cursor-pointer inline-flex items-center gap-2">
-                <span>{uploading ? 'Uploading...' : 'Attach PDF / DOCX'}</span>
-                <input
-                  ref={resumeInputRef}
-                  type="file"
-                  accept=".pdf,.doc,.docx"
-                  onChange={handleQuickFileChange}
-                  className="hidden"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume ATS Engine')}
-                className="label-btn-wire rounded-full px-6 py-3"
-              >
-                Inspect 27 Checks &rarr;
-              </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-3 flex lg:justify-end reveal-item">
-            <span className="font-display font-extrabold text-[84px] sm:text-[116px] leading-none label-numeral-stroke select-none">
-              01
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── SECTION 3: RELEASES / CATALOGUE (Two columns + Square Throwable Card Deck) ─── */}
-      <section
-        id="releases"
-        className="border-t border-[rgba(237,231,220,.13)] bg-[#101317] py-24 sm:py-32"
-      >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center">
-          {/* Left Column: Headline, Lede, Two Buttons */}
-          <div className="lg:col-span-5 space-y-6 reveal-item">
-            <div className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E8913C]" />
-              <span className="label-kicker text-[#9EA5A8]">
-                RELEASE CATALOGUE // 01–06
-              </span>
-            </div>
-
-            <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#EDE7DC] leading-[1.04]">
-              Six physical pressings of candidate proof.
-            </h2>
-
-            <p className="text-[14px] sm:text-[15px] text-[#9EA5A8] leading-relaxed max-w-md">
-              Flip through the six diagnostic engines that feed directly into your Readiness Index. Every score reflects live parsing, execution, and viva telemetry.
+            <p className="text-sm sm:text-base text-[#78716C]">
+              Real reflections from engineers moving through technical loops.
             </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() =>
-                  handleProtectedNavigation(SLEEVE_DECK[topIndex].route, SLEEVE_DECK[topIndex].title)
-                }
-                className="label-btn-bone rounded-full px-6 py-3"
-              >
-                Open {SLEEVE_DECK[topIndex].code}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleProtectedNavigation('/dashboard', 'Placement Index')}
-                className="label-btn-wire rounded-full px-6 py-3"
-              >
-                Full Telemetry
-              </button>
-            </div>
           </div>
 
-          {/* Right Column: Square Throwable Card Stack */}
-          <div className="lg:col-span-7 flex flex-col items-center">
-            <div
-              ref={deckContainerRef}
-              tabIndex={0}
-              role="region"
-              aria-label="Diagnostic module sleeve deck. Use drag or left and right arrow keys to browse."
-              onKeyDown={handleDeckKeyDown}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUpOrCancel}
-              onPointerCancel={handlePointerUpOrCancel}
-              className="relative aspect-square w-full max-w-[420px] select-none outline-none focus-visible:ring-1 focus-visible:ring-[#E8913C]"
-              style={{ touchAction: 'pan-y', cursor: dragState.active ? 'grabbing' : 'grab' }}
-            >
-              {SLEEVE_DECK.map((card, i) => {
-                // Compute stack depth relative to topIndex (0 = front card)
-                const depth = (i - topIndex + SLEEVE_DECK.length) % SLEEVE_DECK.length;
-                if (depth > 4) return null; // keep visual stack tight (front + 4 stacked behind)
-
-                const isTop = depth === 0;
-                const stackOffsetX = depth * 12;
-                const stackOffsetY = depth * -10;
-                const stackScale = 1 - depth * 0.04;
-                const stackRotate = depth % 2 === 0 ? depth * 1.6 : depth * -1.8;
-
-                let tx = stackOffsetX;
-                let ty = stackOffsetY;
-                let rot = stackRotate;
-                let scale = stackScale;
-                let opacity = 1 - depth * 0.08;
-
-                if (isTop) {
-                  if (throwingDir !== 0) {
-                    const deckW = deckContainerRef.current?.offsetWidth || 420;
-                    tx = throwingDir * deckW * 1.18;
-                    ty = -28;
-                    rot = throwingDir * 16;
-                    scale = 1.02;
-                    opacity = 0;
-                  } else if (dragState.active) {
-                    tx = dragState.dx;
-                    ty = dragState.dy;
-                    rot = dragState.dx * 0.055;
-                    scale = 1.025;
-                    opacity = 1;
-                  }
-                }
-
-                const useTransition = !(isTop && dragState.active);
-
-                return (
-                  <article
-                    key={card.code}
-                    className="deck-sleeve-shadow absolute inset-0 bg-[#0A0C0E] border border-[rgba(237,231,220,.16)] p-7 sm:p-8 flex flex-col justify-between will-change-transform"
-                    style={{
-                      zIndex: SLEEVE_DECK.length - depth,
-                      opacity,
-                      transform: `translate3d(${tx}px, ${ty}px, 0) scale(${scale}) rotate(${rot}deg)`,
-                      transition: useTransition
-                        ? 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease'
-                        : 'none',
-                    }}
-                  >
-                    {/* Sleeve Top Hairline Metadata */}
-                    <div className="flex items-center justify-between pb-4 border-b border-[rgba(237,231,220,.13)]">
-                      <span className="font-mono text-[11px] tracking-[0.14em] text-[#EDE7DC]">
-                        {card.code}
-                      </span>
-                      <span className="flex items-center gap-2 label-kicker text-[#9EA5A8]">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            card.accent === 'amber' ? 'bg-[#E8913C]' : 'bg-[#2E6B72]'
-                          }`}
-                        />
-                        {card.tag}
-                      </span>
-                    </div>
-
-                    {/* Sleeve Center Piece */}
-                    <div className="space-y-4 my-auto py-4">
-                      <div className="flex items-center gap-3">
-                        <span
-                          className={`h-px w-8 ${
-                            card.accent === 'amber' ? 'bg-[#E8913C]' : 'bg-[#2E6B72]'
-                          }`}
-                        />
-                        <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6C7378]">
-                          {card.date}
-                        </span>
-                      </div>
-                      <h3 className="font-display text-3xl sm:text-4xl font-extrabold text-[#EDE7DC] tracking-[-0.03em] leading-[1.05]">
-                        {card.title}
-                      </h3>
-                      <p className="text-[13px] sm:text-sm text-[#9EA5A8] leading-relaxed">
-                        {card.summary}
-                      </p>
-                    </div>
-
-                    {/* Sleeve Bottom Spec & Direct Open */}
-                    <div className="pt-4 border-t border-[rgba(237,231,220,.13)] flex items-center justify-between">
-                      <span
-                        className={`font-mono text-[11px] uppercase tracking-[0.14em] ${
-                          card.accent === 'amber' ? 'text-[#E8913C]' : 'text-[#2E6B72]'
-                        }`}
-                      >
-                        {card.metric}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleProtectedNavigation(card.route, card.title)}
-                        className="label-kicker text-[#EDE7DC] hover:text-[#E8913C] transition-colors"
-                      >
-                        LAUNCH &rarr;
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            {/* Hint line & progress dots beneath the square deck */}
-            <div className="mt-7 w-full max-w-[420px] flex items-center justify-between gap-4">
-              <span className="label-kicker text-[#6C7378]">
-                DRAG SLEEVE OR USE &larr; / &rarr; ARROWS
-              </span>
-
-              <div className="flex items-center gap-2">
-                {SLEEVE_DECK.map((c, idx) => (
-                  <button
-                    key={c.code}
-                    type="button"
-                    aria-label={`Jump to ${c.title}`}
-                    onClick={() => setTopIndex(idx)}
-                    className={`h-2 rounded-full transition-all ${
-                      idx === topIndex
-                        ? 'w-6 bg-[#E8913C]'
-                        : 'w-2 bg-[rgba(237,231,220,.2)] hover:bg-[#2E6B72]'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── SECTION 4: HAIRLINE ROSTER (Accent label, Syne display name, right-aligned count) ─── */}
-      <section
-        id="roster"
-        className="border-t border-[rgba(237,231,220,.13)] bg-[#0A0C0E] py-24 sm:py-28"
-      >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal-item">
-            <div className="space-y-2">
-              <span className="label-kicker text-[#2E6B72]">ENGINE ROSTER</span>
-              <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#EDE7DC] tracking-[-0.03em]">
-                Core assessment architecture.
-              </h2>
-            </div>
-            <span className="label-kicker text-[#6C7378]">06 CALIBRATED MODULES</span>
-          </div>
-
-          <div className="border-b border-[rgba(237,231,220,.13)] reveal-item">
-            {ROSTER_ROWS.map((row) => (
-              <button
-                key={row.kicker}
-                type="button"
-                onClick={() => handleProtectedNavigation(row.route, row.name)}
-                className="w-full text-left border-t border-[rgba(237,231,220,.13)] py-5 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6 group hover:border-[#E8913C] transition-colors"
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-7 soft-reveal">
+            {DIARY_NOTES.map((entry, idx) => (
+              <article
+                key={idx}
+                className={`bg-white rounded-[2rem] p-8 shadow-soft border border-stone-100 flex flex-col justify-between gap-6 ${entry.rotate}`}
               >
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-10">
-                  <span className={`label-kicker ${row.accent} w-28 shrink-0`}>
-                    {row.kicker}
-                  </span>
-                  <span className="font-display text-xl sm:text-3xl font-bold text-[#EDE7DC] group-hover:text-[#E8913C] transition-colors">
-                    {row.name}
+                <p className="text-base text-[#292524] leading-relaxed">
+                  &ldquo;{entry.note}&rdquo;
+                </p>
+                <div className="flex items-center gap-3">
+                  <span className="w-8 h-px bg-stone-300 inline-block" />
+                  <span className="font-handwriting text-[24px] text-stone-500 leading-none">
+                    {entry.author}
                   </span>
                 </div>
-                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9EA5A8] group-hover:text-[#EDE7DC] sm:text-right shrink-0">
-                  {row.count}
-                </span>
-              </button>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 5: ASSESSMENT SCHEDULE / DATES TABLE (Collapses cleanly to 2-col grid on mobile) ─── */}
-      <section
-        id="dates"
-        className="border-t border-[rgba(237,231,220,.13)] bg-[#101317] py-24 sm:py-28"
-      >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal-item">
-            <div className="space-y-2">
-              <span className="label-kicker text-[#E8913C]">CALIBRATION SCHEDULE</span>
-              <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#EDE7DC] tracking-[-0.03em]">
-                Weighted index sessions.
-              </h2>
-            </div>
-            <span className="label-kicker text-[#6C7378]">REAL-TIME SCORING WEIGHTS</span>
+      {/* ─── 5. INTERACTIVE FAQ ACCORDION (rounded-2xl white cards, 24px padding, rotating Plus icon, 500ms smooth expand) ─── */}
+      <section id="faq" className="py-20 sm:py-24 px-5">
+        <div className="max-w-3xl mx-auto space-y-10">
+          <div className="text-center space-y-3 soft-reveal">
+            <h2 className="text-4xl sm:text-5xl font-medium tracking-[-0.025em] text-[#292524]">
+              Gentle answers
+            </h2>
+            <p className="text-sm sm:text-base text-[#78716C]">
+              How your uploaded work feeds every readiness metric.
+            </p>
           </div>
 
-          <div className="reveal-item">
-            {/* Desktop Header */}
-            <div className="hidden md:grid md:grid-cols-12 gap-4 pb-3 border-b border-[rgba(237,231,220,.13)] label-kicker text-[#6C7378]">
-              <div className="col-span-4">Engine</div>
-              <div className="col-span-3">Session Cadence</div>
-              <div className="col-span-3">Index Scope</div>
-              <div className="col-span-2 text-right">Catalogue</div>
-            </div>
-
-            {/* Rows (collapsing to 2-col grid on mobile) */}
-            <div className="divide-y divide-[rgba(237,231,220,.13)] border-b border-[rgba(237,231,220,.13)]">
-              {SCHEDULE_DATES.map((item) => (
+          <div className="space-y-4 soft-reveal">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
                 <div
-                  key={item.module}
-                  onClick={() => handleProtectedNavigation(item.route, item.module)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleProtectedNavigation(item.route, item.module);
-                    }
-                  }}
-                  className="py-5 grid grid-cols-2 md:grid-cols-12 gap-y-2 gap-x-4 items-center cursor-pointer group hover:bg-[#0A0C0E]/50 px-1 transition-colors"
+                  key={item.q}
+                  className="bg-white rounded-2xl border border-stone-100 shadow-soft overflow-hidden"
                 >
-                  <div className="col-span-2 md:col-span-4 font-display text-lg font-bold text-[#EDE7DC] group-hover:text-[#E8913C] transition-colors">
-                    {item.module}
-                  </div>
-                  <div className="col-span-1 md:col-span-3 text-xs text-[#9EA5A8]">
-                    {item.format}
-                  </div>
-                  <div className="col-span-1 md:col-span-3 text-xs text-[#9EA5A8]">
-                    {item.scope}
-                  </div>
-                  <div className="col-span-2 md:col-span-2 md:text-right font-mono text-[11px] uppercase tracking-[0.12em] text-[#2E6B72] group-hover:text-[#E8913C]">
-                    {item.code}
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    className="w-full p-6 flex items-center justify-between gap-4 text-left"
+                  >
+                    <span className="text-base font-medium text-[#292524]">{item.q}</span>
+                    <Plus
+                      className={`w-5 h-5 text-[#78716C] shrink-0 transition-transform duration-500 ease-in-out ${
+                        isOpen ? 'rotate-45 text-[#292524]' : 'rotate-0'
+                      }`}
+                    />
+                  </button>
+
+                  <div
+                    className={`grid transition-[grid-template-rows] duration-500 ease-in-out ${
+                      isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="px-6 pb-6 text-sm text-[#78716C] leading-relaxed">
+                        {item.a}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 6: CLOSE + CROPPED FULL-WIDTH WORDMARK ─── */}
-      <footer className="border-t border-[rgba(237,231,220,.13)] bg-[#0A0C0E] pt-24 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-16">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 reveal-item">
-            <div className="space-y-3 max-w-xl">
-              <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#EDE7DC] tracking-[-0.03em]">
-                Step onto the stage.
-              </h2>
-              <p className="text-xs sm:text-sm text-[#9EA5A8] leading-relaxed">
-                Authenticate to upload your resume, unlock all six calibrated diagnostic sleeves, and generate your placement score.
-              </p>
-            </div>
+      {/* ─── 6. WAITLIST / STUDIO CONVERSION + CALM FOOTER ─── */}
+      <section className="relative py-24 sm:py-32 px-5 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-10 mx-auto w-[520px] h-[340px] rounded-full bg-gradient-to-r from-[#FFE4E1] via-[#E6E6FA] to-[#E8EFE8] opacity-70 blur-[95px]"
+        />
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                to={user ? '/dashboard' : '/register'}
-                className="label-btn-bone rounded-full px-6 py-3"
-              >
-                {user ? 'Open Workspace' : 'Create Vault'}
-              </Link>
-              <Link
-                to="/login"
-                className="label-btn-wire rounded-full px-6 py-3"
-              >
-                {user ? 'Switch Account' : 'Sign In'}
-              </Link>
-            </div>
+        <div className="relative z-10 max-w-xl mx-auto text-center space-y-6 soft-reveal">
+          {/* Dark Stone rounded-square icon at top with coral dot */}
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#292524] flex items-center justify-center shadow-soft">
+            <span className="w-3.5 h-3.5 rounded-full bg-[#FFB7B2]" />
           </div>
 
-          {/* Hairline Footer Strip */}
-          <div className="border-t border-[rgba(237,231,220,.13)] pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 label-kicker text-[#6C7378]">
-            <span>NEXHIRE TECHNICAL PLACEMENT LABEL</span>
-            <div className="flex flex-wrap items-center gap-6 text-[#9EA5A8]">
-              <button type="button" onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume Analyzer')} className="hover:text-[#E8913C] transition-colors">
-                Resume Audit
-              </button>
-              <button type="button" onClick={() => handleProtectedNavigation('/project-defense', 'Project Viva')} className="hover:text-[#E8913C] transition-colors">
-                Project Viva
-              </button>
-              <button type="button" onClick={() => handleProtectedNavigation('/coding-interview', 'Coding Sandbox')} className="hover:text-[#E8913C] transition-colors">
-                Coding Sandbox
-              </button>
-              <button type="button" onClick={() => handleProtectedNavigation('/analytics', 'Career Analytics')} className="hover:text-[#E8913C] transition-colors">
-                Analytics
-              </button>
-            </div>
-          </div>
-        </div>
+          <h2 className="text-4xl sm:text-5xl font-medium tracking-[-0.025em] text-[#292524]">
+            Settle into your{' '}
+            <span className="font-handwriting text-[1.15em] font-normal text-[#78716C]">
+              next role
+            </span>
+          </h2>
 
-        {/* Full-width Wordmark translated down slightly so bottom page edge crops it */}
-        <div className="mt-10 sm:mt-14 w-full overflow-hidden select-none pointer-events-none">
-          <div
-            className="font-display font-extrabold uppercase text-[#EDE7DC] text-center whitespace-nowrap tracking-[-0.04em] leading-[0.8]"
-            style={{
-              fontSize: 'clamp(64px, 18.5vw, 290px)',
-              transform: 'translateY(18%)',
-            }}
+          <p className="text-sm sm:text-base text-[#78716C]">
+            Save your progress privately, upload a PDF whenever you refine it, and prepare at a human pace.
+          </p>
+
+          <form
+            onSubmit={handleWaitlistSubmit}
+            className="flex flex-col sm:flex-row items-center gap-3 pt-2 max-w-md mx-auto"
           >
-            NEXHIRE<span className="text-[#E8913C]">.</span>
-          </div>
+            <input
+              type="email"
+              value={waitlistEmail}
+              onChange={(e) => setWaitlistEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="w-full flex-1 px-5 py-3.5 rounded-full bg-stone-50 border border-stone-200 text-sm text-[#292524] placeholder:text-[#78716C] focus:outline-none focus:border-[#FFB7B2]"
+            />
+            <button
+              type="submit"
+              className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#292524] text-[#FDFCF8] text-sm font-medium transition-transform duration-200 hover:scale-105 shrink-0 shadow-soft"
+            >
+              {user ? 'Open studio' : 'Create space'}
+            </button>
+          </form>
         </div>
-      </footer>
+
+        <footer className="relative z-10 max-w-5xl mx-auto mt-24 pt-8 border-t border-stone-200/70 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#78716C]">
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 rounded-full bg-[#FFB7B2]" />
+            <span>softly × nexhire studio</span>
+          </div>
+          <div className="flex items-center gap-6">
+            <button type="button" onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume Analyzer')} className="hover:text-[#292524]">
+              Resume audit
+            </button>
+            <button type="button" onClick={() => handleProtectedNavigation('/project-defense', 'Project Viva')} className="hover:text-[#292524]">
+              Project viva
+            </button>
+            <button type="button" onClick={() => handleProtectedNavigation('/coding-interview', 'Coding Sandbox')} className="hover:text-[#292524]">
+              Coding sandbox
+            </button>
+          </div>
+        </footer>
+      </section>
     </div>
   );
 }

@@ -8,20 +8,37 @@ export default {
   theme: {
     extend: {
       colors: {
-        labelGround: '#0A0C0E',
-        labelSurface: '#101317',
-        bone: '#EDE7DC',
-        boneMuted: '#9EA5A8',
-        stoneMuted: '#6C7378',
-        labelAmber: '#E8913C',
-        labelTeal: '#2E6B72',
+        cream: '#FDFCF8',
+        sage: '#E8EFE8',
+        lavender: '#EFEDF4',
+        coral: '#FFB7B2',
+        softBlack: '#292524',
+        softMuted: '#78716C',
       },
       fontFamily: {
-        sans: ['Sora', 'system-ui', 'sans-serif'],
-        display: ['Syne', 'system-ui', 'sans-serif'],
-        serif: ['Syne', 'system-ui', 'sans-serif'],
+        sans: ['Outfit', 'system-ui', 'sans-serif'],
+        display: ['Outfit', 'system-ui', 'sans-serif'],
+        handwriting: ['"Reenie Beanie"', 'cursive'],
         mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
-      }
+      },
+      boxShadow: {
+        soft: '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+        softLg: '0 14px 36px -6px rgba(41, 37, 36, 0.08)',
+      },
+      keyframes: {
+        floatBlob: {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+        floatBlobAlt: {
+          '0%, 100%': { transform: 'translateY(-6px)' },
+          '50%': { transform: 'translateY(10px)' },
+        },
+      },
+      animation: {
+        floatBlob: 'floatBlob 6s ease-in-out infinite',
+        floatBlobAlt: 'floatBlobAlt 6s ease-in-out infinite',
+      },
     },
   },
   plugins: [],
