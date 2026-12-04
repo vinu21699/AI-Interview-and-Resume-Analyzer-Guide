@@ -66,10 +66,10 @@ const WORKSPACE_HUBS = [
 ];
 
 const adminNavItems = [
-  { path: '/admin?tab=overview', tab: 'overview', label: 'Control Center', icon: ShieldCheck },
-  { path: '/admin?tab=users', tab: 'users', label: 'User Directory', icon: Users },
-  { path: '/admin?tab=analytics', tab: 'analytics', label: 'System Analytics', icon: Activity },
-  { path: '/admin?tab=logs', tab: 'logs', label: 'Audit Logs', icon: Database },
+  { path: '/admin?tab=overview', tab: 'overview', label: 'Control center', icon: ShieldCheck },
+  { path: '/admin?tab=users', tab: 'users', label: 'User directory', icon: Users },
+  { path: '/admin?tab=analytics', tab: 'analytics', label: 'System analytics', icon: Activity },
+  { path: '/admin?tab=logs', tab: 'logs', label: 'Audit logs', icon: Database },
 ];
 
 export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
@@ -96,8 +96,8 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
 
   if (isAdmin) {
     return (
-      <nav aria-label="Admin navigation" className="w-full max-w-7xl mx-auto px-5 sm:px-8 pt-6">
-        <div className="exec-card p-3 flex flex-wrap items-center gap-2.5">
+      <nav aria-label="Admin navigation" className="w-full max-w-6xl mx-auto px-4 pt-6">
+        <div className="bg-white rounded-full p-2 border border-stone-100 shadow-soft flex flex-wrap items-center gap-2">
           {adminNavItems.map((item) => {
             const Icon = item.icon;
             const isTabActive = activeTab === item.tab;
@@ -105,11 +105,13 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
               <NavLink
                 key={item.tab}
                 to={item.path}
-                className={`px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm font-semibold ${
-                  isTabActive ? 'exec-btn-primary' : 'exec-btn-steel text-slate-300'
+                className={`px-4 py-2 rounded-full flex items-center gap-2 text-sm font-medium transition-colors ${
+                  isTabActive
+                    ? 'bg-[#292524] text-[#FDFCF8]'
+                    : 'text-[#57534E] hover:bg-stone-100 hover:text-[#292524]'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{item.label}</span>
               </NavLink>
             );
@@ -129,10 +131,10 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 pt-6 space-y-3">
+    <div className="w-full max-w-6xl mx-auto px-4 pt-6 space-y-2.5">
       <div className={`${mobileMenuOpen ? 'block' : 'hidden md:block'}`}>
-        <div className="exec-card p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="bg-white rounded-full p-2 border border-stone-100 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
             {WORKSPACE_HUBS.map((hub) => {
               const Icon = hub.icon;
               const isHubActive = activeHub.id === hub.id;
@@ -140,18 +142,20 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
                 <button
                   key={hub.id}
                   onClick={() => handleSelectHub(hub)}
-                  className={`px-4 py-2.5 flex items-center gap-2 text-sm font-semibold ${
-                    isHubActive ? 'exec-btn-primary' : 'exec-btn-steel text-slate-300'
+                  className={`px-4 py-2 rounded-full flex items-center gap-2 text-sm font-medium transition-colors ${
+                    isHubActive
+                      ? 'bg-[#292524] text-[#FDFCF8]'
+                      : 'text-[#57534E] hover:bg-stone-100 hover:text-[#292524]'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{hub.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 bg-[#0B0E14] border border-slate-800 rounded-xl p-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#E8EFE8]/70 rounded-full p-1">
             {activeHub.items.map((item) => {
               const Icon = item.icon;
               return (
@@ -159,14 +163,14 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
                   key={item.path}
                   to={item.path}
                   className={({ isActive }) =>
-                    `flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                    `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#1A2130] text-[#60A5FA] border border-[#3B82F6]/60'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[#C9B393] text-[#292524]'
+                        : 'text-[#57534E] hover:text-[#292524]'
                     }`
                   }
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{item.label}</span>
                 </NavLink>
               );
@@ -182,8 +186,10 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
               key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap ${
-                  isActive ? 'exec-btn-primary' : 'exec-btn-steel text-slate-300'
+                `px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[#C9B393] text-[#292524]'
+                    : 'bg-white border border-stone-200 text-[#57534E]'
                 }`
               }
             >

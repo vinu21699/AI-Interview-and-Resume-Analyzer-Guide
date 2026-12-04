@@ -15,7 +15,6 @@ import {
   Zap,
   Compass,
   Check,
-  Terminal,
 } from 'lucide-react';
 import {
   RadarChart,
@@ -35,7 +34,7 @@ import { useNotification } from '../context/NotificationContext';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
-const CircularReadinessRing = ({ score = 0, size = 160, strokeWidth = 12 }) => {
+const CircularReadinessRing = ({ score = 0, size = 150, strokeWidth = 10 }) => {
   const safeScore = Math.max(0, Math.min(100, Number(score) || 0));
   const radius = (size - strokeWidth * 2) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -43,8 +42,8 @@ const CircularReadinessRing = ({ score = 0, size = 160, strokeWidth = 12 }) => {
 
   return (
     <div
-      className="relative inline-flex items-center justify-center shrink-0 rounded-2xl bg-[#0E121B] border border-slate-700 p-2"
-      style={{ width: size + 16, height: size + 16 }}
+      className="relative inline-flex items-center justify-center shrink-0 rounded-full bg-[#FDFCF8] shadow-soft"
+      style={{ width: size, height: size }}
     >
       <svg width={size} height={size} className="-rotate-90 relative z-10">
         <circle
@@ -52,7 +51,7 @@ const CircularReadinessRing = ({ score = 0, size = 160, strokeWidth = 12 }) => {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#1E293B"
+          stroke="#e7e5e4"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -60,7 +59,7 @@ const CircularReadinessRing = ({ score = 0, size = 160, strokeWidth = 12 }) => {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#3B82F6"
+          stroke="#C9B393"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
@@ -71,28 +70,28 @@ const CircularReadinessRing = ({ score = 0, size = 160, strokeWidth = 12 }) => {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center z-20">
-        <span className="font-display text-4xl font-bold tracking-tight text-white leading-none">
+        <span className="text-4xl font-medium tracking-tight text-[#292524] leading-none">
           {Math.round(safeScore)}
         </span>
-        <span className="text-xs font-mono font-semibold text-slate-400 mt-1.5">
-          / 100 INDEX
+        <span className="text-sm text-[#57534E] mt-1">
+          out of 100
         </span>
       </div>
     </div>
   );
 };
 
-const ExecTooltip = ({ active, payload, label }) => {
+const SoftlyTooltip = ({ active, payload, label }) => {
   if (!active || !payload || !payload.length) return null;
   return (
-    <div className="bg-[#131822] border border-slate-600 rounded-xl px-4 py-3 shadow-xl">
-      <p className="text-xs font-mono font-semibold uppercase text-[#60A5FA] mb-1.5">
+    <div className="bg-white border border-stone-100 rounded-2xl px-3.5 py-2.5 shadow-soft">
+      <p className="text-sm font-medium text-[#57534E] mb-1">
         {label || payload[0]?.payload?.name}
       </p>
       {payload.map((entry, idx) => (
-        <div key={idx} className="flex items-center justify-between gap-4 text-sm text-white">
-          <span className="text-slate-300 capitalize">{entry.name || entry.dataKey}:</span>
-          <span className="font-mono font-bold text-[#10B981]">
+        <div key={idx} className="flex items-center justify-between gap-4 text-sm text-[#292524]">
+          <span className="text-[#57534E] capitalize">{entry.name || entry.dataKey}:</span>
+          <span className="font-semibold text-[#292524]">
             {Math.round(Number(entry.value) || 0)}%
           </span>
         </div>
@@ -176,7 +175,7 @@ export default function Dashboard() {
       });
       if (res.data) {
         setActivePlan(res.data);
-        addToast(`Generated 7-day drill for ${chosenCat.name}.`, 'success');
+        addToast(`Created gentle 7-day drill for ${chosenCat.name}.`, 'success');
       }
       setSelectedCategoryModal(null);
     } catch (err) {
@@ -216,7 +215,7 @@ export default function Dashboard() {
 
   const latestResume = stats?.latest_resume || null;
   const placementReadiness = readinessData?.placement_readiness ?? 0;
-  const verdict = readinessData?.verdict || (latestResume ? 'Calibrating' : 'New Candidate');
+  const verdict = readinessData?.verdict || (latestResume ? 'Gently calibrating' : 'Waiting for resume');
   const evaluatedCount = readinessData?.evaluated_count ?? 0;
   const totalDimensions = readinessData?.total_dimensions ?? 6;
   const breakdownEntries = Object.entries(readinessData?.breakdown || {});
@@ -248,10 +247,10 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="exec-card p-8 h-40" />
+        <div className="soft-card p-8 h-40" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 exec-card p-8 h-72" />
-          <div className="lg:col-span-7 exec-card p-8 h-72" />
+          <div className="lg:col-span-5 soft-card-sage p-8 h-72" />
+          <div className="lg:col-span-7 soft-card-lavender p-8 h-72" />
         </div>
       </div>
     );
@@ -259,44 +258,47 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-7 pb-10">
-      {/* ─── COMMAND HEADER ─── */}
-      <section className="exec-card p-7 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      {/* ─── LIVING ROOM HEADER ─── */}
+      <section className="soft-card p-7 sm:p-9 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-md bg-[#1A2130] border border-slate-700 text-xs font-mono font-semibold uppercase tracking-wider text-[#60A5FA]">
-            <Terminal className="w-4 h-4" />
-            <span>Candidate Telemetry Command</span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
-            Welcome back, {user?.full_name || user?.name || 'Candidate'}
+          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8EFE8] text-sm font-medium text-[#292524]">
+            <span className="w-2 h-2 rounded-full bg-[#C9B393]" />
+            your quiet preparation room
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.025em] text-[#292524] leading-tight">
+            Welcome back,{' '}
+            <span className="font-handwriting text-[1.15em] font-normal text-[#57534E]">
+              {user?.full_name || user?.name || 'friend'}
+            </span>
           </h1>
-          <p className="text-base text-slate-300 leading-relaxed">
-            Every figure below reflects your uploaded resume and live assessment runs—zero synthetic benchmarks.
+          <p className="text-base text-[#57534E] leading-relaxed">
+            Every metric here rests gently on your uploaded resume and live assessment sessions—never synthetic noise.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Link to="/resume-analyzer" className="exec-btn-primary inline-flex items-center gap-2 px-6 py-3 text-sm sm:text-base">
+          <Link to="/resume-analyzer" className="soft-pill-coral inline-flex items-center gap-2 px-6 py-3 text-sm sm:text-base">
             <Upload className="w-4 h-4" />
-            <span>{latestResume ? 'Re-Audit Resume' : 'Upload Resume'}</span>
+            <span>{latestResume ? 'Check new resume' : 'Upload resume'}</span>
           </Link>
-          <Link to="/mock-interview" className="exec-btn-steel inline-flex items-center gap-2 px-5 py-3 text-sm sm:text-base">
-            <Flame className="w-4 h-4 text-[#3B82F6]" />
-            <span>Mock Interview</span>
+          <Link to="/mock-interview" className="soft-pill-white inline-flex items-center gap-2 px-5 py-3 text-sm sm:text-base">
+            <Flame className="w-4 h-4 text-[#C9B393]" />
+            <span>Practice interview</span>
           </Link>
         </div>
       </section>
 
-      {/* ─── READINESS INDEX + ACTIVE UPLOADED RESUME ─── */}
+      {/* ─── READINESS INDEX (SAGE) + ACTIVE UPLOADED RESUME (LAVENDER) ─── */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <section className="xl:col-span-5 exec-card p-6 sm:p-7 flex flex-col justify-between">
+        <section className="xl:col-span-5 soft-card-sage p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-3 mb-6">
               <div>
-                <p className="text-xs font-mono uppercase tracking-wider text-slate-400">Overall Readiness</p>
-                <h2 className="font-display text-2xl font-bold text-white mt-0.5">Placement Index</h2>
+                <p className="text-sm text-[#57534E]">Overall readiness</p>
+                <h2 className="text-2xl font-medium text-[#292524]">Placement index</h2>
               </div>
-              <span className="px-3.5 py-1.5 rounded-lg text-sm font-mono font-bold bg-[#1A2130] text-[#60A5FA] border border-slate-700">
-                {evaluatedCount}/{totalDimensions} Pillars
+              <span className="px-3.5 py-1 rounded-full text-sm font-medium bg-white text-[#292524] shadow-soft">
+                {evaluatedCount}/{totalDimensions} pillars
               </span>
             </div>
 
@@ -304,109 +306,113 @@ export default function Dashboard() {
               <CircularReadinessRing score={placementReadiness} />
               <div className="space-y-2 text-center sm:text-left flex-1">
                 <div>
-                  <span className="text-xs font-mono uppercase tracking-wider text-slate-400">Verdict</span>
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">{verdict}</p>
+                  <span className="text-sm text-[#57534E]">Current state</span>
+                  <p className="text-2xl font-medium text-[#292524] mt-0.5">{verdict}</p>
                 </div>
-                <p className="text-sm text-slate-300 leading-relaxed">
+                <p className="text-sm text-[#57534E] leading-relaxed">
                   {readinessData?.is_new_candidate
-                    ? 'Upload your resume and run an evaluation session to unlock pillar weighting.'
-                    : 'Weighted across Resume ATS, DSA Coding, SQL, Technical Interview, Projects, and Communication.'}
+                    ? 'Submit your resume and run one gentle session to unlock full pillar weighting.'
+                    : 'Balanced across Resume ATS, DSA, SQL, Interview, Projects, and Communication.'}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-6 pt-5 border-t border-slate-800">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-6 pt-5 border-t border-stone-300/60">
             {breakdownEntries.length > 0 ? (
               breakdownEntries.map(([label, item]) => {
                 const isEvaluated = item?.evaluated;
                 const val = Math.round(item?.score ?? 0);
                 return (
-                  <div key={label} className="exec-panel p-3.5">
+                  <div key={label} className="bg-white/90 rounded-2xl p-3 shadow-soft">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-semibold text-slate-200 truncate">{label}</span>
-                      <span className="text-xs font-mono text-slate-400">{item?.weight || ''}</span>
+                      <span className="text-sm font-medium text-[#292524] truncate">{label}</span>
+                      <span className="text-xs text-[#57534E]">{item?.weight || ''}</span>
                     </div>
-                    <div className="mt-2 flex items-center justify-between">
-                      <span className={`text-lg font-mono font-bold ${isEvaluated ? (val >= 75 ? 'text-[#10B981]' : 'text-[#60A5FA]') : 'text-slate-500'}`}>
+                    <div className="mt-1.5 flex items-center justify-between">
+                      <span className={`text-base font-semibold ${isEvaluated ? 'text-[#292524]' : 'text-[#57534E]'}`}>
                         {isEvaluated ? `${val}%` : 'Pending'}
                       </span>
-                      <span className={`w-2.5 h-2.5 rounded-full ${!isEvaluated ? 'bg-slate-700' : val >= 75 ? 'bg-[#10B981]' : 'bg-[#3B82F6]'}`} />
+                      <span className={`w-2 h-2 rounded-full ${!isEvaluated ? 'bg-stone-200' : val >= 75 ? 'bg-[#a3c4aa]' : 'bg-[#C9B393]'}`} />
                     </div>
                   </div>
                 );
               })
             ) : (
-              <div className="col-span-full exec-panel p-4 text-center text-sm text-slate-400">
-                No pillar records found yet.
+              <div className="col-span-full bg-white/80 rounded-2xl p-4 text-center text-sm text-[#57534E]">
+                No readiness pillar records found yet.
               </div>
             )}
           </div>
         </section>
 
         {/* Active Uploaded Resume Dossier */}
-        <section className="xl:col-span-7 exec-card p-6 sm:p-7 flex flex-col justify-between">
+        <section className="xl:col-span-7 soft-card-lavender p-6 sm:p-8 flex flex-col justify-between">
           {latestResume ? (
             <>
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
-                  <div className="flex items-start gap-4 min-w-0">
-                    <div className="w-12 h-12 rounded-xl bg-[#3B82F6] text-white flex items-center justify-center shrink-0">
-                      <FileText className="w-6 h-6" />
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="w-12 h-12 rounded-2xl bg-white text-[#292524] flex items-center justify-center shrink-0 shadow-soft">
+                      <FileText className="w-5 h-5 text-[#C9B393]" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="text-xs font-mono uppercase tracking-wider text-[#60A5FA]">
-                          Active Uploaded Resume
-                        </span>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm text-[#57534E]">Active uploaded resume</span>
                         {latestResume.grade && (
-                          <span className="px-3 py-0.5 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                          <span className="px-2.5 py-0.5 rounded-full text-sm font-medium bg-white text-[#292524] shadow-soft">
                             Grade {latestResume.grade}
                           </span>
                         )}
                       </div>
-                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-white truncate mt-0.5">
+                      <h2 className="text-xl sm:text-2xl font-medium text-[#292524] truncate mt-0.5">
                         {latestResume.filename}
                       </h2>
-                      <p className="text-sm text-slate-300 mt-0.5">
-                        {stats?.total_resumes || 1} dossier{stats?.total_resumes === 1 ? '' : 's'} saved
+                      <p className="text-sm text-[#57534E] mt-0.5">
+                        {stats?.total_resumes || 1} revision{stats?.total_resumes === 1 ? '' : 's'} saved
                         {latestResume.percentile_text ? ` · ${latestResume.percentile_text}` : ''}
                       </p>
                     </div>
                   </div>
 
-                  <div className="exec-panel px-5 py-3 text-right shrink-0">
-                    <span className="text-xs font-mono uppercase text-slate-400 block">ATS Score</span>
-                    <span className="font-display text-3xl sm:text-4xl font-bold text-[#10B981]">
+                  <div className="bg-white rounded-3xl px-5 py-3 text-right shrink-0 shadow-soft">
+                    <span className="text-sm text-[#57534E] block">ATS score</span>
+                    <span className="text-3xl font-medium text-[#292524]">
                       {Math.round(latestResume.ats_score || 0)}%
                     </span>
                   </div>
                 </div>
 
-                {/* Progress Bar */}
-                <div className="exec-panel p-4 mb-5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-200">
-                    <span className="font-semibold">{latestResume.total_checks_count || 27}-Point Structural Check</span>
-                    <div className="flex items-center gap-3 text-xs font-mono font-bold">
-                      <span className="text-[#10B981]">{latestResume.passed_checks_count ?? 0} Passed</span>
-                      <span className="text-[#60A5FA]">{latestResume.warning_checks_count ?? 0} Warn</span>
-                      <span className="text-rose-400">{latestResume.critical_checks_count ?? 0} Critical</span>
+                {/* Progress pill */}
+                <div className="bg-white rounded-3xl p-4 mb-5 space-y-2.5 shadow-soft">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#292524]">
+                    <span className="font-medium">{latestResume.total_checks_count || 27}-point structural check</span>
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#E8EFE8] text-[#292524]">
+                        {latestResume.passed_checks_count ?? 0} passed
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#F2EAE0] text-[#292524]">
+                        {latestResume.warning_checks_count ?? 0} notes
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-stone-100 text-[#57534E]">
+                        {latestResume.critical_checks_count ?? 0} focus
+                      </span>
                     </div>
                   </div>
-                  <div className="h-3 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-2.5 w-full rounded-full bg-[#EDE8DF] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#3B82F6] transition-all duration-700"
+                      className="h-full rounded-full bg-[#C9B393] transition-all duration-700"
                       style={{ width: `${Math.min(100, Math.max(0, latestResume.ats_score || 0))}%` }}
                     />
                   </div>
                 </div>
 
                 {resumeSectionMetrics.length > 0 && (
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-5">
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-5">
                     {resumeSectionMetrics.map((m) => (
-                      <div key={m.label} className="exec-panel px-3 py-2.5 text-center">
-                        <div className="text-xs font-medium text-slate-400 truncate">{m.label}</div>
-                        <div className="font-mono text-base font-bold text-white mt-0.5">
+                      <div key={m.label} className="bg-white/90 rounded-2xl px-2.5 py-2 text-center shadow-soft">
+                        <div className="text-xs text-[#57534E] truncate">{m.label}</div>
+                        <div className="text-base font-medium text-[#292524] mt-0.5">
                           {Math.round(m.value)}%
                         </div>
                       </div>
@@ -415,19 +421,17 @@ export default function Dashboard() {
                 )}
 
                 {skillGroups.length > 0 && (
-                  <div className="space-y-2.5">
-                    <span className="text-xs font-mono uppercase tracking-wider text-slate-400 block">
-                      Extracted Resume Capabilities
-                    </span>
-                    <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto pr-1">
+                  <div className="space-y-2">
+                    <span className="text-sm text-[#57534E] block">Detected capabilities</span>
+                    <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto pr-1">
                       {skillGroups.flatMap(([groupName, skills]) =>
                         (Array.isArray(skills) ? skills : []).slice(0, 6).map((skill) => (
                           <span
                             key={`${groupName}-${skill}`}
-                            className="inline-flex items-center gap-2 px-3 py-1 rounded-lg text-sm font-medium bg-[#1A2130] text-slate-100 border border-slate-700"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm bg-white text-[#292524] shadow-soft"
                             title={groupName}
                           >
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#C9B393]" />
                             {skill}
                           </span>
                         ))
@@ -437,121 +441,125 @@ export default function Dashboard() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-800">
-                <p className="text-sm text-slate-400">Detailed diagnostics inside the Resume Suite.</p>
-                <div className="flex items-center gap-3">
-                  <Link to="/job-match" className="exec-btn-steel inline-flex items-center gap-2 px-4 py-2.5 text-sm">
-                    <Target className="w-4 h-4 text-[#60A5FA]" />
-                    <span>Match Roles</span>
+              <div className="flex flex-wrap items-center justify-between gap-3 mt-6 pt-4 border-t border-stone-300/50">
+                <p className="text-sm text-[#57534E]">Detailed audit notes await inside the Resume suite.</p>
+                <div className="flex items-center gap-2.5">
+                  <Link to="/job-match" className="soft-pill-white inline-flex items-center gap-1.5 px-4 py-2 text-sm">
+                    <Target className="w-3.5 h-3.5" />
+                    <span>Match roles</span>
                   </Link>
-                  <Link to="/resume-analyzer" className="exec-btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm">
-                    <span>Inspect Audit</span>
-                    <ArrowRight className="w-4 h-4" />
+                  <Link to="/resume-analyzer" className="soft-pill-dark inline-flex items-center gap-1.5 px-4 py-2 text-sm">
+                    <span>Open audit</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </div>
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center text-center py-12 px-4 space-y-5">
-              <div className="w-16 h-16 rounded-2xl bg-[#1A2130] border border-slate-700 flex items-center justify-center">
-                <Upload className="w-7 h-7 text-[#3B82F6]" />
+            <div className="flex flex-col items-center justify-center text-center py-10 px-4 space-y-4">
+              <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-soft">
+                <Upload className="w-7 h-7 text-[#C9B393]" />
               </div>
-              <div className="max-w-md space-y-2">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">No Active Resume Uploaded</h2>
-                <p className="text-base text-slate-300 leading-relaxed">
-                  Upload your PDF or DOCX resume to unlock 27-point ATS verification, extracted skill telemetry, and personalized interview prep.
+              <div className="max-w-md space-y-1.5">
+                <h2 className="text-2xl font-medium text-[#292524]">No resume uploaded yet</h2>
+                <p className="text-sm sm:text-base text-[#57534E]">
+                  Upload your PDF or DOCX resume to unlock gentle 27-point ATS verification and real skill detection.
                 </p>
               </div>
-              <Link to="/resume-analyzer" className="exec-btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-base">
-                <Upload className="w-5 h-5" />
-                <span>Upload Resume</span>
+              <Link to="/resume-analyzer" className="soft-pill-coral inline-flex items-center gap-2 px-6 py-3 text-base">
+                <Upload className="w-4 h-4" />
+                <span>Upload resume</span>
               </Link>
             </div>
           )}
         </section>
       </div>
 
-      {/* ─── THREE DIAGNOSTIC PANELS ─── */}
+      {/* ─── THREE CALM DIAGNOSTIC CARDS ─── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <section className="exec-card p-6">
+        <section className="soft-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-                <ShieldCheck className="w-5 h-5 text-[#10B981]" />
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-full bg-[#E8EFE8] flex items-center justify-center">
+                <ShieldCheck className="w-4 h-4 text-[#292524]" />
               </div>
               <div>
-                <h3 className="font-display text-xl font-bold text-white">Verified Strengths</h3>
-                <p className="text-xs text-slate-400">Pillars &ge; 75%</p>
+                <h3 className="text-lg font-medium text-[#292524]">Strong pillars</h3>
+                <p className="text-sm text-[#57534E]">Scored 75% or above</p>
               </div>
             </div>
-            <span className="font-mono text-base font-bold text-[#10B981]">{verifiedStrengths.length}</span>
+            <span className="text-sm font-medium px-2.5 py-0.5 rounded-full bg-[#E8EFE8] text-[#292524]">
+              {verifiedStrengths.length}
+            </span>
           </div>
 
           <div className="space-y-2.5">
             {verifiedStrengths.length > 0 ? (
               verifiedStrengths.map((s, idx) => (
-                <div key={idx} className="exec-panel px-4 py-3 flex items-center justify-between gap-2">
+                <div key={idx} className="bg-stone-50 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white truncate">{s.label}</p>
-                    <p className="text-xs text-slate-400 truncate">{s.source}</p>
+                    <p className="text-sm font-medium text-[#292524] truncate">{s.label}</p>
+                    <p className="text-sm text-[#57534E] truncate">{s.source}</p>
                   </div>
-                  <span className="font-mono text-sm font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 text-[#10B981] shrink-0">
+                  <span className="text-sm font-medium px-2.5 py-1 rounded-full bg-[#E8EFE8] text-[#292524] shrink-0">
                     {Math.round(s.score)}%
                   </span>
                 </div>
               ))
             ) : (
-              <div className="exec-panel p-4 text-sm text-slate-400">
-                Complete evaluations above 75% to populate verified strengths.
+              <div className="bg-stone-50 rounded-2xl p-4 text-sm text-[#57534E]">
+                Pillars above 75% appear here automatically.
               </div>
             )}
           </div>
         </section>
 
-        <section className="exec-card p-6">
+        <section className="soft-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center">
-                <AlertTriangle className="w-5 h-5 text-rose-400" />
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-full bg-[#F2EAE0] flex items-center justify-center">
+                <AlertTriangle className="w-4 h-4 text-[#292524]" />
               </div>
               <div>
-                <h3 className="font-display text-xl font-bold text-white">Priority Gaps</h3>
-                <p className="text-xs text-slate-400">Evaluated &lt; 75%</p>
+                <h3 className="text-lg font-medium text-[#292524]">Gentle focus</h3>
+                <p className="text-sm text-[#57534E]">Evaluated below 75%</p>
               </div>
             </div>
-            <span className="font-mono text-base font-bold text-rose-400">{priorityDeficits.length}</span>
+            <span className="text-sm font-medium px-2.5 py-0.5 rounded-full bg-[#F2EAE0] text-[#292524]">
+              {priorityDeficits.length}
+            </span>
           </div>
 
           <div className="space-y-2.5">
             {priorityDeficits.length > 0 ? (
               priorityDeficits.map((w, idx) => (
-                <div key={idx} className="exec-panel px-4 py-3 flex items-center justify-between gap-2">
+                <div key={idx} className="bg-stone-50 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white truncate">{w.label}</p>
-                    <p className="text-xs text-slate-400 truncate">{w.source}</p>
+                    <p className="text-sm font-medium text-[#292524] truncate">{w.label}</p>
+                    <p className="text-sm text-[#57534E] truncate">{w.source}</p>
                   </div>
-                  <span className="font-mono text-sm font-bold px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-400 shrink-0">
+                  <span className="text-sm font-medium px-2.5 py-1 rounded-full bg-[#F2EAE0] text-[#292524] shrink-0">
                     {Math.round(w.score)}%
                   </span>
                 </div>
               ))
             ) : (
-              <div className="exec-panel p-4 text-sm text-slate-400">
-                No evaluated deficits below 75% detected yet.
+              <div className="bg-stone-50 rounded-2xl p-4 text-sm text-[#57534E]">
+                Nothing below 75% right now.
               </div>
             )}
           </div>
         </section>
 
-        <section className="exec-card p-6">
+        <section className="soft-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center">
-                <Compass className="w-5 h-5 text-[#60A5FA]" />
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-full bg-[#EDE8DF] flex items-center justify-center">
+                <Compass className="w-4 h-4 text-[#292524]" />
               </div>
               <div>
-                <h3 className="font-display text-xl font-bold text-white">Next Actions</h3>
-                <p className="text-xs text-slate-400">Recommended workflow</p>
+                <h3 className="text-lg font-medium text-[#292524]">Suggested next</h3>
+                <p className="text-sm text-[#57534E]">One calm step at a time</p>
               </div>
             </div>
           </div>
@@ -563,32 +571,32 @@ export default function Dashboard() {
                   key={idx}
                   type="button"
                   onClick={() => step.route && navigate(step.route)}
-                  className="w-full text-left exec-panel hover:border-[#3B82F6] px-4 py-3 flex items-center justify-between gap-3 transition-colors group"
+                  className="w-full text-left bg-stone-50 hover:bg-[#EDE8DF] rounded-2xl px-4 py-3 flex items-center justify-between gap-3 transition-colors group"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white truncate group-hover:text-[#60A5FA]">{step.title}</p>
-                    <p className="text-xs text-slate-400 line-clamp-1 mt-0.5">{step.reason}</p>
+                    <p className="text-sm font-medium text-[#292524] truncate">{step.title}</p>
+                    <p className="text-sm text-[#57534E] line-clamp-1 mt-0.5">{step.reason}</p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#60A5FA] shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-[#57534E] shrink-0 group-hover:translate-x-0.5 transition-transform" />
                 </button>
               ))
             ) : (
-              <Link to="/coding-interview" className="exec-btn-steel w-full px-5 py-3 text-sm flex items-center justify-between">
-                <span>Open Coding &amp; SQL Sandbox</span>
-                <ArrowRight className="w-4 h-4" />
+              <Link to="/coding-interview" className="soft-pill-white w-full px-5 py-3 text-sm flex items-center justify-between">
+                <span>Open coding &amp; SQL sandbox</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             )}
           </div>
         </section>
       </div>
 
-      {/* ─── 7-AXIS WEAKNESS RADAR & INSPECTION ─── */}
-      <section className="exec-card p-6 sm:p-8">
+      {/* ─── 7-AXIS RADAR & INSPECTION ─── */}
+      <section className="soft-card p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
-            <p className="text-xs font-mono uppercase tracking-wider text-[#60A5FA]">7-Dimension Competency Spectrum</p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">
-              Skill &amp; Weakness Radar
+            <p className="text-sm text-[#57534E]">7-dimension spectrum</p>
+            <h2 className="text-2xl sm:text-3xl font-medium text-[#292524] mt-0.5">
+              Skill &amp; balance radar
             </h2>
           </div>
 
@@ -596,42 +604,42 @@ export default function Dashboard() {
             type="button"
             onClick={() => handleGeneratePractice(null)}
             disabled={generatingPlan}
-            className="exec-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm disabled:opacity-60"
+            className="soft-pill-coral inline-flex items-center gap-2 px-5 py-2.5 text-sm disabled:opacity-60"
           >
-            <Zap className="w-4 h-4" />
-            <span>{generatingPlan ? 'Forging Drill...' : 'Generate 7-Day Drill'}</span>
+            <Zap className="w-3.5 h-3.5" />
+            <span>{generatingPlan ? 'Forging plan...' : 'Create 7-day plan'}</span>
           </button>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-6 exec-panel p-4 h-[350px] flex items-center justify-center">
+          <div className="lg:col-span-6 bg-[#FDFCF8] border border-stone-100 rounded-[2rem] p-4 h-[340px] flex items-center justify-center">
             {radarChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <RadarChart cx="50%" cy="50%" outerRadius="56%" data={radarChartData}>
-                  <PolarGrid stroke="#334155" />
+                  <PolarGrid stroke="#e7e5e4" />
                   <PolarAngleAxis
                     dataKey="subject"
-                    tick={{ fill: '#E2E8F0', fontSize: 12, fontFamily: 'Inter', fontWeight: 600 }}
+                    tick={{ fill: '#292524', fontSize: 11, fontFamily: 'Outfit' }}
                   />
                   <PolarRadiusAxis
                     angle={30}
                     domain={[0, 100]}
-                    tick={{ fill: '#94A3B8', fontSize: 10 }}
+                    tick={{ fill: '#57534E', fontSize: 9 }}
                     axisLine={false}
                   />
                   <Radar
                     name="Mastery"
                     dataKey="score"
-                    stroke="#3B82F6"
-                    strokeWidth={2.5}
-                    fill="#3B82F6"
-                    fillOpacity={0.28}
+                    stroke="#5A7A63"
+                    strokeWidth={2}
+                    fill="#C9B393"
+                    fillOpacity={0.38}
                   />
-                  <Tooltip content={<ExecTooltip />} />
+                  <Tooltip content={<SoftlyTooltip />} />
                 </RadarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="text-center text-sm text-slate-400">
+              <div className="text-center text-sm text-[#57534E]">
                 Radar populates once dimensions are evaluated.
               </div>
             )}
@@ -647,28 +655,28 @@ export default function Dashboard() {
                   key={cat.name}
                   type="button"
                   onClick={() => setSelectedCategoryModal(cat)}
-                  className="exec-panel hover:border-[#3B82F6] p-4 text-left transition-colors group"
+                  className="bg-stone-50 hover:bg-[#E8EFE8]/70 rounded-3xl p-4 text-left transition-colors group"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-display font-bold text-base text-white group-hover:text-[#60A5FA] truncate">{cat.name}</span>
+                    <span className="font-medium text-base text-[#292524] truncate">{cat.name}</span>
                     <span
-                      className={`font-mono text-sm font-bold px-2.5 py-0.5 rounded-md ${
+                      className={`text-sm font-medium px-2.5 py-0.5 rounded-full ${
                         !isEvaluated
-                          ? 'bg-slate-800 text-slate-400'
+                          ? 'bg-white text-[#57534E]'
                           : isStrong
-                          ? 'bg-emerald-500/15 text-[#10B981]'
-                          : 'bg-blue-500/15 text-[#60A5FA]'
+                          ? 'bg-[#E8EFE8] text-[#292524]'
+                          : 'bg-[#F2EAE0] text-[#292524]'
                       }`}
                     >
                       {isEvaluated ? `${scoreVal}%` : 'Pending'}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-300 line-clamp-2 mt-2 leading-relaxed">
-                    {cat.diagnostic || cat.weakest_topic || 'Click to view subtopics.'}
+                  <p className="text-sm text-[#57534E] line-clamp-2 mt-2 leading-relaxed">
+                    {cat.diagnostic || cat.weakest_topic || 'Tap to view subtopics.'}
                   </p>
-                  <div className="mt-3 flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[#60A5FA]">
-                    <span>Inspect Dimension</span>
-                    <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  <div className="mt-3 flex items-center gap-1 text-sm font-medium text-[#292524]">
+                    <span>Inspect gently</span>
+                    <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </button>
               );
@@ -681,23 +689,23 @@ export default function Dashboard() {
       {(historyData.length > 0 || activePlan) && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
           {historyData.length > 0 && (
-            <section className={`${activePlan ? 'xl:col-span-6' : 'xl:col-span-12'} exec-card p-6 sm:p-7`}>
+            <section className={`${activePlan ? 'xl:col-span-6' : 'xl:col-span-12'} soft-card p-6 sm:p-7`}>
               <div className="flex items-center justify-between mb-5">
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-wider text-slate-400">Trajectory</p>
-                  <h3 className="font-display text-2xl font-bold text-white mt-0.5">Readiness Progression</h3>
+                  <p className="text-sm text-[#57534E]">Calm trajectory</p>
+                  <h3 className="text-2xl font-medium text-[#292524] mt-0.5">Readiness progression</h3>
                 </div>
-                <BarChart3 className="w-5 h-5 text-[#3B82F6]" />
+                <BarChart3 className="w-5 h-5 text-[#C9B393]" />
               </div>
 
-              <div className="exec-panel p-3 h-64">
+              <div className="bg-[#FDFCF8] rounded-3xl p-3 h-64 border border-stone-100">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={historyData} margin={{ top: 10, right: 10, left: -16, bottom: 0 }}>
-                    <CartesianGrid stroke="#1E293B" strokeDasharray="3 3" />
-                    <XAxis dataKey="name" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis domain={[0, 100]} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <Tooltip content={<ExecTooltip />} />
-                    <Area type="monotone" dataKey="readiness" name="Readiness" stroke="#3B82F6" strokeWidth={2.5} fill="#3B82F6" fillOpacity={0.25} />
+                  <AreaChart data={historyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <CartesianGrid stroke="#f0ece4" strokeDasharray="3 3" />
+                    <XAxis dataKey="name" tick={{ fill: '#57534E', fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <YAxis domain={[0, 100]} tick={{ fill: '#57534E', fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <Tooltip content={<SoftlyTooltip />} />
+                    <Area type="monotone" dataKey="readiness" name="Readiness" stroke="#5A7A63" strokeWidth={2.5} fill="#C9B393" fillOpacity={0.32} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -705,20 +713,20 @@ export default function Dashboard() {
           )}
 
           {activePlan && (
-            <section className={`${historyData.length > 0 ? 'xl:col-span-6' : 'xl:col-span-12'} exec-card p-6 sm:p-7`}>
+            <section className={`${historyData.length > 0 ? 'xl:col-span-6' : 'xl:col-span-12'} soft-card-sage p-6 sm:p-7`}>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-wider text-[#60A5FA]">7-Day Remediation Plan</p>
-                  <h3 className="font-display text-2xl font-bold text-white mt-0.5">
+                  <p className="text-sm text-[#57534E]">Gentle 7-day plan</p>
+                  <h3 className="text-2xl font-medium text-[#292524] mt-0.5">
                     {activePlan.weakness_category}: {activePlan.weakness_topic}
                   </h3>
                 </div>
-                <span className="px-3.5 py-1.5 rounded-lg text-sm font-mono font-bold bg-[#1A2130] text-[#10B981] border border-slate-700">
-                  {(activePlan.completed_days || []).length}/{(activePlan.days_plan || []).length} Days
+                <span className="px-3.5 py-1 rounded-full text-sm font-medium bg-white text-[#292524] shadow-soft">
+                  {(activePlan.completed_days || []).length}/{(activePlan.days_plan || []).length} days
                 </span>
               </div>
 
-              <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+              <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
                 {(activePlan.days_plan || []).map((day) => {
                   const isDone = (activePlan.completed_days || []).includes(day.day);
                   return (
@@ -727,30 +735,30 @@ export default function Dashboard() {
                       type="button"
                       disabled={togglingDay === day.day}
                       onClick={() => handleToggleDay(day.day)}
-                      className={`w-full text-left exec-panel p-4 flex items-start gap-3 transition-colors ${
-                        isDone ? 'border-emerald-500/40 bg-emerald-500/5' : 'hover:border-[#3B82F6]'
+                      className={`w-full text-left rounded-2xl p-3.5 flex items-start gap-3 transition-colors ${
+                        isDone ? 'bg-[#FDFCF8]/75' : 'bg-white hover:bg-[#FDFCF8]'
                       }`}
                     >
                       <span
-                        className={`mt-0.5 w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-mono font-bold ${
-                          isDone ? 'bg-[#10B981] text-white' : 'bg-[#1A2130] text-[#60A5FA] border border-slate-700'
+                        className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-sm font-medium ${
+                          isDone ? 'bg-[#C9B393] text-[#292524]' : 'bg-[#E8EFE8] text-[#292524]'
                         }`}
                       >
-                        {isDone ? <Check className="w-4 h-4" /> : day.day}
+                        {isDone ? <Check className="w-3.5 h-3.5" /> : day.day}
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className={`text-sm font-semibold ${isDone ? 'line-through text-slate-400' : 'text-white'}`}>
+                          <span className={`text-sm font-medium ${isDone ? 'line-through text-[#57534E]' : 'text-[#292524]'}`}>
                             {day.title}
                           </span>
                           {day.estimated_minutes && (
-                            <span className="inline-flex items-center gap-1 text-xs font-mono text-slate-400 shrink-0">
-                              <Clock className="w-3.5 h-3.5 text-[#3B82F6]" />
+                            <span className="inline-flex items-center gap-1 text-xs text-[#57534E] shrink-0">
+                              <Clock className="w-3 h-3" />
                               {day.estimated_minutes}m
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-slate-300 mt-1 leading-relaxed">{day.description}</p>
+                        <p className="text-sm text-[#57534E] mt-1 leading-relaxed">{day.description}</p>
                       </div>
                     </button>
                   );
@@ -764,40 +772,40 @@ export default function Dashboard() {
       {/* ─── DIMENSION INSPECTION MODAL ─── */}
       {selectedCategoryModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#292524]/30 backdrop-blur-sm"
           onClick={() => setSelectedCategoryModal(null)}
         >
           <div
-            className="exec-card max-w-xl w-full p-7 space-y-5 border border-slate-600"
+            className="soft-card max-w-xl w-full p-7 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="text-xs font-mono uppercase tracking-wider text-[#60A5FA]">Dimension Inspection</span>
-                <h3 className="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">
+                <span className="text-sm text-[#57534E]">Dimension details</span>
+                <h3 className="text-2xl sm:text-3xl font-medium text-[#292524] mt-0.5">
                   {selectedCategoryModal.name}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedCategoryModal(null)}
-                className="exec-btn-steel w-10 h-10 flex items-center justify-center"
+                className="soft-pill-white w-9 h-9 flex items-center justify-center"
                 aria-label="Close inspection modal"
               >
-                <X className="w-4 h-4 text-white" />
+                <X className="w-4 h-4 text-[#292524]" />
               </button>
             </div>
 
-            <div className="exec-panel p-4 flex items-center justify-between gap-4">
+            <div className="bg-[#E8EFE8] rounded-3xl p-4 flex items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-mono uppercase text-slate-400">Summary</p>
-                <p className="text-base text-slate-200 mt-1 leading-relaxed">
+                <p className="text-sm text-[#57534E]">Summary</p>
+                <p className="text-base text-[#292524] mt-1 leading-relaxed">
                   {selectedCategoryModal.diagnostic || 'Subtopic scores derived from your active dossier.'}
                 </p>
               </div>
-              <div className="bg-[#1A2130] border border-slate-700 rounded-xl px-4 py-2 text-right shrink-0">
-                <span className="text-xs font-mono text-slate-400 block">Score</span>
-                <span className="font-display text-3xl font-bold text-[#10B981]">
+              <div className="bg-white rounded-2xl px-4 py-2 text-right shrink-0 shadow-soft">
+                <span className="text-xs text-[#57534E] block">Score</span>
+                <span className="text-2xl font-medium text-[#292524]">
                   {selectedCategoryModal.evaluated ? `${Math.round(selectedCategoryModal.score || 0)}%` : '—'}
                 </span>
               </div>
@@ -806,26 +814,26 @@ export default function Dashboard() {
             <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
               {(selectedCategoryModal.subtopics || []).length > 0 ? (
                 selectedCategoryModal.subtopics.map((sub, i) => (
-                  <div key={i} className="exec-panel px-4 py-3 flex items-center justify-between gap-3">
+                  <div key={i} className="bg-stone-50 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-white">{sub.topic}</p>
-                      {sub.detail && <p className="text-xs text-slate-400 mt-0.5">{sub.detail}</p>}
+                      <p className="text-sm font-medium text-[#292524]">{sub.topic}</p>
+                      {sub.detail && <p className="text-sm text-[#57534E] mt-0.5">{sub.detail}</p>}
                     </div>
-                    <span className={`font-mono text-sm font-bold px-2.5 py-1 rounded-md shrink-0 ${(sub.score || 0) >= 75 ? 'bg-emerald-500/15 text-[#10B981]' : 'bg-blue-500/15 text-[#60A5FA]'}`}>
+                    <span className={`text-sm font-medium px-2.5 py-1 rounded-full shrink-0 ${(sub.score || 0) >= 75 ? 'bg-[#E8EFE8] text-[#292524]' : 'bg-[#F2EAE0] text-[#292524]'}`}>
                       {Math.round(sub.score || 0)}%
                     </span>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-slate-400">No subtopics recorded yet.</p>
+                <p className="text-sm text-[#57534E]">No subtopics recorded yet.</p>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-800">
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-stone-100">
               <button
                 type="button"
                 onClick={() => setSelectedCategoryModal(null)}
-                className="exec-btn-steel px-5 py-2.5 text-sm"
+                className="soft-pill-white px-5 py-2.5 text-sm"
               >
                 Close
               </button>
@@ -833,10 +841,10 @@ export default function Dashboard() {
                 type="button"
                 disabled={generatingPlan}
                 onClick={() => handleGeneratePractice(selectedCategoryModal)}
-                className="exec-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                className="soft-pill-coral inline-flex items-center gap-2 px-5 py-2.5 text-sm"
               >
-                <Zap className="w-4 h-4" />
-                <span>{generatingPlan ? 'Creating plan...' : `Forge ${selectedCategoryModal.name} Plan`}</span>
+                <Zap className="w-3.5 h-3.5" />
+                <span>{generatingPlan ? 'Creating plan...' : `Start ${selectedCategoryModal.name} plan`}</span>
               </button>
             </div>
           </div>
