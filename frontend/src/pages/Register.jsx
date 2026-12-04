@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
-import { User, Mail, Lock, Briefcase, ArrowRight, ArrowLeft } from 'lucide-react';
+import { User, Mail, Lock, Briefcase, ArrowRight, UserPlus, ArrowLeft } from 'lucide-react';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
@@ -30,7 +30,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(name, email, password, role);
-      addToast('Account created softly.', 'success');
+      addToast('Account created successfully.', 'success');
       navigate('/dashboard');
     } catch (err) {
       const msg = err.response?.data?.detail || (err.request ? 'Cannot connect to backend server on port 8000.' : 'Registration failed.');
@@ -42,93 +42,88 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFCF8] text-[#292524] flex items-center justify-center p-6 relative overflow-hidden">
-      <div className="softly-grain-overlay" aria-hidden="true" />
-      <div className="pointer-events-none absolute top-10 left-1/4 w-96 h-96 rounded-full bg-[#E8EFE8] opacity-70 blur-[90px] animate-floatBlob" />
-      <div className="pointer-events-none absolute bottom-10 right-1/4 w-96 h-96 rounded-full bg-[#FFE4E1] opacity-60 blur-[90px] animate-floatBlobAlt" />
-
+    <div className="min-h-screen workspace-exec-bg flex items-center justify-center p-6 relative">
       <Link
         to="/"
-        className="soft-pill-white absolute top-6 left-6 inline-flex items-center gap-1.5 text-xs px-4 py-2 z-10"
+        className="exec-btn-steel absolute top-6 left-6 inline-flex items-center gap-2 text-sm px-4 py-2.5"
       >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Back home</span>
+        <ArrowLeft className="w-4 h-4" />
+        <span>Back Home</span>
       </Link>
 
-      <div className="soft-card max-w-sm w-full p-8 space-y-5 relative z-10">
+      <div className="exec-card max-w-md w-full p-8 sm:p-9 space-y-5">
         <div className="space-y-2 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-[#FFB7B2] mx-auto flex items-center justify-center mb-3 shadow-soft">
-            <span className="w-3 h-3 rounded-full bg-white" />
+          <div className="w-12 h-12 rounded-xl bg-[#1A2130] border border-slate-700 text-[#3B82F6] mx-auto flex items-center justify-center mb-3">
+            <UserPlus className="w-6 h-6" />
           </div>
-          <h2 className="text-3xl font-medium tracking-[-0.025em] text-[#292524]">
-            Create your{' '}
-            <span className="font-handwriting text-4xl font-normal text-[#78716C]">space</span>
+          <h2 className="font-display text-3xl font-bold text-white">
+            Create Account
           </h2>
-          <p className="text-xs text-[#78716C]">
-            Save resumes and practice sessions at your own pace
+          <p className="text-sm text-slate-300">
+            Initialize your candidate workspace profile
           </p>
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-2xl bg-[#FFE4E1] border border-[#FFB7B2] text-xs text-[#292524] text-center">
+          <div className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-sm font-medium text-red-300 text-center">
             {errorMsg}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <div className="space-y-1">
-            <label className="block text-xs font-medium text-[#78716C]">Full name</label>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-slate-200">Full Name</label>
             <div className="relative">
-              <User className="w-4 h-4 text-[#78716C] absolute left-4 top-3.5" />
+              <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Alex Mercer"
-                className="w-full py-3 pl-11 pr-4 text-xs bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#FFB7B2] focus:outline-none"
+                className="w-full py-3 pl-10 pr-4 text-sm bg-[#0B0E14] border border-slate-700 rounded-xl text-white focus:border-[#3B82F6] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-medium text-[#78716C]">Email</label>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-slate-200">Email</label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#78716C] absolute left-4 top-3.5" />
+              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="alex@example.com"
-                className="w-full py-3 pl-11 pr-4 text-xs bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#FFB7B2] focus:outline-none"
+                className="w-full py-3 pl-10 pr-4 text-sm bg-[#0B0E14] border border-slate-700 rounded-xl text-white focus:border-[#3B82F6] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-medium text-[#78716C]">Password</label>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-slate-200">Password</label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#78716C] absolute left-4 top-3.5" />
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full py-3 pl-11 pr-4 text-xs bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#FFB7B2] focus:outline-none"
+                className="w-full py-3 pl-10 pr-4 text-sm bg-[#0B0E14] border border-slate-700 rounded-xl text-white focus:border-[#3B82F6] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-medium text-[#78716C]">Target role</label>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-slate-200">Target Role</label>
             <div className="relative">
-              <Briefcase className="w-4 h-4 text-[#78716C] absolute left-4 top-3.5" />
+              <Briefcase className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full py-3 pl-11 pr-4 text-xs bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#FFB7B2] focus:outline-none"
+                className="w-full py-3 pl-10 pr-4 text-sm bg-[#0B0E14] border border-slate-700 rounded-xl text-white focus:border-[#3B82F6] focus:outline-none"
               >
                 <option value="Software Engineer">Software Engineer</option>
                 <option value="Frontend Developer">Frontend Developer</option>
@@ -144,23 +139,23 @@ export default function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full soft-pill-dark py-3.5 text-xs sm:text-sm flex items-center justify-center gap-2 mt-2"
+            className="w-full exec-btn-primary py-3.5 text-base flex items-center justify-center gap-2 mt-2"
           >
             {loading ? (
-              <span className="w-4 h-4 rounded-full border-2 border-[#FDFCF8] border-t-transparent animate-spin"></span>
+              <span className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
             ) : (
               <>
-                <span>Create space</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Create Account</span>
+                <ArrowRight className="w-4 h-4" />
               </>
             )}
           </button>
         </form>
 
-        <div className="text-center text-xs text-[#78716C] pt-3 border-t border-stone-100">
+        <div className="text-center text-sm text-slate-400 pt-3 border-t border-slate-800">
           Already registered?{' '}
-          <Link to="/login" className="text-[#292524] font-medium underline underline-offset-4">
-            Sign in
+          <Link to="/login" className="font-semibold text-[#60A5FA] hover:underline">
+            Sign In
           </Link>
         </div>
       </div>

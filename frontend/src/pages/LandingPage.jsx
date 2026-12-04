@@ -1,82 +1,118 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
-import { Plus, ArrowRight, Upload, Sparkles } from 'lucide-react';
 import api from '../services/api';
+import {
+  ShieldCheck,
+  Terminal,
+  Cpu,
+  FileText,
+  Mic,
+  Code2,
+  BarChart3,
+  ArrowRight,
+  Upload,
+  CheckCircle2,
+  Zap,
+  Target,
+  LogOut,
+  ChevronRight,
+} from 'lucide-react';
 
-const SCENARIOS = [
+const PLATFORM_PILLARS = [
   {
-    time: '08:30 am',
-    text: 'Before your morning espresso — check 27 ATS rules calmly.',
-    hoverClass: 'group-hover:text-[#d97770]',
+    icon: FileText,
+    title: '27-Point ATS Engine',
+    desc: 'Every uploaded PDF and DOCX undergoes deterministic structural parsing across section headers, keyword coverage, and measurable impact bullets.',
+    metric: '27 Structural Checks',
     route: '/resume-analyzer',
   },
   {
-    time: '11:15 am',
-    text: 'Test your own resume bullet claims without the panic.',
-    hoverClass: 'group-hover:text-[#5c7f67]',
+    icon: ShieldCheck,
+    title: 'Claim Verification',
+    desc: 'Extracts technical stack assertions directly from your submitted resume and challenges engineering depth before interviewers do.',
+    metric: 'Resume-Linked Probe',
     route: '/resume-claim-verification',
   },
   {
-    time: '02:40 pm',
-    text: 'Warm up with one clean DSA or SQL query in peace.',
-    hoverClass: 'group-hover:text-[#7c6da8]',
-    route: '/coding-interview',
-  },
-  {
-    time: '05:10 pm',
-    text: 'Walk through seven quiet rounds of project defense.',
-    hoverClass: 'group-hover:text-[#d97770]',
+    icon: Target,
+    title: '7-Round Project Viva',
+    desc: 'Structured architectural interrogation across database schemas, latency bottlenecks, concurrency limits, and failure recovery.',
+    metric: '7 Progressive Rounds',
     route: '/project-defense',
   },
   {
-    time: '08:00 pm',
-    text: 'Review your 7-day drill and close the laptop on time.',
-    hoverClass: 'group-hover:text-[#5c7f67]',
+    icon: Code2,
+    title: 'DSA & SQL Sandbox',
+    desc: 'Execute real Python, JavaScript, and SQL test suites in an isolated runner directly connected to your Readiness Index.',
+    metric: 'Live Test Cases',
+    route: '/coding-interview',
+  },
+  {
+    icon: Mic,
+    title: 'Technical Mock Stage',
+    desc: 'Role-calibrated multi-turn mock interviews scoring technical accuracy and communication clarity without generic flashcards.',
+    metric: 'Role-Specific Eval',
+    route: '/mock-interview',
+  },
+  {
+    icon: BarChart3,
+    title: '7-Axis Weakness Radar',
+    desc: 'Pinpoint your lowest competency axis and auto-generate a checkable 7-day remediation drill tailored to your gap.',
+    metric: '7-Day Cure Plans',
     route: '/dashboard',
   },
 ];
 
-const DIARY_NOTES = [
+const SHOWCASE_TABS = [
   {
-    rotate: '-rotate-1',
-    note: 'Every other site threw loud red warnings and made-up scores at me. Having all 27 ATS checks tied straight to my uploaded PDF actually let me breathe before applying.',
-    author: 'ananya, backend eng',
+    id: 'ats',
+    label: 'ATS Audit',
+    headline: 'Deterministic 27-Point Parsing',
+    score: '91%',
+    sub: '25 Passed · 1 Warn · 1 Critical',
+    items: [
+      'Quantified throughput and API latency metrics verified',
+      'Clean single-column structure without parser traps',
+      'Full keyword extraction across backend & cloud stacks',
+    ],
   },
   {
-    rotate: 'rotate-1',
-    note: 'I practiced my Redis caching architecture calmly across all seven viva rounds in my living room. By the real final loop, nothing surprised me.',
-    author: 'rohan, full stack dev',
+    id: 'viva',
+    label: 'Project Viva',
+    headline: '7-Round System Architecture Defense',
+    score: '7 / 7',
+    sub: 'Schema, Caching & Bottleneck Drills',
+    items: [
+      'Round 1–2: Core architecture choices and database normalization',
+      'Round 3–5: Cache invalidation, indexing, and p99 latency under load',
+      'Round 6–7: Failure isolation, retries, and trade-off justification',
+    ],
   },
   {
-    rotate: 'rotate-1',
-    note: 'The 7-axis radar showed that my communication and Python were solid, and only my SQL indexing needed work. Five quiet days on the drill closed the gap.',
-    author: 'meera, data engineer',
+    id: 'sandbox',
+    label: 'Coding Sandbox',
+    headline: 'Verified DSA & SQL Execution',
+    score: '100%',
+    sub: 'Weighted 35% of Total Index',
+    items: [
+      'Real test-case evaluation wired to DSA Coding (20%) and SQL (15%)',
+      'Instant pass/fail telemetry updating Placement Readiness live',
+      'Zero inflated dummy scores for unevaluated accounts',
+    ],
   },
   {
-    rotate: '-rotate-1',
-    note: 'No noisy gamification, just real numbers from the code I ran and the resume I uploaded. It made interview season feel human again.',
-    author: 'karthik, software dev',
-  },
-];
-
-const FAQS = [
-  {
-    q: 'Are the dashboard metrics really traced to my own resume?',
-    a: 'Yes. New accounts begin without fabricated benchmarks. As soon as you upload a PDF or DOCX, your ATS percentage, 27-point structural tally, extracted skills, and pillar scores compute directly from that file.',
-  },
-  {
-    q: 'How does the seven-round project defense help before interviews?',
-    a: 'Instead of asking generic flashcards, the viva reads your actual stack claims and walks you through seven structured deep-dive rounds covering schema trade-offs, bottlenecks, and failure recovery.',
-  },
-  {
-    q: 'What does the Placement Index combine?',
-    a: 'Your Placement Index weights Resume ATS (15%), DSA Coding (20%), SQL Queries (15%), Technical Mock Interview (20%), Project Defense (15%), and Communication Clarity (15%).',
-  },
-  {
-    q: 'Can I save a 7-day drill plan for my weakest area?',
-    a: 'Yes. Select any dimension in your 7-Axis Radar on the dashboard to inspect subtopics and generate a tailored seven-day practice plan with checkable daily sessions.',
+    id: 'radar',
+    label: 'Readiness Index',
+    headline: '6-Pillar Calibrated Telemetry',
+    score: '86 / 100',
+    sub: 'Status: Interview Ready',
+    items: [
+      'Combines Resume ATS, DSA, SQL, Interview, Projects & Comms',
+      'Direct click-to-inspect subtopic modal for every dimension',
+      'One-click 7-day targeted drill generation on weakest pillar',
+    ],
   },
 ];
 
@@ -85,507 +121,358 @@ export default function LandingPage() {
   const { addToast } = useNotification();
   const navigate = useNavigate();
 
-  const [openFaq, setOpenFaq] = useState(0);
-  const [waitlistEmail, setWaitlistEmail] = useState('');
+  const [activeTab, setActiveTab] = useState(SHOWCASE_TABS[0].id);
+  const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
 
-  const handleProtectedNavigation = (path, featureName = 'this studio') => {
+  const handleProtectedNavigation = (path, featureName = 'this module') => {
     if (!user) {
-      addToast(`Sign in softly to open ${featureName}.`, 'warning');
+      addToast(`Please sign in to access ${featureName}.`, 'warning');
       navigate('/login', { state: { from: { pathname: path } } });
       return;
     }
     navigate(path);
   };
 
-  // Slow 0.8s reveal-on-scroll scoped respectfully
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    document.documentElement.classList.add('soft-reveal-ready');
-    const items = document.querySelectorAll('.soft-reveal');
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-    items.forEach((el) => io.observe(el));
-
-    return () => {
-      io.disconnect();
-      document.documentElement.classList.remove('soft-reveal-ready');
-    };
-  }, []);
-
-  const handleQuickFileChange = async (e) => {
+  const handleFileChange = (e) => {
     const selected = e.target.files?.[0];
-    if (!selected) return;
+    if (selected) {
+      if (selected.size > 10 * 1024 * 1024) {
+        addToast('File exceeds 10MB limit.', 'error');
+        return;
+      }
+      setFile(selected);
+      addToast(`Attached "${selected.name}".`, 'success');
+    }
+  };
+
+  const handleAnalyzeSubmit = async () => {
     if (!user) {
-      addToast('Sign in first before analyzing a resume.', 'warning');
+      addToast('Sign in required before running a resume audit.', 'warning');
       navigate('/login');
+      return;
+    }
+    if (!file) {
+      addToast('Select a PDF or DOCX resume file first.', 'error');
       return;
     }
     setUploading(true);
     const formData = new FormData();
-    formData.append('file', selected);
+    formData.append('file', file);
     try {
       const res = await api.post('/resume/analyze', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      addToast('Resume analyzed gently.', 'success');
+      addToast('Resume analyzed successfully.', 'success');
       navigate(`/dashboard?analysis_id=${res.data.id || ''}`);
     } catch {
-      addToast('Resume upload failed.', 'error');
+      addToast('Failed to analyze resume.', 'error');
     } finally {
       setUploading(false);
     }
   };
 
-  const handleWaitlistSubmit = (e) => {
-    e.preventDefault();
-    if (user) {
-      navigate('/dashboard');
-      return;
-    }
-    if (!waitlistEmail.trim()) {
-      navigate('/register');
-      return;
-    }
-    navigate(`/register?email=${encodeURIComponent(waitlistEmail.trim())}`);
-  };
+  const currentTab = SHOWCASE_TABS.find((t) => t.id === activeTab) || SHOWCASE_TABS[0];
 
   return (
-    <div className="min-h-screen bg-[#FDFCF8] text-[#292524] font-sans antialiased overflow-x-clip relative">
-      {/* Global Analog Grain Overlay */}
-      <div className="softly-grain-overlay" aria-hidden="true" />
-
-      {/* ─── FLOATING PILL NAVIGATION (70% white, 20px backdrop-blur, coral logo w/ white dot, stone pill CTA) ─── */}
-      <div className="fixed top-4 inset-x-0 z-40 px-4">
-        <header
-          className="w-[calc(100%-32px)] sm:w-full max-w-5xl mx-auto h-14 px-4 sm:px-6 rounded-full border border-stone-200/70 shadow-soft flex items-center justify-between gap-4"
-          style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.70)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-          }}
-        >
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <span className="w-7 h-7 rounded-full bg-[#FFB7B2] flex items-center justify-center">
-              <span className="w-2 h-2 rounded-full bg-white" />
-            </span>
-            <span className="font-sans text-[15px] font-medium tracking-tight text-[#292524]">
-              nexhire
-            </span>
+    <div className="min-h-screen workspace-exec-bg text-[#F8FAFC] font-sans overflow-x-hidden">
+      {/* ─── TOP COMMAND HEADER ─── */}
+      <header className="sticky top-0 z-50 h-20 border-b border-slate-800/80 bg-[#0B0E14]/90 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto h-full px-5 sm:px-8 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-3 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#3B82F6] flex items-center justify-center shadow-[0_4px_14px_rgba(59,130,246,0.45)]">
+              <Zap className="w-5 h-5 text-white fill-white" />
+            </div>
+            <div>
+              <span className="font-display text-2xl font-bold tracking-tight text-white">
+                NexHire
+              </span>
+              <span className="ml-2 text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#1A2130] text-[#60A5FA] border border-slate-700">
+                PRO
+              </span>
+            </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 text-[14px] font-medium text-[#78716C]">
-            <a href="#moments" className="hover:text-[#292524] transition-colors">
-              Moments
+          <nav className="hidden md:flex items-center gap-8 text-base font-medium text-slate-300">
+            <a href="#telemetry" className="hover:text-white transition-colors">
+              Telemetry
             </a>
-            <a href="#preview" className="hover:text-[#292524] transition-colors">
-              Preview
+            <a href="#modules" className="hover:text-white transition-colors">
+              Modules
             </a>
-            <a href="#notes" className="hover:text-[#292524] transition-colors">
-              Notes
-            </a>
-            <a href="#faq" className="hover:text-[#292524] transition-colors">
-              Questions
+            <a href="#audit" className="hover:text-white transition-colors">
+              Resume Audit
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             {user ? (
               <>
                 <button
                   type="button"
-                  onClick={logout}
-                  className="text-[13px] font-medium text-[#78716C] hover:text-[#292524] px-2 transition-colors"
+                  onClick={() => navigate(user?.is_admin ? '/admin' : '/dashboard')}
+                  className="exec-btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2"
                 >
-                  Sign out
+                  <span>Open Workspace</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate(user?.is_admin ? '/admin' : '/dashboard')}
-                  className="soft-pill-dark px-4 py-2 text-[13px]"
+                  onClick={logout}
+                  className="exec-btn-steel p-2.5"
+                  title="Sign out"
+                  aria-label="Sign out"
                 >
-                  Open studio
+                  <LogOut className="w-4 h-4" />
                 </button>
               </>
             ) : (
-              <Link to="/login" className="soft-pill-dark px-5 py-2 text-[13px]">
-                Enter studio
-              </Link>
+              <>
+                <Link to="/login" className="exec-btn-steel px-5 py-2.5 text-sm hidden sm:inline-flex">
+                  Sign In
+                </Link>
+                <Link to="/register" className="exec-btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2">
+                  <span>Get Started</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </>
             )}
           </div>
-        </header>
-      </div>
-
-      {/* ─── 1. HERO SECTION (Center-aligned, floating blurred blobs, 72px Outfit + Reenie Beanie word) ─── */}
-      <section className="relative pt-36 pb-20 sm:pt-44 sm:pb-28 px-5 overflow-hidden">
-        {/* Two Large Blurred Background Blobs at 60% opacity floating calmly */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-10 left-1/4 -translate-x-1/2 w-[380px] sm:w-[540px] h-[380px] sm:h-[540px] rounded-full bg-[#FFE4E1] opacity-60 blur-[90px] animate-floatBlob"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-24 right-1/4 translate-x-1/3 w-[340px] sm:w-[480px] h-[340px] sm:h-[480px] rounded-full bg-[#E6E6FA] opacity-60 blur-[90px] animate-floatBlobAlt"
-        />
-
-        <div className="relative z-10 max-w-4xl mx-auto text-center space-y-7">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-stone-200 shadow-soft text-xs font-medium text-[#78716C]">
-            <Sparkles className="w-3.5 h-3.5 text-[#FFB7B2]" />
-            <span>A quieter space for technical interview prep</span>
-          </div>
-
-          <h1 className="text-5xl sm:text-6xl lg:text-[72px] font-medium tracking-[-0.025em] text-[#292524] leading-[1.04]">
-            Prepare{' '}
-            <span className="font-handwriting text-[1.22em] font-normal text-[#e0827b] tracking-normal inline-block -rotate-2 px-1">
-              softly
-            </span>
-            , walk into your loop grounded.
-          </h1>
-
-          <p className="text-base sm:text-lg text-[#78716C] max-w-[500px] mx-auto leading-relaxed">
-            Audit your resume across 27 gentle checks, rehearse live coding at your own pace, and practice calm project defenses.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-            <button
-              type="button"
-              onClick={() =>
-                user
-                  ? navigate(user?.is_admin ? '/admin' : '/dashboard')
-                  : navigate('/register')
-              }
-              className="soft-pill-coral px-7 py-3.5 text-sm inline-flex items-center gap-2"
-            >
-              <span>{user ? 'Open living room' : 'Begin calmly'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-
-            <label className="soft-pill-white px-7 py-3.5 text-sm inline-flex items-center gap-2 cursor-pointer">
-              <Upload className="w-4 h-4 text-[#78716C]" />
-              <span>{uploading ? 'Checking resume...' : 'Check my resume'}</span>
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx"
-                onChange={handleQuickFileChange}
-                className="hidden"
-              />
-            </label>
-          </div>
         </div>
-      </section>
+      </header>
 
-      {/* ─── 2. HORIZONTAL SCENARIO SCROLL (288x160 rounded-3xl white cards) ─── */}
-      <section id="moments" className="py-12 sm:py-16">
-        <div className="max-w-5xl mx-auto px-5 mb-6 flex items-baseline justify-between gap-4 soft-reveal">
-          <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-[#292524]">
-            Little rhythms throughout your day
-          </h2>
-          <span className="text-xs font-medium text-[#78716C] hidden sm:inline">
-            Scroll sideways &rarr;
-          </span>
-        </div>
-
-        <div className="flex gap-5 overflow-x-auto px-5 sm:px-[max(1.25rem,calc((100vw-64rem)/2+1.25rem))] pb-6 soft-reveal">
-          {SCENARIOS.map((item) => (
-            <button
-              key={item.time}
-              type="button"
-              onClick={() => handleProtectedNavigation(item.route, item.text)}
-              className="group w-[288px] h-[160px] shrink-0 bg-white rounded-3xl p-6 shadow-soft border border-stone-100 flex flex-col justify-between text-left transition-transform duration-300 hover:-translate-y-1"
-            >
-              <span className="text-[14px] text-stone-400">{item.time}</span>
-              <p className={`text-[20px] leading-snug font-medium text-stone-800 transition-colors duration-300 ${item.hoverClass}`}>
-                {item.text}
-              </p>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* ─── 3. APP EXPERIENCE PREVIEW (Three-Mockup Cascading Phone Stack) ─── */}
-      <section id="preview" className="py-20 sm:py-28 px-5 overflow-hidden">
-        <div className="max-w-5xl mx-auto text-center space-y-4 mb-16 soft-reveal">
-          <h2 className="text-4xl sm:text-5xl font-medium tracking-[-0.025em] text-[#292524]">
-            Everything your loop asks for, without the noise
-          </h2>
-          <p className="text-sm sm:text-base text-[#78716C] max-w-md mx-auto">
-            Three quiet spaces anchored to your real resume uploads and live sandbox scores.
-          </p>
-        </div>
-
-        <div className="max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-6 lg:pb-24 soft-reveal">
-          {/* Left Phone: 280x580, 80% opacity, +48px vertical cascade, Lavender #EFEDF4 */}
-          <div className="w-[280px] h-[580px] opacity-80 lg:translate-y-12 rounded-[3rem] bg-[#EFEDF4] border-[6px] border-white shadow-softLg p-6 flex flex-col justify-between shrink-0">
-            <div className="space-y-4">
-              <div className="w-16 h-1.5 rounded-full bg-stone-300/70 mx-auto" />
-              <div className="pt-2">
-                <span className="text-xs text-[#78716C]">Resume Suite</span>
-                <h3 className="text-2xl font-medium text-[#292524] mt-1">
-                  27-point ATS check
-                </h3>
-              </div>
-              <div className="bg-white/90 rounded-[2rem] p-5 shadow-soft space-y-2">
-                <div className="flex items-baseline justify-between">
-                  <span className="text-xs text-[#78716C]">Latest score</span>
-                  <span className="text-2xl font-semibold text-[#292524]">91%</span>
-                </div>
-                <div className="h-2 rounded-full bg-[#EFEDF4] overflow-hidden">
-                  <div className="h-full w-[91%] bg-[#FFB7B2] rounded-full" />
-                </div>
-                <p className="text-[11px] text-[#78716C]">25 passed · 1 gentle note</p>
-              </div>
-              <div className="flex flex-wrap gap-2 pt-2">
-                {['Python', 'FastAPI', 'SQL', 'React'].map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-3 py-1 rounded-full bg-white text-xs text-[#292524] shadow-soft"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume Analyzer')}
-              className="soft-pill-white w-full py-3 text-xs text-center"
-            >
-              Inspect resume
-            </button>
-          </div>
-
-          {/* Center Phone: 300x620, 100% opaque, Pulsing Coral 'Breathe' button, Sage + Cream */}
-          <div className="w-[300px] h-[620px] opacity-100 z-10 rounded-[3.2rem] bg-[#E8EFE8] border-[6px] border-white shadow-softLg p-7 flex flex-col justify-between shrink-0">
-            <div className="space-y-5 text-center">
-              <div className="w-16 h-1.5 rounded-full bg-stone-400/40 mx-auto" />
-              <div className="pt-2 space-y-1">
-                <span className="text-xs text-[#78716C]">Placement index</span>
-                <h3 className="text-3xl font-medium text-[#292524]">
-                  Feeling{' '}
-                  <span className="font-handwriting text-4xl text-[#78716C] font-normal">
-                    ready
-                  </span>
-                </h3>
-              </div>
-
-              <div className="w-40 h-40 mx-auto rounded-full bg-[#FDFCF8] shadow-soft flex flex-col items-center justify-center">
-                <span className="text-4xl font-medium text-[#292524]">86</span>
-                <span className="text-xs text-[#78716C]">out of 100</span>
-              </div>
-
-              <div className="bg-[#FDFCF8] rounded-[2rem] p-4 shadow-soft text-left space-y-1.5">
-                <span className="text-xs text-[#78716C]">Today&rsquo;s gentle focus</span>
-                <p className="text-sm font-medium text-[#292524]">
-                  SQL indexing &amp; 7-round viva review
-                </p>
-              </div>
+      {/* ─── HERO SECTION ─── */}
+      <section className="py-16 sm:py-24 px-5 sm:px-8 border-b border-slate-800/80">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-[#1A2130] border border-slate-700 text-sm font-medium text-[#60A5FA]">
+              <Terminal className="w-4 h-4" />
+              <span>Technical Placement Command Center</span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleProtectedNavigation('/dashboard', 'Candidate Living Room')}
-              className="w-full py-4 rounded-full bg-[#FFB7B2] text-[#292524] font-medium text-sm shadow-soft animate-pulse hover:animate-none transition-transform hover:scale-[1.02]"
-            >
-              Breathe &amp; enter studio
-            </button>
-          </div>
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-[64px] font-bold tracking-tight text-white leading-[1.06]">
+              Prove every engineering skill under real pressure.
+            </h1>
 
-          {/* Right Phone: 280x580, 80% opacity, +96px vertical cascade, Sage #E8EFE8 */}
-          <div className="w-[280px] h-[580px] opacity-80 lg:translate-y-24 rounded-[3rem] bg-[#E8EFE8] border-[6px] border-white shadow-softLg p-6 flex flex-col justify-between shrink-0">
-            <div className="space-y-4">
-              <div className="w-16 h-1.5 rounded-full bg-stone-400/40 mx-auto" />
-              <div className="pt-2">
-                <span className="text-xs text-[#78716C]">Weakness radar</span>
-                <h3 className="text-2xl font-medium text-[#292524] mt-1">
-                  7 quiet axes
-                </h3>
-              </div>
-              <div className="space-y-2.5">
-                {[
-                  { name: 'DSA Coding', score: '100%' },
-                  { name: 'Skills & Keywords', score: '100%' },
-                  { name: 'Communication', score: '77%' },
-                  { name: 'Experience', score: '64%' },
-                ].map((row) => (
-                  <div
-                    key={row.name}
-                    className="bg-white/90 rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs shadow-soft"
-                  >
-                    <span className="text-[#292524] font-medium">{row.name}</span>
-                    <span className="text-[#78716C]">{row.score}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleProtectedNavigation('/project-defense', 'Project Viva')}
-              className="soft-pill-white w-full py-3 text-xs text-center"
-            >
-              Practice project viva
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 4. DIARY ENTRY TESTIMONIALS (2-col grid, slight +/- 1deg rotation, Reenie Beanie signature) ─── */}
-      <section id="notes" className="py-20 sm:py-24 px-5">
-        <div className="max-w-5xl mx-auto space-y-12">
-          <div className="text-center space-y-3 soft-reveal">
-            <h2 className="text-4xl sm:text-5xl font-medium tracking-[-0.025em] text-[#292524]">
-              Notes left on the table
-            </h2>
-            <p className="text-sm sm:text-base text-[#78716C]">
-              Real reflections from engineers moving through technical loops.
+            <p className="text-lg text-slate-300 leading-relaxed max-w-xl">
+              Audit your resume with 27 deterministic recruiter checks, execute live DSA and SQL benchmarks, and defend your system architecture across seven technical rounds.
             </p>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-7 soft-reveal">
-            {DIARY_NOTES.map((entry, idx) => (
-              <article
-                key={idx}
-                className={`bg-white rounded-[2rem] p-8 shadow-soft border border-stone-100 flex flex-col justify-between gap-6 ${entry.rotate}`}
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <button
+                type="button"
+                onClick={() =>
+                  user
+                    ? navigate(user?.is_admin ? '/admin' : '/dashboard')
+                    : navigate('/register')
+                }
+                className="exec-btn-primary px-7 py-3.5 text-base inline-flex items-center gap-2.5"
               >
-                <p className="text-base text-[#292524] leading-relaxed">
-                  &ldquo;{entry.note}&rdquo;
-                </p>
-                <div className="flex items-center gap-3">
-                  <span className="w-8 h-px bg-stone-300 inline-block" />
-                  <span className="font-handwriting text-[24px] text-stone-500 leading-none">
-                    {entry.author}
+                <span>{user ? 'Enter Workspace' : 'Launch Candidate Portal'}</span>
+                <ArrowRight className="w-5 h-5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume ATS Analyzer')}
+                className="exec-btn-steel px-6 py-3.5 text-base inline-flex items-center gap-2"
+              >
+                <Upload className="w-4 h-4 text-[#60A5FA]" />
+                <span>Audit Resume</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800 max-w-lg">
+              <div>
+                <div className="font-display text-2xl sm:text-3xl font-bold text-white">27</div>
+                <div className="text-sm text-slate-400">ATS Checks</div>
+              </div>
+              <div>
+                <div className="font-display text-2xl sm:text-3xl font-bold text-[#3B82F6]">7 Rounds</div>
+                <div className="text-sm text-slate-400">Project Viva</div>
+              </div>
+              <div>
+                <div className="font-display text-2xl sm:text-3xl font-bold text-[#10B981]">6 Pillars</div>
+                <div className="text-sm text-slate-400">Live Scoring</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Interactive Command Telemetry Console */}
+          <div id="telemetry" className="lg:col-span-6">
+            <div className="exec-card p-6 sm:p-8 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div className="flex items-center gap-2">
+                  <Cpu className="w-5 h-5 text-[#3B82F6]" />
+                  <span className="font-display text-lg font-bold text-white">
+                    Live Engine Output
                   </span>
                 </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+                <span className="text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  Calibrated
+                </span>
+              </div>
 
-      {/* ─── 5. INTERACTIVE FAQ ACCORDION (rounded-2xl white cards, 24px padding, rotating Plus icon, 500ms smooth expand) ─── */}
-      <section id="faq" className="py-20 sm:py-24 px-5">
-        <div className="max-w-3xl mx-auto space-y-10">
-          <div className="text-center space-y-3 soft-reveal">
-            <h2 className="text-4xl sm:text-5xl font-medium tracking-[-0.025em] text-[#292524]">
-              Gentle answers
-            </h2>
-            <p className="text-sm sm:text-base text-[#78716C]">
-              How your uploaded work feeds every readiness metric.
-            </p>
-          </div>
-
-          <div className="space-y-4 soft-reveal">
-            {FAQS.map((item, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div
-                  key={item.q}
-                  className="bg-white rounded-2xl border border-stone-100 shadow-soft overflow-hidden"
-                >
+              {/* Tab Switcher */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {SHOWCASE_TABS.map((tab) => (
                   <button
+                    key={tab.id}
                     type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    className="w-full p-6 flex items-center justify-between gap-4 text-left"
-                  >
-                    <span className="text-base font-medium text-[#292524]">{item.q}</span>
-                    <Plus
-                      className={`w-5 h-5 text-[#78716C] shrink-0 transition-transform duration-500 ease-in-out ${
-                        isOpen ? 'rotate-45 text-[#292524]' : 'rotate-0'
-                      }`}
-                    />
-                  </button>
-
-                  <div
-                    className={`grid transition-[grid-template-rows] duration-500 ease-in-out ${
-                      isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors border ${
+                      activeTab === tab.id
+                        ? 'bg-[#3B82F6] text-white border-[#60A5FA]'
+                        : 'bg-[#0E121B] text-slate-300 border-slate-700 hover:border-slate-500 hover:text-white'
                     }`}
                   >
-                    <div className="overflow-hidden">
-                      <p className="px-6 pb-6 text-sm text-[#78716C] leading-relaxed">
-                        {item.a}
-                      </p>
-                    </div>
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Active Tab Telemetry Card */}
+              <div className="exec-panel p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <span className="text-sm text-[#60A5FA] font-medium block">
+                      {currentTab.sub}
+                    </span>
+                    <h2 className="font-display text-2xl font-bold text-white mt-0.5">
+                      {currentTab.headline}
+                    </h2>
+                  </div>
+                  <div className="px-4 py-2 rounded-xl bg-[#1A2130] border border-slate-700 text-right">
+                    <span className="text-xs text-slate-400 block">Benchmark</span>
+                    <span className="font-display text-2xl font-bold text-[#10B981]">
+                      {currentTab.score}
+                    </span>
                   </div>
                 </div>
+
+                <ul className="space-y-3 pt-2 border-t border-slate-800">
+                  {currentTab.items.map((line, i) => (
+                    <li key={i} className="flex items-start gap-3 text-base text-slate-200">
+                      <CheckCircle2 className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── MODULES GRID ─── */}
+      <section id="modules" className="py-20 px-5 sm:px-8 border-b border-slate-800/80 bg-[#0E121B]">
+        <div className="max-w-7xl mx-auto space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <span className="text-sm font-semibold uppercase tracking-wider text-[#3B82F6]">
+                System Modules
+              </span>
+              <h2 className="font-display text-3xl sm:text-5xl font-bold text-white">
+                Six engines built for real interviews.
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleProtectedNavigation('/dashboard', 'Candidate Workspace')}
+              className="exec-btn-steel px-5 py-3 text-sm inline-flex items-center gap-2 self-start"
+            >
+              <span>Open Full Workspace</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {PLATFORM_PILLARS.map((mod) => {
+              const Icon = mod.icon;
+              return (
+                <button
+                  key={mod.title}
+                  type="button"
+                  onClick={() => handleProtectedNavigation(mod.route, mod.title)}
+                  className="exec-card p-7 text-left space-y-4 hover:border-[#3B82F6] transition-colors group"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="w-12 h-12 rounded-xl bg-[#1A2130] border border-slate-700 flex items-center justify-center text-[#3B82F6] group-hover:bg-[#3B82F6] group-hover:text-white transition-colors">
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <span className="text-xs font-mono font-semibold px-3 py-1 rounded-md bg-[#0E121B] text-slate-300 border border-slate-700">
+                      {mod.metric}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-white group-hover:text-[#60A5FA] transition-colors">
+                    {mod.title}
+                  </h3>
+                  <p className="text-base text-slate-300 leading-relaxed">
+                    {mod.desc}
+                  </p>
+                </button>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* ─── 6. WAITLIST / STUDIO CONVERSION + CALM FOOTER ─── */}
-      <section className="relative py-24 sm:py-32 px-5 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-10 mx-auto w-[520px] h-[340px] rounded-full bg-gradient-to-r from-[#FFE4E1] via-[#E6E6FA] to-[#E8EFE8] opacity-70 blur-[95px]"
-        />
-
-        <div className="relative z-10 max-w-xl mx-auto text-center space-y-6 soft-reveal">
-          {/* Dark Stone rounded-square icon at top with coral dot */}
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#292524] flex items-center justify-center shadow-soft">
-            <span className="w-3.5 h-3.5 rounded-full bg-[#FFB7B2]" />
-          </div>
-
-          <h2 className="text-4xl sm:text-5xl font-medium tracking-[-0.025em] text-[#292524]">
-            Settle into your{' '}
-            <span className="font-handwriting text-[1.15em] font-normal text-[#78716C]">
-              next role
-            </span>
+      {/* ─── AUTH-GATED QUICK AUDIT CHAMBER ─── */}
+      <section id="audit" className="py-20 px-5 sm:px-8">
+        <div className="max-w-4xl mx-auto exec-card p-8 sm:p-12 space-y-6 text-center">
+          <h2 className="font-display text-3xl sm:text-5xl font-bold text-white">
+            Run a 27-point audit on your resume now.
           </h2>
-
-          <p className="text-sm sm:text-base text-[#78716C]">
-            Save your progress privately, upload a PDF whenever you refine it, and prepare at a human pace.
+          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">
+            Attach your PDF or DOCX file below. Unauthenticated visitors will be routed to Sign In first so your telemetry stays private.
           </p>
 
-          <form
-            onSubmit={handleWaitlistSubmit}
-            className="flex flex-col sm:flex-row items-center gap-3 pt-2 max-w-md mx-auto"
-          >
-            <input
-              type="email"
-              value={waitlistEmail}
-              onChange={(e) => setWaitlistEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full flex-1 px-5 py-3.5 rounded-full bg-stone-50 border border-stone-200 text-sm text-[#292524] placeholder:text-[#78716C] focus:outline-none focus:border-[#FFB7B2]"
-            />
-            <button
-              type="submit"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#292524] text-[#FDFCF8] text-sm font-medium transition-transform duration-200 hover:scale-105 shrink-0 shadow-soft"
-            >
-              {user ? 'Open studio' : 'Create space'}
-            </button>
-          </form>
-        </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+            <label className="exec-btn-steel px-6 py-3.5 text-base inline-flex items-center gap-3 cursor-pointer">
+              <FileText className="w-5 h-5 text-[#60A5FA]" />
+              <span>{file ? file.name : 'Choose PDF / DOCX File'}</span>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+            </label>
 
-        <footer className="relative z-10 max-w-5xl mx-auto mt-24 pt-8 border-t border-stone-200/70 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#78716C]">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-[#FFB7B2]" />
-            <span>softly × nexhire studio</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <button type="button" onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume Analyzer')} className="hover:text-[#292524]">
-              Resume audit
-            </button>
-            <button type="button" onClick={() => handleProtectedNavigation('/project-defense', 'Project Viva')} className="hover:text-[#292524]">
-              Project viva
-            </button>
-            <button type="button" onClick={() => handleProtectedNavigation('/coding-interview', 'Coding Sandbox')} className="hover:text-[#292524]">
-              Coding sandbox
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={handleAnalyzeSubmit}
+              className="exec-btn-primary px-7 py-3.5 text-base inline-flex items-center gap-2"
+            >
+              <span>{uploading ? 'Analyzing...' : user ? 'Analyze Resume' : 'Sign In & Analyze'}</span>
+              <ArrowRight className="w-5 h-5" />
             </button>
           </div>
-        </footer>
+        </div>
       </section>
+
+      {/* ─── FOOTER ─── */}
+      <footer className="border-t border-slate-800 py-10 px-5 sm:px-8 bg-[#0E121B]">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
+          <div className="flex items-center gap-2.5">
+            <Zap className="w-4 h-4 text-[#3B82F6]" />
+            <span className="font-semibold text-white">NexHire AI</span>
+            <span>· Executive Technical Placement Engine</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-6">
+            <button type="button" onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume Analyzer')} className="hover:text-white">
+              Resume Analyzer
+            </button>
+            <button type="button" onClick={() => handleProtectedNavigation('/project-defense', 'Project Viva')} className="hover:text-white">
+              Project Viva
+            </button>
+            <button type="button" onClick={() => handleProtectedNavigation('/coding-interview', 'Coding Sandbox')} className="hover:text-white">
+              Coding Sandbox
+            </button>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

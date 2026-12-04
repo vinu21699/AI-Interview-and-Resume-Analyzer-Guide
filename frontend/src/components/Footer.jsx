@@ -3,16 +3,15 @@ import { Link } from 'react-router-dom';
 
 export default function Footer() {
   return (
-    <footer className="w-full max-w-6xl mx-auto px-4 pb-8 pt-4">
-      <div className="border-t border-stone-200/80 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#78716C]">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#FFB7B2]" />
-          <span>softly × nexhire studio</span>
-        </div>
+    <footer className="w-full max-w-7xl mx-auto px-5 sm:px-8 pb-8 pt-4">
+      <div className="border-t border-slate-800 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-400">
+        <p className="font-medium text-slate-300">
+          NexHire AI · Executive Technical Placement Engine
+        </p>
         <div className="flex items-center gap-6">
-          <Link to="/resume-analyzer" className="hover:text-[#292524] transition-colors">Resume audit</Link>
-          <Link to="/project-defense" className="hover:text-[#292524] transition-colors">Project viva</Link>
-          <Link to="/coding-interview" className="hover:text-[#292524] transition-colors">Coding sandbox</Link>
+          <Link to="/resume-analyzer" className="hover:text-white transition-colors">Resume Audit</Link>
+          <Link to="/project-defense" className="hover:text-white transition-colors">Project Viva</Link>
+          <Link to="/coding-interview" className="hover:text-white transition-colors">Coding Sandbox</Link>
         </div>
       </div>
     </footer>
