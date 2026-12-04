@@ -33,25 +33,25 @@ function AdminAccessGuard({ children }) {
 
   if (!isAdmin) {
     return (
-      <div className="p-8 max-w-lg mx-auto my-12 nb-card-lg text-center space-y-4">
-        <div className="w-12 h-12 rounded-xl bg-[#ffe17c] border-2 border-black text-black mx-auto flex items-center justify-center shadow-[4px_4px_0px_0px_#000]">
-          <ShieldAlert className="w-5 h-5" />
+      <div className="p-8 max-w-lg mx-auto my-12 label-surface text-center space-y-4">
+        <div className="w-10 h-10 border border-[rgba(237,231,220,.2)] text-[#E8913C] mx-auto flex items-center justify-center">
+          <ShieldAlert className="w-4 h-4" />
         </div>
         <div className="space-y-1.5">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#b7c6c2] border-2 border-black text-black">
-            Restricted access
+          <span className="label-kicker text-[#E8913C]">
+            RESTRICTED ACCESS
           </span>
-          <h2 className="font-display text-2xl font-extrabold text-black pt-1">Administrator access required</h2>
-          <p className="text-xs font-medium text-black/80 max-w-sm mx-auto leading-relaxed">
-            The Administration panel is restricted to system administrators. Your account (<span className="font-mono font-bold text-black">{user?.email || 'Candidate User'}</span>) is configured with candidate permissions.
+          <h2 className="font-display text-2xl font-bold text-[#EDE7DC] pt-1">Administrator access required</h2>
+          <p className="text-xs text-[#9EA5A8] max-w-sm mx-auto leading-relaxed">
+            The Administration panel is restricted to system administrators. Your account (<span className="font-mono text-[#EDE7DC]">{user?.email || 'Candidate User'}</span>) has candidate permissions.
           </p>
         </div>
         <div className="pt-2 flex items-center justify-center gap-3">
-          <Link to="/analytics" className="nb-btn-white px-4 py-2 text-xs">
-            View career analytics
+          <Link to="/analytics" className="label-btn-wire rounded-full px-4 py-2">
+            Career Analytics
           </Link>
-          <Link to="/dashboard" className="nb-btn-black-sm px-4 py-2 text-xs">
-            Return to dashboard
+          <Link to="/dashboard" className="label-btn-bone rounded-full px-4 py-2">
+            Dashboard
           </Link>
         </div>
       </div>
@@ -68,10 +68,10 @@ function ProtectedLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen workspace-neobrutal-bg text-black flex items-center justify-center font-mono">
-        <div className="nb-card px-6 py-3.5 rounded-xl flex items-center gap-3 text-xs font-bold text-black">
-          <span className="w-4 h-4 rounded-full border-2 border-black border-t-transparent animate-spin"></span>
-          <span>Loading workspace...</span>
+      <div className="min-h-screen workspace-label-bg flex items-center justify-center font-mono">
+        <div className="label-surface px-6 py-3.5 rounded-full flex items-center gap-3 text-xs text-[#EDE7DC]">
+          <span className="w-3.5 h-3.5 rounded-full border border-[#E8913C] border-t-transparent animate-spin"></span>
+          <span className="label-kicker">LOADING WORKSPACE</span>
         </div>
       </div>
     );
@@ -83,10 +83,10 @@ function ProtectedLayout() {
   }
 
   return (
-    <div className="min-h-screen workspace-neobrutal-bg text-black flex flex-col font-sans">
+    <div className="min-h-screen workspace-label-bg flex flex-col font-sans">
       <Navbar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
       <Sidebar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
-      <main className="flex-1 w-full px-4 sm:px-6">
+      <main className="flex-1 w-full px-5 sm:px-8">
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/resume-claim-verification" element={<ResumeClaimVerification />} />

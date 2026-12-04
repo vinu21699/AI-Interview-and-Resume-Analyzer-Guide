@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
-import { User, Mail, Lock, Briefcase, ArrowRight, UserPlus, ArrowLeft } from 'lucide-react';
+import { User, Mail, Lock, Briefcase, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export default function Register() {
   const [name, setName] = useState('');
@@ -41,88 +41,89 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen nb-dot-yellow flex items-center justify-center p-6 relative">
+    <div className="min-h-screen bg-[#0A0C0E] text-[#EDE7DC] flex items-center justify-center p-6 relative">
       <Link
         to="/"
-        className="nb-btn-white absolute top-6 left-6 inline-flex items-center gap-1.5 text-xs px-4 py-2"
+        className="label-btn-wire rounded-full absolute top-6 left-6 inline-flex items-center gap-2 px-4 py-2"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Back Home</span>
+        <span>Portal</span>
       </Link>
 
-      <div className="nb-card-lg max-w-sm w-full p-8 space-y-5 bg-white">
-        <div className="space-y-1.5 text-center">
-          <div className="w-12 h-12 rounded-xl bg-[#b7c6c2] border-2 border-black text-black mx-auto flex items-center justify-center mb-3 shadow-[4px_4px_0px_0px_#000]">
-            <UserPlus className="w-5 h-5" />
+      <div className="label-surface max-w-sm w-full p-8 space-y-5">
+        <div className="space-y-2 border-b border-[rgba(237,231,220,.13)] pb-5">
+          <div className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#2E6B72]" />
+            <span className="label-kicker text-[#9EA5A8]">NEW CANDIDATE VAULT</span>
           </div>
-          <h2 className="font-display text-3xl font-extrabold tracking-tighter text-black">
-            Create Account
+          <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[#EDE7DC]">
+            Create account<span className="text-[#E8913C]">.</span>
           </h2>
-          <p className="text-xs font-medium text-black/75">
-            Initialize your technical placement workspace
+          <p className="text-xs text-[#9EA5A8]">
+            Initialize your placement telemetry profile.
           </p>
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-xl bg-[#ffe17c] border-2 border-black text-xs font-bold text-black text-center shadow-[3px_3px_0px_0px_#000]">
+          <div className="p-3 border border-[#E8913C] text-xs text-[#E8913C] text-center">
             {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div className="space-y-1">
-            <label className="block text-xs font-bold text-black">Full name</label>
+            <label className="block label-kicker text-[#9EA5A8]">Full Name</label>
             <div className="relative">
-              <User className="w-4 h-4 text-black absolute left-3.5 top-3" />
+              <User className="w-4 h-4 text-[#6C7378] absolute left-3.5 top-3" />
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Alex Mercer"
-                className="w-full py-2.5 pl-10 pr-4 text-xs bg-white border-2 border-black rounded-xl text-black font-medium focus:outline-none shadow-[3px_3px_0px_0px_#000]"
+                className="w-full py-2.5 pl-10 pr-4 text-xs bg-[#0A0C0E] border border-[rgba(237,231,220,.18)] text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-bold text-black">Email</label>
+            <label className="block label-kicker text-[#9EA5A8]">Email</label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-black absolute left-3.5 top-3" />
+              <Mail className="w-4 h-4 text-[#6C7378] absolute left-3.5 top-3" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="alex@example.com"
-                className="w-full py-2.5 pl-10 pr-4 text-xs bg-white border-2 border-black rounded-xl text-black font-medium focus:outline-none shadow-[3px_3px_0px_0px_#000]"
+                className="w-full py-2.5 pl-10 pr-4 text-xs bg-[#0A0C0E] border border-[rgba(237,231,220,.18)] text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-bold text-black">Password</label>
+            <label className="block label-kicker text-[#9EA5A8]">Password</label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-black absolute left-3.5 top-3" />
+              <Lock className="w-4 h-4 text-[#6C7378] absolute left-3.5 top-3" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full py-2.5 pl-10 pr-4 text-xs bg-white border-2 border-black rounded-xl text-black font-medium focus:outline-none shadow-[3px_3px_0px_0px_#000]"
+                className="w-full py-2.5 pl-10 pr-4 text-xs bg-[#0A0C0E] border border-[rgba(237,231,220,.18)] text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-bold text-black">Target role</label>
+            <label className="block label-kicker text-[#9EA5A8]">Target Role</label>
             <div className="relative">
-              <Briefcase className="w-4 h-4 text-black absolute left-3.5 top-3" />
+              <Briefcase className="w-4 h-4 text-[#6C7378] absolute left-3.5 top-3" />
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full py-2.5 pl-10 pr-4 text-xs bg-white border-2 border-black rounded-xl text-black font-bold focus:outline-none shadow-[3px_3px_0px_0px_#000]"
+                className="w-full py-2.5 pl-10 pr-4 text-xs bg-[#0A0C0E] border border-[rgba(237,231,220,.18)] text-[#EDE7DC] focus:border-[#E8913C] focus:outline-none"
               >
                 <option value="Software Engineer">Software Engineer</option>
                 <option value="Frontend Developer">Frontend Developer</option>
@@ -138,22 +139,22 @@ export default function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full nb-btn-black-sm py-3 text-xs sm:text-sm flex items-center justify-center gap-2 mt-2"
+            className="w-full label-btn-bone rounded-full py-3 flex items-center justify-center gap-2 mt-2"
           >
             {loading ? (
-              <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
+              <span className="w-4 h-4 rounded-full border border-[#0A0C0E] border-t-transparent animate-spin"></span>
             ) : (
               <>
-                <span>Create Account</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Initialize Account</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </>
             )}
           </button>
         </form>
 
-        <div className="text-center text-xs font-medium text-black/75 pt-2 border-t-2 border-black/15">
+        <div className="text-center text-xs text-[#9EA5A8] pt-4 border-t border-[rgba(237,231,220,.13)]">
           Already registered?{' '}
-          <Link to="/login" className="font-bold text-black underline decoration-2 underline-offset-2">
+          <Link to="/login" className="text-[#E8913C] hover:underline underline-offset-4">
             Sign In
           </Link>
         </div>

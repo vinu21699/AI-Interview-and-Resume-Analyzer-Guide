@@ -96,8 +96,8 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
 
   if (isAdmin) {
     return (
-      <nav aria-label="Admin navigation" className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5">
-        <div className="nb-card p-2.5 flex flex-wrap items-center gap-2.5">
+      <nav aria-label="Admin navigation" className="w-full max-w-7xl mx-auto px-5 sm:px-8 pt-5">
+        <div className="label-surface px-4 py-2.5 flex flex-wrap items-center gap-3">
           {adminNavItems.map((item) => {
             const Icon = item.icon;
             const isTabActive = activeTab === item.tab;
@@ -105,8 +105,10 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
               <NavLink
                 key={item.tab}
                 to={item.path}
-                className={`px-4 py-2 text-xs flex items-center gap-2 ${
-                  isTabActive ? 'nb-btn-black-sm' : 'nb-btn-white'
+                className={`px-3.5 py-1.5 rounded-full flex items-center gap-2 label-kicker transition-colors border ${
+                  isTabActive
+                    ? 'border-[#E8913C] text-[#E8913C]'
+                    : 'border-transparent text-[#9EA5A8] hover:text-[#EDE7DC]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -129,10 +131,9 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-2.5">
+    <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 pt-5 space-y-2.5">
       <div className={`${mobileMenuOpen ? 'block' : 'hidden md:block'}`}>
-        <div className="nb-card p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Primary Neo-Brutalist Hub Push Buttons */}
+        <div className="label-surface px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {WORKSPACE_HUBS.map((hub) => {
               const Icon = hub.icon;
@@ -141,8 +142,10 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
                 <button
                   key={hub.id}
                   onClick={() => handleSelectHub(hub)}
-                  className={`px-4 py-2 text-xs flex items-center gap-2 ${
-                    isHubActive ? 'nb-btn-black-sm' : 'nb-btn-white'
+                  className={`px-3.5 py-1.5 rounded-full flex items-center gap-2 label-kicker border transition-colors ${
+                    isHubActive
+                      ? 'border-[#EDE7DC] text-[#EDE7DC]'
+                      : 'border-transparent text-[#6C7378] hover:text-[#9EA5A8]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -152,8 +155,7 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
             })}
           </div>
 
-          {/* Sub-Module Switcher */}
-          <div className="flex flex-wrap items-center gap-1.5 bg-[#b7c6c2] border-2 border-black rounded-xl p-1.5">
+          <div className="flex flex-wrap items-center gap-2 lg:border-l border-[rgba(237,231,220,.13)] lg:pl-4">
             {activeHub.items.map((item) => {
               const Icon = item.icon;
               return (
@@ -161,14 +163,14 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
                   key={item.path}
                   to={item.path}
                   className={({ isActive }) =>
-                    `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                    `flex items-center gap-1.5 px-3 py-1 rounded-full label-kicker border transition-colors ${
                       isActive
-                        ? 'bg-[#ffe17c] text-black border-2 border-black shadow-[2px_2px_0px_0px_#000000]'
-                        : 'text-black/80 hover:bg-white hover:text-black border-2 border-transparent'
+                        ? 'border-[#E8913C] text-[#E8913C]'
+                        : 'border-transparent text-[#9EA5A8] hover:text-[#EDE7DC]'
                     }`
                   }
                 >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <Icon className="w-3 h-3 shrink-0" />
                   <span>{item.label}</span>
                 </NavLink>
               );
@@ -177,7 +179,6 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
         </div>
       </div>
 
-      {/* Mobile Scrollable Strip */}
       {!mobileMenuOpen && (
         <div className="flex md:hidden items-center gap-2 overflow-x-auto pb-1">
           {WORKSPACE_HUBS.flatMap((h) => h.items).map((item) => (
@@ -185,8 +186,10 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
               key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `px-3.5 py-1.5 text-xs whitespace-nowrap ${
-                  isActive ? 'nb-btn-black-sm' : 'nb-btn-white'
+                `px-3 py-1 rounded-full label-kicker border whitespace-nowrap ${
+                  isActive
+                    ? 'border-[#E8913C] text-[#E8913C]'
+                    : 'border-[rgba(237,231,220,.13)] text-[#9EA5A8]'
                 }`
               }
             >
