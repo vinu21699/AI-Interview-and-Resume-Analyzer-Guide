@@ -33,24 +33,24 @@ function AdminAccessGuard({ children }) {
 
   if (!isAdmin) {
     return (
-      <div className="p-8 max-w-lg mx-auto my-12 bg-[#19191b] border border-white/[0.08] rounded-xl text-center space-y-4">
-        <div className="w-10 h-10 rounded-lg bg-[#232325] border border-white/[0.08] text-amber-400 mx-auto flex items-center justify-center">
-          <ShieldAlert className="w-4 h-4" />
+      <div className="p-8 max-w-lg mx-auto my-12 nb-card-lg text-center space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-[#ffe17c] border-2 border-black text-black mx-auto flex items-center justify-center shadow-[4px_4px_0px_0px_#000]">
+          <ShieldAlert className="w-5 h-5" />
         </div>
-        <div className="space-y-1">
-          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">
+        <div className="space-y-1.5">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#b7c6c2] border-2 border-black text-black">
             Restricted access
           </span>
-          <h2 className="text-base font-medium text-white">Administrator access required</h2>
-          <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
-            The Administration panel is restricted to system administrators. Your account (<span className="text-white font-mono">{user?.email || 'Candidate User'}</span>) is configured with candidate permissions.
+          <h2 className="font-display text-2xl font-extrabold text-black pt-1">Administrator access required</h2>
+          <p className="text-xs font-medium text-black/80 max-w-sm mx-auto leading-relaxed">
+            The Administration panel is restricted to system administrators. Your account (<span className="font-mono font-bold text-black">{user?.email || 'Candidate User'}</span>) is configured with candidate permissions.
           </p>
         </div>
         <div className="pt-2 flex items-center justify-center gap-3">
-          <Link to="/analytics" className="px-4 py-2 rounded-lg bg-[#232325] hover:bg-[#2c2c30] text-slate-300 text-xs font-medium border border-white/[0.08] transition-colors">
+          <Link to="/analytics" className="nb-btn-white px-4 py-2 text-xs">
             View career analytics
           </Link>
-          <Link to="/dashboard" className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-graphite-950 text-xs font-medium transition-colors">
+          <Link to="/dashboard" className="nb-btn-black-sm px-4 py-2 text-xs">
             Return to dashboard
           </Link>
         </div>
@@ -68,10 +68,10 @@ function ProtectedLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen workspace-tenebrism-bg text-[#F5EFE6] flex items-center justify-center font-mono">
-        <div className="tenebrism-card px-6 py-3.5 rounded-full flex items-center gap-3 text-xs text-[#EBD1A7]">
-          <span className="w-4 h-4 rounded-full border-2 border-[#DCA95B] border-t-transparent animate-spin"></span>
-          <span>Illuminating workspace...</span>
+      <div className="min-h-screen workspace-neobrutal-bg text-black flex items-center justify-center font-mono">
+        <div className="nb-card px-6 py-3.5 rounded-xl flex items-center gap-3 text-xs font-bold text-black">
+          <span className="w-4 h-4 rounded-full border-2 border-black border-t-transparent animate-spin"></span>
+          <span>Loading workspace...</span>
         </div>
       </div>
     );
@@ -83,10 +83,10 @@ function ProtectedLayout() {
   }
 
   return (
-    <div className="min-h-screen workspace-tenebrism-bg text-[#F5EFE6] flex flex-col font-sans">
+    <div className="min-h-screen workspace-neobrutal-bg text-black flex flex-col font-sans">
       <Navbar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
       <Sidebar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
-      <main className="tenebrism-main flex-1 w-full">
+      <main className="flex-1 w-full px-4 sm:px-6">
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/resume-claim-verification" element={<ResumeClaimVerification />} />

@@ -8,27 +8,39 @@ export default {
   theme: {
     extend: {
       colors: {
+        nbYellow: '#ffe17c',
+        nbCharcoal: '#171e19',
+        nbSage: '#b7c6c2',
         graphite: {
-          950: '#0f0f10',
-          900: '#141415',
-          850: '#19191b',
-          800: '#232325',
-          700: '#2c2c30',
+          950: '#111612',
+          900: '#171e19',
+          850: '#1d2620',
+          800: '#272727',
+          700: '#353a36',
         },
         brand: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          500: '#10b981',
-          600: '#059669',
-          700: '#047857',
-          900: '#064e3b',
+          50: '#fffbeb',
+          100: '#fef3c7',
+          500: '#ffe17c',
+          600: '#f5d04c',
+          700: '#d9b232',
+          900: '#171e19',
         }
       },
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'Manrope', 'system-ui', 'sans-serif'],
-        display: ['Cormorant Garamond', 'Georgia', 'serif'],
-        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
-        mono: ['JetBrains Mono', 'Geist Mono', 'ui-monospace', 'monospace'],
+        sans: ['Satoshi', 'Space Grotesk', 'system-ui', 'sans-serif'],
+        display: ['Cabinet Grotesk', 'Space Grotesk', 'system-ui', 'sans-serif'],
+        serif: ['Cabinet Grotesk', 'Space Grotesk', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+      },
+      keyframes: {
+        marquee: {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-50%)' },
+        }
+      },
+      animation: {
+        marquee: 'marquee 28s linear infinite',
       }
     },
   },

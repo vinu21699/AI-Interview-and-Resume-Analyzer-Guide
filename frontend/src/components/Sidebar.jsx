@@ -92,12 +92,12 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
   useEffect(() => {
     setSelectedHubId(findHubForPath(location.pathname));
     if (setMobileMenuOpen) setMobileMenuOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, setMobileMenuOpen]);
 
   if (isAdmin) {
     return (
       <nav aria-label="Admin navigation" className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5">
-        <div className="tenebrism-card rounded-full p-2 flex flex-wrap items-center gap-2.5 border border-[#E6BE7A]/20">
+        <div className="nb-card p-2.5 flex flex-wrap items-center gap-2.5">
           {adminNavItems.map((item) => {
             const Icon = item.icon;
             const isTabActive = activeTab === item.tab;
@@ -106,7 +106,7 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
                 key={item.tab}
                 to={item.path}
                 className={`px-4 py-2 text-xs flex items-center gap-2 ${
-                  isTabActive ? 'btn-3d-gold' : 'btn-3d-obsidian text-[#C5B8A8]'
+                  isTabActive ? 'nb-btn-black-sm' : 'nb-btn-white'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -131,9 +131,8 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-2.5">
       <div className={`${mobileMenuOpen ? 'block' : 'hidden md:block'}`}>
-        <div className="tenebrism-card rounded-3xl px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border border-[#E6BE7A]/20">
-          
-          {/* Primary 3D Hub Pills */}
+        <div className="nb-card p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          {/* Primary Neo-Brutalist Hub Push Buttons */}
           <div className="flex flex-wrap items-center gap-2">
             {WORKSPACE_HUBS.map((hub) => {
               const Icon = hub.icon;
@@ -143,7 +142,7 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
                   key={hub.id}
                   onClick={() => handleSelectHub(hub)}
                   className={`px-4 py-2 text-xs flex items-center gap-2 ${
-                    isHubActive ? 'btn-3d-gold' : 'btn-3d-obsidian text-[#C5B8A8]'
+                    isHubActive ? 'nb-btn-black-sm' : 'nb-btn-white'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -153,8 +152,8 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
             })}
           </div>
 
-          {/* Sub-Module Spotlight Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 tenebrism-well rounded-full px-2 py-1.5">
+          {/* Sub-Module Switcher */}
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#b7c6c2] border-2 border-black rounded-xl p-1.5">
             {activeHub.items.map((item) => {
               const Icon = item.icon;
               return (
@@ -162,10 +161,10 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
                   key={item.path}
                   to={item.path}
                   className={({ isActive }) =>
-                    `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                    `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                       isActive
-                        ? 'bg-gradient-to-b from-[#2E241C] to-[#1A130E] text-[#FAE1B4] border border-[#DCA95B]/50 shadow-[0_2px_0_#050403,0_0_12px_rgba(220,169,91,0.2)]'
-                        : 'text-[#9C8E7E] hover:text-[#FFF8EE]'
+                        ? 'bg-[#ffe17c] text-black border-2 border-black shadow-[2px_2px_0px_0px_#000000]'
+                        : 'text-black/80 hover:bg-white hover:text-black border-2 border-transparent'
                     }`
                   }
                 >
@@ -175,11 +174,10 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
               );
             })}
           </div>
-
         </div>
       </div>
 
-      {/* Mobile Scrollable Pills */}
+      {/* Mobile Scrollable Strip */}
       {!mobileMenuOpen && (
         <div className="flex md:hidden items-center gap-2 overflow-x-auto pb-1">
           {WORKSPACE_HUBS.flatMap((h) => h.items).map((item) => (
@@ -188,7 +186,7 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
               to={item.path}
               className={({ isActive }) =>
                 `px-3.5 py-1.5 text-xs whitespace-nowrap ${
-                  isActive ? 'btn-3d-gold' : 'btn-3d-obsidian text-[#C5B8A8]'
+                  isActive ? 'nb-btn-black-sm' : 'nb-btn-white'
                 }`
               }
             >

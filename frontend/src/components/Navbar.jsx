@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, ShieldCheck, Sparkles, Menu, X } from 'lucide-react';
+import { LogOut, Zap, ShieldCheck, Menu, X } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }) {
@@ -16,31 +16,30 @@ export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }) {
   };
 
   return (
-    <header className="tenebrism-header sticky top-3 z-40 w-full max-w-7xl mx-auto px-4 sm:px-6">
-      <div className="tenebrism-card rounded-full px-4 sm:px-6 h-16 flex items-center justify-between border border-[#E6BE7A]/25">
-        
+    <header className="sticky top-0 z-40 h-20 bg-[#ffe17c] border-b-2 border-black w-full">
+      <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
         {/* Brand Emblem */}
         <div className="flex items-center gap-3">
           {setMobileMenuOpen && (
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden btn-3d-obsidian p-2 text-[#EBD1A7]"
+              className="md:hidden nb-btn-white p-2 text-black"
               aria-label="Toggle workspace menu"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           )}
 
-          <Link to={isAdmin ? "/admin" : "/dashboard"} className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-b from-[#FAE1B4] via-[#DCA95B] to-[#9E6B24] flex items-center justify-center text-[#160E06] shadow-[0_3px_0_#5E3B11,0_0_18px_rgba(220,169,91,0.35)] border border-[#FFF3D6]/70">
-              <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
+          <Link to={isAdmin ? '/admin' : '/dashboard'} className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-black border-2 border-black rounded-lg flex items-center justify-center">
+              <Zap className="w-5 h-5 text-[#ffe17c] fill-[#ffe17c]" />
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-2xl font-bold tracking-wide tenebrism-title leading-none">
-                NexHire
+            <div className="flex items-center gap-2.5">
+              <span className="font-display text-2xl font-extrabold tracking-tighter text-black leading-none">
+                NexHire AI
               </span>
-              <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#1C1510] text-[#DCA95B] border border-[#E6BE7A]/25">
-                {isAdmin ? 'Admin Atelier' : 'Chiaroscuro'}
+              <span className="hidden sm:inline-block text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white text-black border-2 border-black">
+                {isAdmin ? 'Admin Console' : 'Workspace'}
               </span>
             </div>
           </Link>
@@ -49,41 +48,41 @@ export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }) {
         {/* Right Controls */}
         <div className="flex items-center gap-2.5 sm:gap-3">
           {isAdmin ? (
-            <div className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#241111] border border-[#CF4A4A]/40 text-xs text-[#FAD2D2] font-mono">
-              <Sparkles className="w-3.5 h-3.5 text-[#CF4A4A]" />
+            <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#171e19] text-[#ffe17c] border-2 border-black text-xs font-mono font-bold">
+              <ShieldCheck className="w-3.5 h-3.5" />
               <span>Admin Authority</span>
             </div>
           ) : (
             user?.preferred_job_role && (
-              <div className="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#15100C] border border-[#E6BE7A]/25 text-xs text-[#EBD1A7] font-mono">
-                <span className="w-2 h-2 rounded-full bg-[#DCA95B] shadow-[0_0_8px_#DCA95B]"></span>
+              <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-[#b7c6c2] border-2 border-black text-xs text-black font-bold">
+                <span className="w-2 h-2 rounded-full bg-black"></span>
                 <span>{user.preferred_job_role}</span>
               </div>
             )
           )}
 
           {user ? (
-            <div className="flex items-center gap-2.5 pl-2.5 border-l border-[#E6BE7A]/15">
+            <div className="flex items-center gap-2.5 pl-2.5 border-l-2 border-black">
               <Link
                 to="/profile"
-                className={`flex items-center gap-2.5 px-2.5 py-1 rounded-full border transition-all ${
+                className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border-2 border-black transition-colors ${
                   location.pathname === '/profile'
-                    ? 'bg-[#241C16] border-[#DCA95B]/50'
-                    : 'bg-[#120E0B] border-[#E6BE7A]/20 hover:border-[#DCA95B]/45'
+                    ? 'bg-[#171e19] text-white'
+                    : 'bg-white text-black hover:bg-[#b7c6c2]'
                 }`}
               >
-                <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#FAE1B4] to-[#B27B2E] flex items-center justify-center font-display font-bold text-sm text-[#160E06]">
+                <div className="w-7 h-7 rounded-lg bg-[#ffe17c] border-2 border-black flex items-center justify-center font-display font-extrabold text-sm text-black">
                   {user.name ? user.name[0].toUpperCase() : 'U'}
                 </div>
                 <div className="hidden sm:block text-left pr-1">
-                  <span className="block text-xs font-semibold text-[#FFF8EE] leading-tight">{user.name}</span>
-                  <span className="block text-[10px] text-[#9C8E7E] font-mono leading-tight">{user.email}</span>
+                  <span className="block text-xs font-bold leading-tight">{user.name}</span>
+                  <span className="block text-[10px] opacity-75 font-mono leading-tight">{user.email}</span>
                 </div>
               </Link>
 
               <button
                 onClick={handleLogout}
-                className="btn-3d-crimson p-2.5"
+                className="nb-btn-black-sm p-2.5"
                 title="Logout"
                 aria-label="Logout"
               >
@@ -92,11 +91,11 @@ export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }) {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Link to="/login" className="btn-3d-obsidian px-4 py-1.5 text-xs">
+              <Link to="/login" className="nb-btn-white px-4 py-2 text-xs">
                 Sign In
               </Link>
-              <Link to="/register" className="btn-3d-gold px-4 py-1.5 text-xs">
-                Begin Audit
+              <Link to="/register" className="nb-btn-black-sm px-4 py-2 text-xs">
+                Start Free Trial
               </Link>
             </div>
           )}

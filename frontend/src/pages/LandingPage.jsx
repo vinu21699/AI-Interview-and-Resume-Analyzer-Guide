@@ -4,25 +4,103 @@ import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import api from '../services/api';
 import {
-  Upload, CheckCircle2, ArrowRight,
-  ShieldCheck, Check, ChevronDown, ChevronUp,
-  RefreshCw, Target, Code2, Sparkles,
-  Terminal, Layout, Lock, LogIn, LogOut,
-  Activity, CheckCircle, FileCheck, Shield
+  Zap,
+  ArrowRight,
+  Check,
+  X,
+  FileText,
+  Code2,
+  Mic,
+  Target,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+  Star,
+  Github,
+  Twitter,
+  Linkedin,
+  Globe,
+  BarChart3,
+  Cpu,
+  Terminal,
+  LogOut,
 } from 'lucide-react';
+
+const MARQUEE_BRANDS = [
+  'ACME',
+  'GLOBEX',
+  'INITECH',
+  'SOYLENT',
+  'VERIDIAN',
+  'SOLARIS',
+  'KINETIC',
+  'HYPERION',
+];
+
+const FEATURE_CARDS = [
+  {
+    icon: FileText,
+    title: '27-Point ATS Audit',
+    desc: 'Every bullet, metric, section heading, and keyword cluster scored deterministically against real recruiter parsers.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Claim Verification',
+    desc: 'Extract claims directly from your uploaded PDF or DOCX and verify depth before interviewers press you.',
+  },
+  {
+    icon: Mic,
+    title: 'Adaptive Mock Stage',
+    desc: 'Interactive technical and behavioral questioning tailored to your target software role with instant critique.',
+  },
+  {
+    icon: Code2,
+    title: 'Live Coding Sandbox',
+    desc: 'Execute algorithmic challenges and SQL queries with real test-case evaluation wired directly to your readiness score.',
+  },
+  {
+    icon: Target,
+    title: '7-Round Project Viva',
+    desc: 'Defend system architecture, database schema trade-offs, failure recovery, and scaling assumptions line by line.',
+  },
+  {
+    icon: BarChart3,
+    title: '7-Axis Weakness Radar',
+    desc: 'Spot your lowest-scoring interview pillars at a glance and auto-generate focused 7-day remediation sprints.',
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    name: 'Arjun Menon',
+    role: 'Backend Engineer @ FinTech',
+    quote:
+      'Seeing every resume bullet ripped apart by the 27-point ATS checker fixed two silent parser traps I had missed for months.',
+  },
+  {
+    name: 'Priya Nair',
+    role: 'Full Stack Developer',
+    quote:
+      'The 7-round Project Viva grilled me on my Redis caching trade-offs the exact way my panel did two days later.',
+  },
+  {
+    name: 'Daniel Park',
+    role: 'Software Engineer',
+    quote:
+      'Zero fluff, zero fake score inflation. My placement index moved from 54 to 86 strictly as I cleared real coding and interview trials.',
+  },
+];
 
 export default function LandingPage() {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [activePreviewTab, setActivePreviewTab] = useState('resume');
-  const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [mockupMetric, setMockupMetric] = useState('readiness');
 
   const { user, logout } = useAuth();
   const { addToast } = useNotification();
   const navigate = useNavigate();
 
-  // Strict gating: Unauthenticated visitors cannot access internal modules without logging in
-  const handleProtectedNavigation = (path, featureName = 'This feature') => {
+  const handleProtectedNavigation = (path, featureName = 'this feature') => {
     if (!user) {
       addToast(`Please sign in or create an account to access ${featureName}.`, 'warning');
       navigate('/login', { state: { from: { pathname: path } } });
@@ -39,19 +117,19 @@ export default function LandingPage() {
         return;
       }
       setFile(selected);
-      addToast(`Attached "${selected.name}" successfully.`, 'success');
+      addToast(`Attached "${selected.name}".`, 'success');
     }
   };
 
   const handleUploadAndAnalyze = async () => {
     if (!user) {
-      addToast('Please sign in before submitting resumes for analysis.', 'warning');
-      navigate('/login');
+      addToast('Sign in required before running a live resume audit.', 'warning');
+      navigate('/login', { state: { from: { pathname: '/resume-analyzer' } } });
       return;
     }
 
     if (!file) {
-      addToast('Please select a resume file (PDF or DOCX) to analyze.', 'error');
+      addToast('Select a PDF or DOCX resume file first.', 'error');
       return;
     }
 
@@ -61,7 +139,7 @@ export default function LandingPage() {
 
     try {
       const res = await api.post('/resume/analyze', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
       addToast('Resume analyzed successfully.', 'success');
       navigate(`/dashboard?analysis_id=${res.data.id || ''}`);
@@ -73,732 +151,751 @@ export default function LandingPage() {
   };
 
   const scrollToSection = (id) => {
-    const elem = document.getElementById(id);
-    if (elem) {
-      elem.scrollIntoView({ behavior: 'smooth' });
-    }
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  return (
-    <div className="workspace-tenebrism-bg min-h-screen text-[#F5EFE6] font-sans selection:bg-[#DCA95B]/30 selection:text-[#FFF8EE] relative overflow-x-hidden">
-      
-      {/* Skip to Content */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-50 px-4 py-2 btn-3d-gold text-xs"
-      >
-        Skip to main content
-      </a>
+  const revenueBars =
+    mockupMetric === 'readiness'
+      ? [64, 72, 78, 84, 91, 95]
+      : mockupMetric === 'dsa'
+      ? [50, 68, 75, 88, 92, 100]
+      : [58, 65, 70, 76, 82, 89];
 
-      {/* Chiaroscuro Floating Header */}
-      <header className="tenebrism-header sticky top-4 z-40 max-w-6xl mx-auto px-4 sm:px-6">
-        <nav
-          aria-label="Primary"
-          className="tenebrism-card rounded-full px-5 sm:px-7 h-16 flex items-center justify-between border border-[#E6BE7A]/25"
-        >
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-b from-[#FAE1B4] via-[#DCA95B] to-[#9E6B24] flex items-center justify-center text-[#160E06] shadow-[0_3px_0_#5E3B11,0_0_20px_rgba(220,169,91,0.35)] border border-[#FFF3D6]/70">
-              <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
+  return (
+    <div className="min-h-screen bg-[#ffe17c] text-black font-sans selection:bg-[#171e19] selection:text-[#ffe17c] overflow-x-hidden">
+      {/* ─── 1. FIXED NAVIGATION BAR (h-20, #ffe17c, border-b-2 border-black) ─── */}
+      <header className="fixed top-0 left-0 right-0 z-50 h-20 bg-[#ffe17c] border-b-2 border-black">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+          {/* Left: 10x10 Black Square Icon w/ #ffe17c Bolt */}
+          <Link to="/" className="flex items-center gap-3 shrink-0">
+            <div className="w-10 h-10 bg-black border-2 border-black rounded-lg flex items-center justify-center">
+              <Zap className="w-5 h-5 text-[#ffe17c] fill-[#ffe17c]" />
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-2xl font-bold tracking-wide tenebrism-title leading-none">
-                NexHire
-              </span>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#C89B54]">
-                Atelier
-              </span>
-            </div>
+            <span className="font-display text-2xl font-extrabold tracking-tighter text-black">
+              NexHire AI
+            </span>
           </Link>
 
-          {/* Navigation Links */}
-          <div className="hidden md:flex items-center gap-7 text-xs font-medium text-[#C5B8A8]">
+          {/* Center: Bold Satoshi Links */}
+          <nav className="hidden md:flex items-center gap-7 text-sm font-bold text-black">
             <button
+              type="button"
+              onClick={() => scrollToSection('problem-solution')}
+              className="hover:underline decoration-2 underline-offset-4"
+            >
+              Why NexHire
+            </button>
+            <button
+              type="button"
               onClick={() => scrollToSection('features')}
-              className="hover:text-[#FAE1B4] transition-colors"
+              className="hover:underline decoration-2 underline-offset-4"
             >
-              Capabilities
+              Features
             </button>
             <button
-              onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume Review')}
-              className="hover:text-[#FAE1B4] transition-colors flex items-center gap-1.5"
+              type="button"
+              onClick={() => scrollToSection('how-it-works')}
+              className="hover:underline decoration-2 underline-offset-4"
             >
-              <span>Resume Audit</span>
-              {!user && <Lock className="w-3 h-3 text-[#8A7E72]" />}
+              How It Works
             </button>
             <button
-              onClick={() => handleProtectedNavigation('/mock-interview', 'Technical Mock Interviews')}
-              className="hover:text-[#FAE1B4] transition-colors flex items-center gap-1.5"
+              type="button"
+              onClick={() => scrollToSection('personas')}
+              className="hover:underline decoration-2 underline-offset-4"
             >
-              <span>Mock Interview</span>
-              {!user && <Lock className="w-3 h-3 text-[#8A7E72]" />}
+              Personas
             </button>
             <button
-              onClick={() => handleProtectedNavigation('/coding-interview', 'Coding Sandbox')}
-              className="hover:text-[#FAE1B4] transition-colors flex items-center gap-1.5"
+              type="button"
+              onClick={() => scrollToSection('testimonials')}
+              className="hover:underline decoration-2 underline-offset-4"
             >
-              <span>Coding Sandbox</span>
-              {!user && <Lock className="w-3 h-3 text-[#8A7E72]" />}
+              Reviews
             </button>
-            <button
-              onClick={() => scrollToSection('faq')}
-              className="hover:text-[#FAE1B4] transition-colors"
-            >
-              FAQ
-            </button>
-          </div>
+          </nav>
 
-          {/* 3D Rounded Auth Buttons */}
-          <div className="flex items-center gap-2.5">
+          {/* Right: Start Free Trial Push Button */}
+          <div className="flex items-center gap-2.5 shrink-0">
             {user ? (
-              <div className="flex items-center gap-2.5">
-                <Link
-                  to="/dashboard"
-                  className="btn-3d-gold px-5 py-2 text-xs flex items-center gap-1.5"
-                >
-                  <Activity className="w-3.5 h-3.5" />
-                  <span>Workspace</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+              <>
                 <button
+                  type="button"
+                  onClick={() => navigate(user?.is_admin ? '/admin' : '/dashboard')}
+                  className="nb-btn-black-sm px-4 sm:px-5 py-2.5 text-xs sm:text-sm inline-flex items-center gap-2"
+                >
+                  <span>Open Workspace</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
                   onClick={logout}
+                  className="nb-btn-white p-2.5"
                   title="Sign out"
-                  className="btn-3d-obsidian p-2 text-[#C5B8A8] hover:text-[#FFF8EE]"
+                  aria-label="Sign out"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
-              </div>
+              </>
             ) : (
-              <div className="flex items-center gap-2.5">
+              <>
                 <Link
                   to="/login"
-                  className="btn-3d-obsidian px-4 py-2 text-xs"
+                  className="hidden sm:inline-flex nb-btn-white px-4 py-2 text-xs sm:text-sm"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="btn-3d-gold px-5 py-2 text-xs flex items-center gap-1.5"
+                  className="nb-btn-black-sm px-4 sm:px-5 py-2.5 text-xs sm:text-sm inline-flex items-center gap-1.5"
                 >
-                  <span>Begin Audit</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Start Free Trial</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
-              </div>
+              </>
             )}
           </div>
-        </nav>
+        </div>
       </header>
 
-      {/* Main Content */}
-      <main id="main-content" className="tenebrism-main relative">
-        
-        {/* Dramatic Overhead Gallery Spotlight */}
-        <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[960px] h-[520px] bg-[radial-gradient(ellipse_at_center,rgba(220,169,91,0.22)_0%,rgba(130,68,26,0.08)_42%,transparent_72%)] blur-2xl -z-0" />
-
-        {/* HERO SECTION */}
-        <section className="relative z-10 px-6 pt-16 sm:pt-24 pb-20 max-w-6xl mx-auto text-center">
-          <div className="max-w-3xl mx-auto space-y-6">
-            
-            {/* Illuminated Gallery Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#120E0B] border border-[#E6BE7A]/30 text-xs font-mono text-[#EBD1A7] shadow-[0_6px_20px_rgba(0,0,0,0.85)]">
-              <span className="w-2 h-2 rounded-full bg-[#DCA95B] shadow-[0_0_10px_#DCA95B]"></span>
-              <span>Software Engineering Technical Preparation Studio</span>
+      {/* ─── 2. HERO SECTION (Yellow #ffe17c + 32x32 Dot Pattern) ─── */}
+      <section className="nb-dot-yellow pt-28 pb-20 border-b-2 border-black">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-2 border-black text-xs font-bold shadow-[4px_4px_0px_0px_#000000]">
+              <Sparkles className="w-3.5 h-3.5 text-black" />
+              <span>NEW: AI Content Assistant 2.0</span>
             </div>
 
-            {/* Chiaroscuro Editorial Headline */}
-            <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.06]">
-              <span className="tenebrism-title block">Master technical interviews</span>
-              <span className="text-[#B8AA99] italic font-medium block mt-1">
-                out of the shadows.
-              </span>
+            <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-extrabold tracking-tighter text-black leading-[0.95]">
+              Crush Every <span className="nb-text-outline">Technical</span> Interview.
             </h1>
 
-            {/* Refined Subheadline */}
-            <p className="text-sm sm:text-base text-[#B8AA99] leading-relaxed max-w-2xl mx-auto">
-              Step into the spotlight with complete preparation. Audit your resume against strict ATS criteria, rehearse coding challenges in an isolated sandbox, and defend every architectural decision before facing the hiring panel.
+            <p className="text-base sm:text-lg font-medium text-black/85 max-w-xl leading-relaxed">
+              Audit your resume against 27 recruiter checks, rehearse live DSA &amp; SQL challenges, and pass 7-round architectural project vivas with verified placement telemetry.
             </p>
 
-            {/* 3D Rounded CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-              {user ? (
-                <>
-                  <Link
-                    to="/dashboard"
-                    className="btn-3d-gold w-full sm:w-auto px-8 py-3.5 text-sm flex items-center justify-center gap-2"
-                  >
-                    <span>Enter Candidate Workspace</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <button
-                    onClick={() => scrollToSection('audit')}
-                    className="btn-3d-obsidian w-full sm:w-auto px-7 py-3.5 text-sm"
-                  >
-                    Audit Resume Now
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/register"
-                    className="btn-3d-gold w-full sm:w-auto px-8 py-3.5 text-sm flex items-center justify-center gap-2"
-                  >
-                    <span>Get Started Free</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <Link
-                    to="/login"
-                    className="btn-3d-obsidian w-full sm:w-auto px-7 py-3.5 text-sm"
-                  >
-                    Sign In to Account
-                  </Link>
-                </>
-              )}
-            </div>
-
-            {/* Trust Assurances */}
-            <div className="pt-4 flex flex-wrap items-center justify-center gap-6 text-xs text-[#9C8E7E] font-mono">
-              <span className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#DCA95B]" />
-                No credit card required
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#DCA95B]" />
-                Encrypted candidate vault
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#DCA95B]" />
-                Single-column ATS layouts
-              </span>
-            </div>
-
-          </div>
-
-          {/* TENEBRISM GALLERY SHOWCASE CHASSIS */}
-          <div className="mt-16 max-w-5xl mx-auto tenebrism-card overflow-hidden text-left border border-[#E6BE7A]/25">
-            
-            {/* Chassis Top Bar */}
-            <div className="px-5 py-4 border-b border-[#E6BE7A]/15 bg-[#090706] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#9E2323]"></span>
-                <span className="w-2.5 h-2.5 rounded-full bg-[#DCA95B]"></span>
-                <span className="w-2.5 h-2.5 rounded-full bg-[#688B58]"></span>
-                <span className="text-xs font-mono text-[#9C8E7E] ml-2">nexhire.studio / gallery-preview</span>
-              </div>
-
-              {/* Rounded 3D Showcase Tabs */}
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                {[
-                  { id: 'resume', label: 'Resume & ATS', icon: FileCheck },
-                  { id: 'interview', label: 'Technical Viva', icon: Terminal },
-                  { id: 'coding', label: 'Coding Sandbox', icon: Code2 },
-                  { id: 'readiness', label: 'Readiness Index', icon: Activity },
-                ].map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive = activePreviewTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActivePreviewTab(tab.id)}
-                      className={`px-3.5 py-1.5 flex items-center gap-1.5 text-xs ${
-                        isActive ? 'btn-3d-gold' : 'btn-3d-obsidian text-[#C5B8A8]'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Illuminated Stage Interior */}
-            <div className="p-6 sm:p-8 space-y-6">
-              {activePreviewTab === 'resume' && (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="tenebrism-well p-5">
-                      <span className="text-xs font-mono text-[#9C8E7E] block mb-1">ATS Parsability</span>
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-display text-4xl font-bold text-[#FFF8EE]">94%</span>
-                        <span className="text-xs text-[#DCA95B] font-medium">Verified</span>
-                      </div>
-                      <p className="text-xs text-[#9C8E7E] mt-2">Zero nested tables or obscured text layers detected.</p>
-                    </div>
-
-                    <div className="tenebrism-well p-5">
-                      <span className="text-xs font-mono text-[#9C8E7E] block mb-1">Keywords Indexed</span>
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-display text-4xl font-bold text-[#FFF8EE]">28 / 32</span>
-                        <span className="text-xs text-[#EBD1A7] font-medium">Strong match</span>
-                      </div>
-                      <p className="text-xs text-[#9C8E7E] mt-2">Calibrated for backend and distributed systems roles.</p>
-                    </div>
-
-                    <div className="tenebrism-well p-5">
-                      <span className="text-xs font-mono text-[#9C8E7E] block mb-1">Impact Metrics</span>
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-display text-4xl font-bold text-[#FFF8EE]">8 Bullets</span>
-                        <span className="text-xs text-[#CF6B5E] font-medium">2 need figures</span>
-                      </div>
-                      <p className="text-xs text-[#9C8E7E] mt-2">Quantify throughput and p99 latency impact.</p>
-                    </div>
-                  </div>
-
-                  <div className="tenebrism-well p-5 space-y-3">
-                    <h4 className="text-xs font-mono uppercase tracking-wider text-[#DCA95B]">
-                      Chiaroscuro Audit Notes
-                    </h4>
-                    <div className="space-y-2.5 text-xs text-[#D6CBBF]">
-                      <div className="flex items-start gap-2.5">
-                        <CheckCircle2 className="w-4 h-4 text-[#DCA95B] shrink-0 mt-0.5" />
-                        <span><strong>Clean single-column hierarchy:</strong> Experience timelines and headings parse accurately across enterprise ATS tools.</span>
-                      </div>
-                      <div className="flex items-start gap-2.5">
-                        <CheckCircle2 className="w-4 h-4 text-[#DCA95B] shrink-0 mt-0.5" />
-                        <span><strong>Core stack spotlighted:</strong> Python, PostgreSQL, Redis, Docker, and FastAPI sit cleanly in the top fold.</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activePreviewTab === 'interview' && (
-                <div className="space-y-5">
-                  <div className="flex items-center justify-between text-xs font-mono text-[#9C8E7E] pb-2 border-b border-[#E6BE7A]/15">
-                    <span>Session: Distributed Caching &amp; Consistency</span>
-                    <span className="text-[#DCA95B]">Round 3 of 7</span>
-                  </div>
-
-                  <div className="tenebrism-well p-5 space-y-2">
-                    <span className="text-[11px] font-mono text-[#DCA95B] uppercase tracking-wider block">
-                      Examiner Inquiry
-                    </span>
-                    <p className="text-sm text-[#FFF8EE] leading-relaxed font-medium">
-                      "Your resume cites a 40% reduction in database latency via Redis. How did you handle cache invalidation under concurrent writes and prevent thundering-herd stampedes?"
-                    </p>
-                  </div>
-
-                  <div className="tenebrism-well p-5 space-y-2">
-                    <div className="flex items-center justify-between text-xs font-mono">
-                      <span className="text-[#EBD1A7]">Evaluation Score</span>
-                      <span className="text-[#DCA95B] font-bold">Depth: 92%</span>
-                    </div>
-                    <p className="text-xs text-[#B8AA99] leading-relaxed">
-                      Clearly articulated single-flight mutex locking, jittered TTLs, and write-through fallback behavior under load spikes.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {activePreviewTab === 'coding' && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between text-xs text-[#9C8E7E] pb-2 border-b border-[#E6BE7A]/15">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#DCA95B]/15 text-[#EBD1A7] border border-[#DCA95B]/30 text-[11px] font-mono">Medium</span>
-                      <span className="text-[#FFF8EE] font-medium">LRU Cache Implementation</span>
-                    </div>
-                    <span className="font-mono text-[11px]">Python 3.11</span>
-                  </div>
-
-                  <div className="tenebrism-well p-4 font-mono text-xs text-[#D6CBBF] space-y-1">
-                    <p className="text-[#786D62]"># O(1) lookup and eviction with OrderedDict</p>
-                    <p><span className="text-[#DCA95B]">class</span> <span className="text-[#FFF8EE]">LRUCache</span>:</p>
-                    <p className="pl-4"><span className="text-[#DCA95B]">def</span> <span className="text-[#EBD1A7]">__init__</span>(self, capacity: int):</p>
-                    <p className="pl-8">self.capacity = capacity</p>
-                    <p className="pl-8">self.cache = {'{}'}</p>
-                    <p className="pl-4"><span className="text-[#DCA95B]">def</span> <span className="text-[#EBD1A7]">get</span>(self, key: int) -&gt; int:</p>
-                    <p className="pl-8"><span className="text-[#DCA95B]">return</span> self.cache.get(key, -1)</p>
-                  </div>
-
-                  <div className="tenebrism-well flex flex-wrap items-center justify-between gap-3 p-4 text-xs">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-[#DCA95B]" />
-                      <span className="text-[#FFF8EE] font-medium">18 / 18 unit tests passed</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-[#9C8E7E] text-[11px]">38ms runtime</span>
-                      <button
-                        onClick={() => addToast('Executed 18/18 test cases in 38ms.', 'success')}
-                        className="btn-3d-gold px-4 py-1.5 text-[11px]"
-                      >
-                        Re-run Tests
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activePreviewTab === 'readiness' && (
-                <div className="space-y-5">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="tenebrism-well p-4 text-center">
-                      <span className="text-[11px] font-mono text-[#9C8E7E] block mb-1">Overall Readiness</span>
-                      <span className="font-display text-3xl font-bold text-[#FFF8EE]">88 / 100</span>
-                      <span className="text-[11px] text-[#DCA95B] block mt-1">Interview Ready</span>
-                    </div>
-                    <div className="tenebrism-well p-4 text-center">
-                      <span className="text-[11px] font-mono text-[#9C8E7E] block mb-1">DSA Coding</span>
-                      <span className="font-display text-3xl font-bold text-[#FFF8EE]">85%</span>
-                      <span className="text-[11px] text-[#9C8E7E] block mt-1">16 Solved</span>
-                    </div>
-                    <div className="tenebrism-well p-4 text-center">
-                      <span className="text-[11px] font-mono text-[#9C8E7E] block mb-1">System Design</span>
-                      <span className="font-display text-3xl font-bold text-[#FFF8EE]">90%</span>
-                      <span className="text-[11px] text-[#9C8E7E] block mt-1">4 Vivas Passed</span>
-                    </div>
-                    <div className="tenebrism-well p-4 text-center">
-                      <span className="text-[11px] font-mono text-[#9C8E7E] block mb-1">Resume Match</span>
-                      <span className="font-display text-3xl font-bold text-[#FFF8EE]">94%</span>
-                      <span className="text-[11px] text-[#9C8E7E] block mt-1">ATS Verified</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Chassis Footer */}
-            <div className="px-6 py-3.5 border-t border-[#E6BE7A]/15 bg-[#090706] flex items-center justify-between text-xs text-[#9C8E7E]">
-              <span className="font-mono">Live candidate environment preview</span>
+            {/* Primary Black Button (8px shadow) + Secondary White Button (4px shadow) */}
+            <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
-                onClick={() => handleProtectedNavigation('/dashboard', 'Candidate Workspace')}
-                className="btn-3d-obsidian px-4 py-1.5 text-xs flex items-center gap-1.5"
+                type="button"
+                onClick={() =>
+                  user
+                    ? navigate('/dashboard')
+                    : navigate('/register')
+                }
+                className="nb-btn-black px-7 py-4 text-sm sm:text-base inline-flex items-center gap-2.5"
               >
-                {!user && <Lock className="w-3 h-3 text-[#DCA95B]" />}
-                <span>Open Workspace</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>{user ? 'Enter Workspace' : 'Start Free Trial'}</span>
+                <ArrowRight className="w-5 h-5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  handleProtectedNavigation('/resume-analyzer', 'Resume ATS Analyzer')
+                }
+                className="nb-btn-white px-6 py-4 text-sm sm:text-base inline-flex items-center gap-2"
+              >
+                <Upload className="w-4 h-4" />
+                <span>Audit Resume</span>
               </button>
             </div>
 
-          </div>
-        </section>
+            {/* Inline Quick Resume Drop Trigger (Auth Gated) */}
+            <div className="nb-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 max-w-xl">
+              <label className="flex items-center gap-3 cursor-pointer min-w-0">
+                <div className="w-10 h-10 bg-[#b7c6c2] border-2 border-black rounded-lg flex items-center justify-center shrink-0">
+                  <FileText className="w-5 h-5 text-black" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-black truncate">
+                    {file ? file.name : 'Attach PDF / DOCX for instant audit'}
+                  </p>
+                  <p className="text-[11px] font-mono text-black/70">
+                    {user ? 'Authenticated vault ready' : 'Sign in required before submission'}
+                  </p>
+                </div>
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </label>
 
-        {/* DRAMATIC STATS STRIP */}
-        <section className="border-y border-[#E6BE7A]/15 bg-[#090706]/85 px-6 py-12 relative z-10">
-          <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center sm:text-left">
-            <div className="tenebrism-well p-5">
-              <span className="text-xs font-mono text-[#9C8E7E] block mb-1">Engineering Scenarios</span>
-              <span className="font-display text-4xl font-bold tenebrism-title">15,000+</span>
-              <p className="text-xs text-[#8A7E72] mt-1">Algorithm &amp; design drills</p>
-            </div>
-            <div className="tenebrism-well p-5">
-              <span className="text-xs font-mono text-[#9C8E7E] block mb-1">ATS Parsability</span>
-              <span className="font-display text-4xl font-bold tenebrism-title">98.4%</span>
-              <p className="text-xs text-[#8A7E72] mt-1">Clean single-column exports</p>
-            </div>
-            <div className="tenebrism-well p-5">
-              <span className="text-xs font-mono text-[#9C8E7E] block mb-1">Viva Rounds</span>
-              <span className="font-display text-4xl font-bold tenebrism-title">7 Stages</span>
-              <p className="text-xs text-[#8A7E72] mt-1">Deep architectural defense</p>
-            </div>
-            <div className="tenebrism-well p-5">
-              <span className="text-xs font-mono text-[#9C8E7E] block mb-1">Privacy Guarantee</span>
-              <span className="font-display text-4xl font-bold text-[#DCA95B]">100% Private</span>
-              <p className="text-xs text-[#8A7E72] mt-1">Authenticated vault only</p>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleUploadAndAnalyze}
+                className="nb-btn-yellow px-4 py-2 text-xs shrink-0"
+              >
+                {loading ? 'Auditing...' : user ? 'Run 27-Pt Audit' : 'Sign In to Audit'}
+              </button>
             </div>
           </div>
-        </section>
 
-        {/* CAPABILITIES BENTO GRID */}
-        <section id="features" className="px-6 py-24 max-w-6xl mx-auto relative z-10">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#DCA95B] block">
-              The Atelier Suite
+          {/* Right Column: Browser Mockup Dashboard (12px Hard Shadow) */}
+          <div className="lg:col-span-6">
+            <div className="nb-browser-mockup overflow-hidden">
+              {/* Top Black Window Bar */}
+              <div className="bg-black px-4 py-3 flex items-center justify-between border-b-2 border-black">
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[#ff5f57] inline-block" />
+                  <span className="w-3 h-3 rounded-full bg-[#febc2e] inline-block" />
+                  <span className="w-3 h-3 rounded-full bg-[#28c840] inline-block" />
+                </div>
+                <div className="px-3 py-0.5 bg-[#272727] rounded-md text-[11px] font-mono text-[#b7c6c2]">
+                  app.nexhire.ai/dashboard
+                </div>
+                <div className="w-10" />
+              </div>
+
+              {/* Mockup Interior Content Grid */}
+              <div className="p-5 sm:p-6 space-y-4 bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[11px] font-mono uppercase font-bold text-black/60">
+                      Placement Index Telemetry
+                    </span>
+                    <h2 className="font-display text-2xl font-extrabold text-black">
+                      Candidate Readiness: 86 / 100
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {[
+                      { id: 'readiness', label: 'ATS' },
+                      { id: 'dsa', label: 'DSA' },
+                      { id: 'viva', label: 'Viva' },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setMockupMetric(tab.id)}
+                        className={`px-3 py-1.5 text-xs border-2 border-black rounded-lg font-bold transition-transform ${
+                          mockupMetric === tab.id
+                            ? 'bg-[#ffe17c] text-black'
+                            : 'bg-white text-black hover:bg-[#b7c6c2]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Sage & Charcoal Accent Panels */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="bg-[#b7c6c2] border-2 border-black rounded-xl p-4 space-y-2 shadow-[4px_4px_0px_0px_#000000]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-mono uppercase font-bold text-black">
+                        ATS Resume Score
+                      </span>
+                      <span className="px-2 py-0.5 bg-white border-2 border-black rounded-md text-[10px] font-mono font-bold">
+                        GRADE A
+                      </span>
+                    </div>
+                    <div className="font-display text-4xl font-extrabold text-black">91%</div>
+                    <p className="text-xs font-medium text-black/80">
+                      25 / 27 structural checks verified across formatting &amp; impact bullets.
+                    </p>
+                  </div>
+
+                  <div className="bg-[#171e19] text-white border-2 border-black rounded-xl p-4 space-y-2 shadow-[4px_4px_0px_0px_#000000]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-mono uppercase font-bold text-[#b7c6c2]">
+                        Project Defense
+                      </span>
+                      <span className="px-2 py-0.5 bg-[#ffe17c] text-black border-2 border-black rounded-md text-[10px] font-mono font-bold">
+                        LIVE
+                      </span>
+                    </div>
+                    <div className="font-display text-4xl font-extrabold text-[#ffe17c]">
+                      7 / 7
+                    </div>
+                    <p className="text-xs font-medium text-[#b7c6c2]">
+                      Architecture &amp; SQL scaling claims stress-tested without scripted fluff.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Flat Geometric Progression Bar Chart (Zero Gradients) */}
+                <div className="bg-[#ffe17c] border-2 border-black rounded-xl p-4 space-y-3 shadow-[4px_4px_0px_0px_#000000]">
+                  <div className="flex items-center justify-between text-xs font-bold text-black">
+                    <span>Weekly Cohort Progression</span>
+                    <span className="font-mono uppercase">{mockupMetric} velocity</span>
+                  </div>
+                  <div className="grid grid-cols-6 gap-2.5 items-end h-28 pt-2">
+                    {revenueBars.map((val, idx) => (
+                      <div key={idx} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                        <div
+                          className={`w-full border-2 border-black rounded-t-md transition-all duration-300 ${
+                            idx % 2 === 0 ? 'bg-[#171e19]' : 'bg-white'
+                          }`}
+                          style={{ height: `${val}%` }}
+                        />
+                        <span className="font-mono text-[10px] font-bold text-black">
+                          W{idx + 1}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 3. SOCIAL PROOF MARQUEE (#171e19 Charcoal Bar) ─── */}
+      <section className="bg-[#171e19] border-b-2 border-black py-5 overflow-hidden">
+        <div className="nb-marquee-track items-center gap-14 whitespace-nowrap">
+          {[...MARQUEE_BRANDS, ...MARQUEE_BRANDS, ...MARQUEE_BRANDS].map((brand, idx) => (
+            <div key={idx} className="flex items-center gap-14 px-2">
+              <span className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#b7c6c2] opacity-50">
+                {brand}
+              </span>
+              <span className="w-2.5 h-2.5 bg-[#ffe17c] border border-black inline-block opacity-50" />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ─── 4. PROBLEM VS SOLUTION (White Background) ─── */}
+      <section id="problem-solution" className="bg-white py-20 border-b-2 border-black">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
+          <div className="max-w-2xl space-y-3">
+            <span className="inline-block px-3.5 py-1 bg-[#b7c6c2] border-2 border-black rounded-full text-xs font-bold uppercase tracking-wider">
+              The Hiring Gap
             </span>
-            <h2 className="font-display text-4xl sm:text-5xl font-bold tenebrism-title">
-              Six instruments crafted for technical mastery
+            <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tighter text-black">
+              Stop guessing why recruiters ghost strong engineers.
             </h2>
-            <p className="text-sm text-[#A6998A] leading-relaxed">
-              Every module illuminates hidden weaknesses before an interviewer discovers them.
-            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Card A: Problem (#f4f4f5, 2px dashed gray border, 70% opacity) */}
+            <div className="bg-[#f4f4f5] border-2 border-dashed border-zinc-400 opacity-70 rounded-3xl p-8 space-y-6">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-3xl font-extrabold text-black">
+                  Generic Prep Tools
+                </h3>
+                <span className="px-3 py-1 bg-white border-2 border-zinc-400 rounded-full text-xs font-mono font-bold">
+                  THE OLD WAY
+                </span>
+              </div>
+              <ul className="space-y-4">
+                {[
+                  'Inflated dummy ATS percentages disconnected from real resume parsing',
+                  'Surface-level trivia questions that ignore the stack on your resume',
+                  'Zero live code or SQL evaluation feeding into readiness telemetry',
+                  'No defense drills when panels ask how your project actually scales',
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm sm:text-base font-bold text-black">
+                    <span className="w-6 h-6 mt-0.5 bg-white border-2 border-black rounded-md flex items-center justify-center shrink-0">
+                      <X className="w-4 h-4 text-black" />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Card B: Solution (#ffe17c, 2px solid black border, 8px hard shadow) */}
+            <div className="bg-[#ffe17c] border-2 border-black rounded-3xl p-8 space-y-6 shadow-[8px_8px_0px_0px_#000000]">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-3xl font-extrabold text-black">
+                  NexHire Engine
+                </h3>
+                <span className="px-3 py-1 bg-black text-[#ffe17c] border-2 border-black rounded-full text-xs font-mono font-bold">
+                  THE NEO-BRUTAL EDGE
+                </span>
+              </div>
+              <ul className="space-y-4">
+                {[
+                  'Strict 27-point structural ATS parser calibrated to your uploaded PDF/DOCX',
+                  'Targeted resume claim verification probing exact bullet points & metrics',
+                  'Integrated Python / JS / SQL coding sandbox updating live Placement Index',
+                  '7-round architectural Project Viva + custom 7-day remedial drill plans',
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm sm:text-base font-bold text-black">
+                    <span className="w-6 h-6 mt-0.5 bg-black border-2 border-black rounded-md flex items-center justify-center shrink-0">
+                      <Check className="w-4 h-4 text-[#ffe17c]" />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 5. FEATURE GRID (#ffe17c Yellow w/ Dot Pattern, border-y-2 border-black) ─── */}
+      <section id="features" className="nb-dot-yellow py-20 border-b-2 border-black">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <span className="inline-block px-3.5 py-1 bg-white border-2 border-black rounded-full text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_0px_#000000]">
+                Full Diagnostic Suite
+              </span>
+              <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tighter text-black">
+                Built like an engineering gauntlet.
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleProtectedNavigation('/dashboard', 'Candidate Workspace')}
+              className="nb-btn-white px-5 py-3 text-sm inline-flex items-center gap-2 self-start"
+            >
+              <span>Explore All Modules</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {FEATURE_CARDS.map((card, i) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={i}
+                  className="group nb-card p-7 space-y-5 transition-transform duration-200 hover:-translate-y-1"
+                >
+                  <div className="w-16 h-16 bg-[#b7c6c2] group-hover:bg-[#ffe17c] border-2 border-black rounded-xl flex items-center justify-center transition-colors">
+                    <Icon className="w-7 h-7 text-black" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-display text-2xl font-extrabold text-black">
+                      {card.title}
+                    </h3>
+                    <p className="text-sm font-medium text-black/80 leading-relaxed">
+                      {card.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 6. HOW IT WORKS (#171e19 Dark Mode Horizontal Flow) ─── */}
+      <section id="how-it-works" className="bg-[#171e19] text-white py-20 border-b-2 border-black">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-14">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="inline-block px-3.5 py-1 bg-[#272727] text-[#ffe17c] border-2 border-[#ffe17c] rounded-full text-xs font-mono font-bold uppercase tracking-wider">
+              3-Stage Calibration
+            </span>
+            <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tighter text-white">
+              From raw PDF to interview-ready in three passes.
+            </h2>
+          </div>
+
+          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
+            {/* Horizontal connecting line behind circles on md+ */}
+            <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-1 bg-[#272727] z-0" />
+
+            {[
+              {
+                num: '01',
+                title: 'Upload & Parse',
+                desc: 'Submit your PDF/DOCX resume for instant 27-point ATS verification and skill extraction.',
+                ringClass: 'border-[#b7c6c2] text-[#b7c6c2]',
+              },
+              {
+                num: '02',
+                title: 'Simulate & Code',
+                desc: 'Take adaptive AI mock interviews, solve DSA/SQL sandbox problems, and defend projects.',
+                ringClass: 'border-[#ffe17c] text-[#ffe17c]',
+              },
+              {
+                num: '03',
+                title: 'Close Deficits',
+                desc: 'Inspect your 7-axis Weakness Radar and execute tailored 7-day improvement sprints.',
+                ringClass: 'border-white text-white',
+              },
+            ].map((step) => (
+              <div key={step.num} className="relative z-10 flex flex-col items-center text-center space-y-5">
+                <div
+                  className={`w-24 h-24 rounded-full bg-[#171e19] border-4 ${step.ringClass} flex items-center justify-center font-display text-3xl font-extrabold`}
+                >
+                  {step.num}
+                </div>
+                <div className="space-y-2 max-w-xs">
+                  <h3 className="font-display text-2xl font-extrabold text-white">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm font-medium text-[#b7c6c2] leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 7. USE CASE PERSONAS (White Background, 3 Bento Cards) ─── */}
+      <section id="personas" className="bg-white py-20 border-b-2 border-black">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
+          <div className="max-w-2xl space-y-3">
+            <span className="inline-block px-3.5 py-1 bg-[#ffe17c] border-2 border-black rounded-full text-xs font-bold uppercase tracking-wider">
+              Who Uses NexHire
+            </span>
+            <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tighter text-black">
+              Built for every stage of technical recruiting.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Card 1: Sage (#b7c6c2) */}
+            <div className="bg-[#b7c6c2] border-2 border-black rounded-2xl p-7 shadow-[4px_4px_0px_0px_#000000] space-y-5 flex flex-col justify-between">
+              <div className="space-y-4">
+                <span className="inline-block px-3.5 py-1 bg-white text-black border-2 border-black rounded-full text-xs font-bold">
+                  New Grads &amp; Interns
+                </span>
+                <h3 className="font-display text-2xl font-extrabold text-black">
+                  Pass initial ATS filters on day one.
+                </h3>
+                <p className="text-sm font-medium text-black/85 leading-relaxed">
+                  Catch formatting bugs, missing quantitative bullets, and weak project explanations before sending out 50 applications.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume Analyzer')}
+                className="nb-btn-white px-4 py-2.5 text-xs inline-flex items-center justify-between w-full"
+              >
+                <span>Run Resume Check</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Card 2: Yellow (#ffe17c) with 8px hard shadow */}
+            <div className="bg-[#ffe17c] border-2 border-black rounded-2xl p-7 shadow-[8px_8px_0px_0px_#000000] space-y-5 flex flex-col justify-between">
+              <div className="space-y-4">
+                <span className="inline-block px-3.5 py-1 bg-white text-black border-2 border-black rounded-full text-xs font-bold">
+                  Software Engineers
+                </span>
+                <h3 className="font-display text-2xl font-extrabold text-black">
+                  Stress-test system &amp; coding readiness.
+                </h3>
+                <p className="text-sm font-medium text-black/85 leading-relaxed">
+                  Unify DSA speed, SQL joins, mock interviews, and company-specific tracks into one real-time Readiness Index.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleProtectedNavigation('/coding-interview', 'Coding Sandbox')}
+                className="nb-btn-black-sm px-4 py-2.5 text-xs inline-flex items-center justify-between w-full"
+              >
+                <span>Open Coding Sandbox</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Card 3: Dark Gray (#272727) with white text */}
+            <div className="bg-[#272727] text-white border-2 border-black rounded-2xl p-7 shadow-[4px_4px_0px_0px_#000000] space-y-5 flex flex-col justify-between">
+              <div className="space-y-4">
+                <span className="inline-block px-3.5 py-1 bg-white text-black border-2 border-black rounded-full text-xs font-bold">
+                  System Architects &amp; Leads
+                </span>
+                <h3 className="font-display text-2xl font-extrabold text-white">
+                  Defend real architecture claims under fire.
+                </h3>
+                <p className="text-sm font-medium text-[#b7c6c2] leading-relaxed">
+                  Practice handling tough deep-dive follow-ups on bottlenecks, schema choices, and measurable latency metrics.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleProtectedNavigation('/project-defense', 'Project Defense Viva')}
+                className="nb-btn-yellow px-4 py-2.5 text-xs inline-flex items-center justify-between w-full"
+              >
+                <span>Start Project Viva</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 8. TESTIMONIALS (Sage #b7c6c2 Background, Asymmetric Rounding) ─── */}
+      <section id="testimonials" className="bg-[#b7c6c2] py-20 border-b-2 border-black">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <span className="inline-block px-3.5 py-1 bg-white border-2 border-black rounded-full text-xs font-bold uppercase tracking-wider">
+              Candidate Reports
+            </span>
+            <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tighter text-black">
+              Verified results from engineers in the field.
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                icon: FileCheck,
-                title: 'ATS Resume Audit',
-                desc: 'Inspect your resume across 27 structural and keyword checks to guarantee recruiter & ATS clarity.',
-                path: '/resume-analyzer',
-                cta: 'Audit Resume'
-              },
-              {
-                icon: Terminal,
-                title: 'Technical Mock Interviews',
-                desc: 'Rehearse intense interview rounds with pushback on scaling, concurrency, and tradeoffs.',
-                path: '/mock-interview',
-                cta: 'Start Interview'
-              },
-              {
-                icon: Code2,
-                title: 'Isolated Coding Sandbox',
-                desc: 'Write and execute real algorithmic solutions with immediate runtime and edge-case telemetry.',
-                path: '/coding-interview',
-                cta: 'Launch Sandbox'
-              },
-              {
-                icon: Shield,
-                title: '7-Round Project Viva',
-                desc: 'Defend your architecture choices, database schemas, and caching strategies under deep scrutiny.',
-                path: '/project-defense',
-                cta: 'Enter Defense'
-              },
-              {
-                icon: Target,
-                title: 'Company-Targeted Prep',
-                desc: 'Calibrate study plans to match specific engineering bars across FAANG and high-growth startups.',
-                path: '/company-prep',
-                cta: 'Select Target'
-              },
-              {
-                icon: Layout,
-                title: 'ATS Resume Studio',
-                desc: 'Craft crisp, high-readability resumes tuned for modern applicant tracking parsers.',
-                path: '/resume-builder',
-                cta: 'Open Studio'
-              }
-            ].map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <div key={idx} className="tenebrism-card tenebrism-card-hover p-7 flex flex-col justify-between space-y-5 text-left">
-                  <div className="space-y-3">
-                    <div className="w-11 h-11 rounded-2xl bg-[#1C1510] border border-[#E6BE7A]/30 flex items-center justify-center text-[#DCA95B] shadow-[inset_0_1px_0_rgba(255,240,206,0.2)]">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-display text-2xl font-bold text-[#FFF8EE]">{item.title}</h3>
-                    <p className="text-xs text-[#A6998A] leading-relaxed">{item.desc}</p>
+            {TESTIMONIALS.map((t, idx) => (
+              <div key={idx} className="nb-testimonial-card p-7 flex flex-col justify-between gap-6">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: 5 }).map((_, starIdx) => (
+                      <Star
+                        key={starIdx}
+                        className="w-5 h-5 text-[#ffbc2e] fill-[#ffbc2e] stroke-black stroke-[1.5]"
+                      />
+                    ))}
                   </div>
-                  <div>
-                    <button
-                      onClick={() => handleProtectedNavigation(item.path, item.title)}
-                      className="btn-3d-obsidian px-4 py-2 text-xs inline-flex items-center gap-1.5"
-                    >
-                      {!user && <Lock className="w-3 h-3 text-[#DCA95B]" />}
-                      <span>{item.cta}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* RESUME AUDIT CHAMBER (STRICTLY AUTHENTICATED) */}
-        <section id="audit" className="px-6 py-20 max-w-4xl mx-auto relative z-10">
-          <div className="tenebrism-card p-8 sm:p-12 space-y-6 border border-[#E6BE7A]/30">
-            {user ? (
-              <div className="space-y-6">
-                <div className="text-center space-y-2 max-w-lg mx-auto">
-                  <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1C1510] border border-[#E6BE7A]/30 text-xs font-mono text-[#EBD1A7]">
-                    <Check className="w-3.5 h-3.5 text-[#DCA95B]" />
-                    <span>Signed in as {user.name || user.email}</span>
-                  </span>
-                  <h2 className="font-display text-3xl sm:text-4xl font-bold tenebrism-title">
-                    Submit your resume into the spotlight
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#A6998A]">
-                    Upload PDF or DOCX for instant 27-point ATS verification and claim risk evaluation.
+                  <p className="text-sm sm:text-base font-medium text-black leading-relaxed">
+                    &ldquo;{t.quote}&rdquo;
                   </p>
                 </div>
-
-                <div className="tenebrism-well border-dashed border-[#E6BE7A]/35 hover:border-[#DCA95B] p-9 text-center transition-colors relative cursor-pointer">
-                  <input
-                    id="resume-file-input"
-                    type="file"
-                    accept=".pdf,.docx,.txt"
-                    onChange={handleFileChange}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                  />
-                  <div className="w-12 h-12 rounded-2xl bg-[#1C1510] border border-[#E6BE7A]/30 mx-auto flex items-center justify-center mb-3 text-[#DCA95B]">
-                    <Upload className="w-5 h-5" />
-                  </div>
-                  {file ? (
-                    <div className="space-y-1">
-                      <p className="text-sm font-mono font-bold text-[#FFF8EE]">{file.name}</p>
-                      <p className="text-xs text-[#9C8E7E]">{(file.size / 1024 / 1024).toFixed(2)} MB • Ready</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-1">
-                      <p className="text-sm text-[#FFF8EE] font-medium">
-                        Drop your resume here, or <span className="text-[#DCA95B] underline font-semibold">browse files</span>
-                      </p>
-                      <p className="text-xs text-[#8A7E72]">PDF or DOCX up to 10MB</p>
-                    </div>
-                  )}
-                </div>
-
-                <button
-                  onClick={handleUploadAndAnalyze}
-                  disabled={loading}
-                  className="btn-3d-gold w-full py-3.5 text-sm flex items-center justify-center gap-2"
-                >
-                  {loading ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span>Evaluating Resume...</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck className="w-4 h-4" />
-                      <span>Run ATS &amp; Keyword Analysis</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            ) : (
-              <div className="text-center space-y-6 max-w-lg mx-auto py-2">
-                <div className="w-14 h-14 rounded-2xl bg-[#1C1510] border border-[#E6BE7A]/35 text-[#DCA95B] mx-auto flex items-center justify-center shadow-[0_0_25px_rgba(220,169,91,0.18)]">
-                  <Lock className="w-6 h-6" />
-                </div>
-
-                <div className="space-y-2">
-                  <h2 className="font-display text-3xl sm:text-4xl font-bold tenebrism-title">
-                    Sign in to audit your resume
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#A6998A] leading-relaxed">
-                    To protect candidate confidentiality and bind diagnostic reports to your personal profile, authenticate before uploading documents.
-                  </p>
-                </div>
-
-                <div
-                  onClick={() => {
-                    addToast('Please sign in or create an account to upload resumes.', 'warning');
-                    navigate('/login');
-                  }}
-                  className="tenebrism-well border-dashed border-[#E6BE7A]/30 hover:border-[#DCA95B] p-8 text-center transition-colors cursor-pointer space-y-1.5"
-                >
-                  <Lock className="w-5 h-5 text-[#DCA95B] mx-auto mb-1" />
-                  <p className="text-sm text-[#FFF8EE] font-medium">Upload locked for unauthenticated visitors</p>
-                  <p className="text-xs text-[#8A7E72]">Click to sign in or initialize a candidate account</p>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
-                  <Link
-                    to="/login"
-                    className="btn-3d-gold w-full sm:w-auto px-7 py-3 text-xs flex items-center justify-center gap-2"
-                  >
-                    <LogIn className="w-3.5 h-3.5" />
-                    <span>Sign In</span>
-                  </Link>
-                  <Link
-                    to="/register"
-                    className="btn-3d-obsidian w-full sm:w-auto px-6 py-3 text-xs flex items-center justify-center gap-2"
-                  >
-                    <span>Create Free Account</span>
-                  </Link>
+                <div className="pt-4 border-t-2 border-black">
+                  <p className="font-display text-lg font-extrabold text-black">{t.name}</p>
+                  <p className="text-xs font-mono font-bold text-black/70">{t.role}</p>
                 </div>
               </div>
-            )}
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* FAQ SECTION */}
-        <section id="faq" className="px-6 py-20 max-w-3xl mx-auto relative z-10">
-          <div className="text-center space-y-2 mb-12">
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#DCA95B] block">Questions</span>
-            <h2 className="font-display text-4xl font-bold tenebrism-title">Frequently asked questions</h2>
+      {/* ─── 9. FINAL CTA (#ffe17c Yellow w/ Dot Pattern) & FOOTER (#171e19) ─── */}
+      <section className="nb-dot-yellow py-24 border-b-2 border-black">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-7">
+          <span className="inline-block px-4 py-1.5 bg-white border-2 border-black rounded-full text-xs font-bold uppercase tracking-wider shadow-[4px_4px_0px_0px_#000000]">
+            Ready When You Are
+          </span>
+          <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tighter text-black leading-[0.95]">
+            Stop leaving offers to guesswork.
+          </h2>
+          <p className="text-base sm:text-lg font-medium text-black/85 max-w-2xl mx-auto">
+            Create your candidate vault in 15 seconds, upload your resume, and get calibrated scores grounded strictly in your actual work.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <Link
+              to={user ? '/dashboard' : '/register'}
+              className="nb-btn-black px-8 py-4 text-base inline-flex items-center gap-2.5"
+            >
+              <span>{user ? 'Open My Dashboard' : 'Start Free Trial'}</span>
+              <ArrowRight className="w-5 h-5" />
+            </Link>
+            <Link
+              to="/login"
+              className="nb-btn-white px-7 py-4 text-base inline-flex items-center gap-2"
+            >
+              <span>Candidate Sign In</span>
+            </Link>
           </div>
+        </div>
+      </section>
 
-          <div className="space-y-3 text-left">
-            {[
-              {
-                q: 'Why is authentication required before uploading a resume?',
-                a: 'Your uploaded resumes, extracted technical skills, and interview readiness metrics belong strictly to your encrypted candidate vault. Authentication prevents unauthorized access or guest leakage.'
-              },
-              {
-                q: 'How does the 27-point ATS evaluation work?',
-                a: 'Our engine evaluates text extractability, single-column structure, standard section headers, quantifiable impact metrics, action verbs, and role-specific keyword coverage.'
-              },
-              {
-                q: 'What is Project Defense Viva?',
-                a: 'Project Defense puts your own resume projects under 7 progressive rounds of architectural cross-examination—testing database selection, caching invalidation, and failure recovery.'
-              },
-              {
-                q: 'Can I preview coding challenges right here?',
-                a: 'Yes. Inside your authenticated workspace, the Coding Sandbox runs Python code directly and benchmarks algorithmic solutions against test cases.'
-              }
-            ].map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div key={idx} className="tenebrism-card p-5 space-y-2">
-                  <button
-                    onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
-                    className="w-full flex items-center justify-between text-left text-xs sm:text-sm font-semibold text-[#FFF8EE]"
-                  >
-                    <span>{faq.q}</span>
-                    {isOpen ? (
-                      <ChevronUp className="w-4 h-4 text-[#DCA95B] shrink-0 ml-2" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4 text-[#8A7E72] shrink-0 ml-2" />
-                    )}
-                  </button>
-                  {isOpen && (
-                    <p className="text-xs sm:text-sm text-[#A6998A] leading-relaxed pt-2.5 border-t border-[#E6BE7A]/15">
-                      {faq.a}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* FINAL CTA */}
-        <section className="px-6 py-20 max-w-4xl mx-auto text-center relative z-10">
-          <div className="tenebrism-card p-10 sm:p-14 space-y-6 border border-[#E6BE7A]/30">
-            <h2 className="font-display text-4xl sm:text-5xl font-bold tenebrism-title">
-              Step into the interview spotlight
-            </h2>
-            <p className="text-xs sm:text-sm text-[#A6998A] max-w-xl mx-auto leading-relaxed">
-              Eliminate unverified resume claims, strengthen weak algorithms, and face any technical panel with total composure.
+      {/* 4-Column Charcoal Footer (#171e19) */}
+      <footer className="bg-[#171e19] text-white py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+          {/* Col 1: Brand */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-[#ffe17c] border-2 border-black rounded-lg flex items-center justify-center">
+                <Zap className="w-5 h-5 text-black fill-black" />
+              </div>
+              <span className="font-display text-2xl font-extrabold tracking-tighter text-white">
+                NexHire AI
+              </span>
+            </div>
+            <p className="text-sm text-[#b7c6c2] leading-relaxed">
+              Calibrated resume audits, live sandbox assessments, and architectural defense prep with zero score inflation.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-              {user ? (
-                <Link to="/dashboard" className="btn-3d-gold px-8 py-3.5 text-xs flex items-center gap-2">
-                  <span>Open Workspace</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              ) : (
-                <>
-                  <Link to="/register" className="btn-3d-gold px-8 py-3.5 text-xs flex items-center gap-2">
-                    <span>Create Free Account</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <Link to="/login" className="btn-3d-obsidian px-7 py-3.5 text-xs">
-                    Sign In
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-
-      </main>
-
-      {/* FOOTER */}
-      <footer className="border-t border-[#E6BE7A]/15 bg-[#050404] py-10 px-6 relative z-10">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-[#8A7E72]">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#FAE1B4] to-[#B27B2E] flex items-center justify-center text-[#160E06]">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div className="text-left">
-              <p className="font-display text-lg font-bold text-[#FFF8EE]">NexHire Atelier</p>
-              <p className="text-[11px] font-mono">Technical Interview &amp; Resume Verification Engine</p>
-            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs font-mono">
-            <button onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume Audit')} className="hover:text-[#DCA95B] transition-colors">Resume Audit</button>
-            <button onClick={() => handleProtectedNavigation('/mock-interview', 'Mock Interview')} className="hover:text-[#DCA95B] transition-colors">Mock Interview</button>
-            <button onClick={() => handleProtectedNavigation('/coding-interview', 'Coding Sandbox')} className="hover:text-[#DCA95B] transition-colors">Coding Sandbox</button>
-            <button onClick={() => handleProtectedNavigation('/resume-builder', 'Resume Studio')} className="hover:text-[#DCA95B] transition-colors">Resume Studio</button>
+          {/* Col 2: Core Modules */}
+          <div className="space-y-3">
+            <h4 className="font-display text-lg font-extrabold text-[#ffe17c]">Modules</h4>
+            <ul className="space-y-2 text-sm text-[#b7c6c2]">
+              <li>
+                <button type="button" onClick={() => handleProtectedNavigation('/resume-analyzer', 'Resume Analyzer')} className="hover:text-[#ffe17c]">
+                  Resume ATS Audit
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleProtectedNavigation('/coding-interview', 'Coding Sandbox')} className="hover:text-[#ffe17c]">
+                  Coding &amp; SQL Sandbox
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleProtectedNavigation('/mock-interview', 'Mock Interview')} className="hover:text-[#ffe17c]">
+                  Mock Interview Stage
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleProtectedNavigation('/project-defense', 'Project Defense')} className="hover:text-[#ffe17c]">
+                  Project Defense Viva
+                </button>
+              </li>
+            </ul>
           </div>
 
-          <p className="text-[11px] font-mono">© 2026 NexHire. All rights reserved.</p>
+          {/* Col 3: Telemetry */}
+          <div className="space-y-3">
+            <h4 className="font-display text-lg font-extrabold text-[#ffe17c]">Telemetry</h4>
+            <ul className="space-y-2 text-sm text-[#b7c6c2]">
+              <li>
+                <button type="button" onClick={() => handleProtectedNavigation('/dashboard', 'Dashboard')} className="hover:text-[#ffe17c]">
+                  Placement Index
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleProtectedNavigation('/analytics', 'Career Analytics')} className="hover:text-[#ffe17c]">
+                  Career Analytics
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleProtectedNavigation('/job-match', 'Job Match')} className="hover:text-[#ffe17c]">
+                  Role Matching
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleProtectedNavigation('/career-roadmap', 'Career Roadmap')} className="hover:text-[#ffe17c]">
+                  Career Roadmap
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Col 4: Social Squares */}
+          <div className="space-y-4">
+            <h4 className="font-display text-lg font-extrabold text-[#ffe17c]">Connect</h4>
+            <p className="text-xs font-mono text-[#b7c6c2]">
+              FastAPI + React + Google Gemini 2.5
+            </p>
+            <div className="flex items-center gap-3">
+              {[
+                { icon: Github, label: 'GitHub', href: '#features' },
+                { icon: Twitter, label: 'Twitter', href: '#features' },
+                { icon: Linkedin, label: 'LinkedIn', href: '#features' },
+                { icon: Globe, label: 'Portal', href: '#features' },
+              ].map((soc) => {
+                const Icon = soc.icon;
+                return (
+                  <a
+                    key={soc.label}
+                    href={soc.href}
+                    aria-label={soc.label}
+                    className="w-10 h-10 bg-[#272727] border-2 border-zinc-400 rounded-lg flex items-center justify-center text-white hover:bg-[#ffe17c] hover:text-black hover:border-black transition-colors"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-12 pt-6 border-t-2 border-[#272727] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-[#b7c6c2]">
+          <span>&copy; {new Date().getFullYear()} NexHire AI Placement Engine.</span>
+          <span>Neo-Brutalist SaaS Edition · Strict 2px Geometry</span>
         </div>
       </footer>
-
     </div>
   );
 }
