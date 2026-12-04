@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { Mail, Lock, ArrowRight, ShieldCheck, ArrowLeft } from 'lucide-react';
-import { motion } from 'framer-motion';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -40,84 +39,89 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen workspace-aurora-bg flex items-center justify-center p-6 relative">
+    <div className="min-h-screen workspace-util-bg flex items-center justify-center p-6 relative font-sans">
       <Link
         to="/"
-        className="absolute top-6 left-6 inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white transition-colors px-3 py-1.5 rounded-xl aurora-glass"
+        className="btn-secondary absolute top-6 left-6 inline-flex items-center gap-1.5"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Back to home</span>
+        <span>Return</span>
       </Link>
 
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="aurora-glass border border-white/[0.14] rounded-3xl max-w-sm w-full p-7 space-y-6 shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
-      >
-        <div className="space-y-1.5 text-center">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 via-indigo-500 to-cyan-400 text-white mx-auto flex items-center justify-center mb-3 shadow-[0_0_24px_rgba(99,102,241,0.5)]">
-            <ShieldCheck className="w-5 h-5" />
+      <div className="util-panel max-w-sm w-full overflow-hidden">
+        <div className="util-header-strip px-5 py-3 flex items-center justify-between font-mono text-xs">
+          <div className="flex items-center gap-2 font-bold uppercase">
+            <ShieldCheck className="w-4 h-4" />
+            <span>AUTH // ACCESS CONTROL</span>
           </div>
-          <h2 className="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-indigo-100 to-cyan-200 bg-clip-text text-transparent">
-            Sign in to NexHire
-          </h2>
-          <p className="text-xs text-slate-400">Access your Aurora Studio workspace</p>
+          <span className="text-[10px] text-[#4B4F47]">SEC-01</span>
         </div>
 
-        {errorMsg && (
-          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs text-rose-200 text-center">
-            {errorMsg}
+        <div className="p-6 space-y-5">
+          <div className="space-y-1 border-b border-[#1B1D1A]/20 pb-3">
+            <h2 className="text-base font-bold font-mono uppercase text-[#1B1D1A]">Sign in</h2>
+            <p className="text-xs text-[#4B4F47]">Authenticate to open workspace diagnostics.</p>
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-slate-300">Email</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@example.com"
-                className="w-full bg-black/35 border border-white/[0.12] rounded-xl py-2.5 pl-10 pr-3.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/50 transition-colors"
-              />
+          {errorMsg && (
+            <div className="p-2.5 border border-[#991B1B] bg-[#991B1B]/10 text-xs font-mono text-[#991B1B]">
+              [ERR] {errorMsg}
             </div>
-          </div>
+          )}
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-slate-300">Password</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full bg-black/35 border border-white/[0.12] rounded-xl py-2.5 pl-10 pr-3.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/50 transition-colors"
-              />
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1">
+              <label className="block text-[11px] font-mono font-semibold uppercase text-[#1B1D1A]">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="w-3.5 h-3.5 text-[#4B4F47] absolute left-3 top-2.5" />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="user@domain.com"
+                  className="w-full py-2 pl-9 pr-3 text-xs font-mono focus:outline-none"
+                />
+              </div>
             </div>
+
+            <div className="space-y-1">
+              <label className="block text-[11px] font-mono font-semibold uppercase text-[#1B1D1A]">
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="w-3.5 h-3.5 text-[#4B4F47] absolute left-3 top-2.5" />
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full py-2 pl-9 pr-3 text-xs font-mono focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-primary w-full py-2.5 flex items-center justify-center gap-1.5"
+            >
+              <span className="util-ink-light">{loading ? 'AUTHENTICATING...' : 'AUTHENTICATE'}</span>
+              <ArrowRight className="w-3.5 h-3.5 util-ink-light" />
+            </button>
+          </form>
+
+          <div className="text-center text-xs font-mono text-[#4B4F47] pt-3 border-t border-[#1B1D1A]/20">
+            UNREGISTERED?{' '}
+            <Link to="/register" className="text-[#1B1D1A] font-bold underline uppercase">
+              Create account
+            </Link>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn-primary w-full py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 mt-2"
-          >
-            <span>{loading ? 'Signing in...' : 'Sign in'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </form>
-
-        <div className="text-center text-xs text-slate-400 pt-2 border-t border-white/[0.08]">
-          Don't have an account?{' '}
-          <Link to="/register" className="text-cyan-300 hover:text-cyan-200 font-semibold hover:underline">
-            Create account
-          </Link>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -25,8 +25,9 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Manrope', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['Geist Mono', 'JetBrains Mono', 'ui-monospace', 'monospace'],
+        sans: ['IBM Plex Sans', 'Manrope', 'system-ui', 'sans-serif'],
+        display: ['IBM Plex Mono', 'monospace'],
+        mono: ['IBM Plex Mono', 'Geist Mono', 'ui-monospace', 'monospace'],
       }
     },
   },

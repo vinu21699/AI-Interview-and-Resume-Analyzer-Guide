@@ -172,134 +172,187 @@ body {
 }
 
 @layer utilities {
-  /* Aurora Glassmorphism 2.0 Workspace Canvas & Surfaces */
-  .workspace-aurora-bg {
-    background-color: #070913;
+  /* ==========================================================================
+     MILITARY-INDUSTRIAL UTILITARIAN DESIGN SYSTEM
+     Function-First • Grid Layout • Monospaced Signage • Muted Stone & Olive
+     ========================================================================== */
+  .workspace-util-bg {
+    background-color: #E4E3DC;
+    color: #1B1D1A;
     background-image:
-      radial-gradient(ellipse 70% 45% at 10% -5%, rgba(124, 58, 237, 0.24), transparent 65%),
-      radial-gradient(ellipse 65% 45% at 92% 8%, rgba(6, 182, 212, 0.20), transparent 65%),
-      radial-gradient(circle 520px at 80% 72%, rgba(16, 185, 129, 0.12), transparent 70%),
-      radial-gradient(circle 500px at 15% 85%, rgba(236, 72, 153, 0.12), transparent 70%),
-      radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+      linear-gradient(to right, rgba(27, 29, 26, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(27, 29, 26, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
 
-  .aurora-glass {
-    background: linear-gradient(145deg, rgba(22, 29, 52, 0.72) 0%, rgba(12, 16, 32, 0.78) 100%);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16), 0 16px 40px -12px rgba(0, 0, 0, 0.55);
+  .util-panel {
+    background-color: #F2F1EC;
+    color: #1B1D1A;
+    border: 1px solid #1B1D1A;
+    border-radius: 2px;
   }
 
-  .aurora-glass-hover {
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-                border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .aurora-glass-hover:hover {
-    transform: translateY(-2px);
-    border-color: rgba(125, 211, 252, 0.32);
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.25), 0 22px 48px -12px rgba(0, 0, 0, 0.65), 0 0 28px rgba(99, 102, 241, 0.16);
+  .util-subpanel {
+    background-color: #E9E8E1;
+    color: #1B1D1A;
+    border: 1px solid rgba(27, 29, 26, 0.35);
+    border-radius: 2px;
   }
 
-  /* Glossy Frosted Card Surfaces (inherited by internal workspace modules) */
-  .glass-card,
-  .app-card {
-    background: linear-gradient(145deg, rgba(22, 29, 52, 0.68) 0%, rgba(13, 18, 34, 0.75) 100%);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 1rem;
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12), 0 12px 32px -10px rgba(0, 0, 0, 0.5);
+  .util-header-strip {
+    background-color: #D7D6CE;
+    color: #1B1D1A;
+    border-bottom: 1px solid #1B1D1A;
   }
 
-  .glass-card-hover {
-    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-                border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  .util-btn {
+    border: 1px solid #1B1D1A;
+    border-radius: 2px;
+    font-family: 'IBM Plex Mono', 'Geist Mono', monospace;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    transition: background-color 120ms ease, color 120ms ease;
   }
-  .glass-card-hover:hover {
-    transform: translateY(-1px);
-    border-color: rgba(129, 140, 248, 0.32);
-  }
-
-  .app-card-raised {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 0.75rem;
+  .util-btn:active {
+    transform: translateY(1px);
   }
 
-  /* Glossy Heading */
+  /* Scoped Utilitarian Adaptation for Shared Internal Pages */
+  .workspace-util-bg .glass-card,
+  .workspace-util-bg .app-card,
+  .workspace-util-bg .bg-\[\#19191b\],
+  .workspace-util-bg .bg-slate-900,
+  .workspace-util-bg .bg-slate-900\/60,
+  .workspace-util-bg .bg-slate-900\/70,
+  .workspace-util-bg .bg-slate-900\/80 {
+    background-color: #F2F1EC !important;
+    background-image: none !important;
+    border: 1px solid #1B1D1A !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    color: #1B1D1A !important;
+  }
+
+  .workspace-util-bg .app-card-raised,
+  .workspace-util-bg .bg-\[\#232325\],
+  .workspace-util-bg .bg-slate-800,
+  .workspace-util-bg .bg-slate-800\/60 {
+    background-color: #E7E6DF !important;
+    border: 1px solid rgba(27, 29, 26, 0.4) !important;
+    border-radius: 2px !important;
+    color: #1B1D1A !important;
+  }
+
+  .workspace-util-bg .bg-\[\#141415\],
+  .workspace-util-bg .bg-\[\#0f0f10\] {
+    background-color: transparent !important;
+  }
+
+  .workspace-util-bg .text-white:not(.util-ink-light),
+  .workspace-util-bg .text-slate-100:not(.util-ink-light),
+  .workspace-util-bg .text-slate-200:not(.util-ink-light),
+  .workspace-util-bg .text-\[\#ededed\]:not(.util-ink-light) {
+    color: #1B1D1A !important;
+  }
+
+  .workspace-util-bg .text-slate-300:not(.util-ink-light),
+  .workspace-util-bg .text-slate-400:not(.util-ink-light),
+  .workspace-util-bg .text-\[\#a1a1a6\]:not(.util-ink-light),
+  .workspace-util-bg .text-\[\#85858b\]:not(.util-ink-light) {
+    color: #4B4F47 !important;
+  }
+
+  .workspace-util-bg .text-emerald-400:not(.util-ink-light),
+  .workspace-util-bg .text-emerald-300:not(.util-ink-light) {
+    color: #364B2E !important;
+  }
+
+  .workspace-util-bg .text-amber-400:not(.util-ink-light),
+  .workspace-util-bg .text-amber-300:not(.util-ink-light) {
+    color: #9A4D06 !important;
+  }
+
+  .workspace-util-bg .text-rose-400:not(.util-ink-light),
+  .workspace-util-bg .text-rose-300:not(.util-ink-light) {
+    color: #991B1B !important;
+  }
+
+  .workspace-util-bg .text-indigo-400:not(.util-ink-light),
+  .workspace-util-bg .text-cyan-400:not(.util-ink-light),
+  .workspace-util-bg .text-purple-400:not(.util-ink-light) {
+    color: #3A4435 !important;
+  }
+
+  .workspace-util-bg input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .workspace-util-bg textarea,
+  .workspace-util-bg select {
+    background-color: #FFFFFF !important;
+    color: #1B1D1A !important;
+    border: 1px solid #1B1D1A !important;
+    border-radius: 2px !important;
+  }
+
   .gradient-text {
-    background: linear-gradient(135deg, #FFFFFF 0%, #C7D2FE 45%, #38BDF8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #1B1D1A;
     font-weight: 700;
   }
 
-  /* Glossy Vibrant Workspace Buttons */
   .gradient-btn,
   .btn-primary {
-    background: linear-gradient(135deg, #6366F1 0%, #06B6D4 100%);
-    color: #ffffff;
+    background-color: #1B1D1A !important;
+    color: #F2F1EC !important;
+    font-family: 'IBM Plex Mono', 'Geist Mono', monospace;
     font-weight: 600;
-    font-size: 0.875rem;
-    padding: 0.5rem 1rem;
-    border-radius: 0.625rem;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 20px -4px rgba(99, 102, 241, 0.45);
-    transition: all 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.5rem 0.875rem;
+    border-radius: 2px !important;
+    border: 1px solid #1B1D1A !important;
+    box-shadow: none !important;
+    transition: background-color 120ms ease;
   }
   .gradient-btn:hover,
   .btn-primary:hover {
-    filter: brightness(1.1);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 26px -4px rgba(6, 182, 212, 0.5);
-  }
-  .gradient-btn:active,
-  .btn-primary:active {
-    transform: scale(0.98);
+    background-color: #3D4635 !important;
   }
 
   .btn-secondary {
-    background: rgba(255, 255, 255, 0.06);
-    color: #f1f5f9;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(12px);
-    font-weight: 500;
-    font-size: 0.875rem;
-    padding: 0.5rem 1rem;
-    border-radius: 0.625rem;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    transition: all 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color: #E4E3DC !important;
+    color: #1B1D1A !important;
+    border: 1px solid #1B1D1A !important;
+    font-family: 'IBM Plex Mono', 'Geist Mono', monospace;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.5rem 0.875rem;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    transition: background-color 120ms ease;
   }
   .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.11);
-    border-color: rgba(165, 180, 252, 0.35);
-  }
-  .btn-secondary:active {
-    transform: scale(0.98);
+    background-color: #D2D1C8 !important;
   }
 
   .btn-accent {
-    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
-    color: #031d16;
+    background-color: #4B5542 !important;
+    color: #F2F1EC !important;
+    font-family: 'IBM Plex Mono', 'Geist Mono', monospace;
     font-weight: 600;
-    font-size: 0.875rem;
-    padding: 0.5rem 1rem;
-    border-radius: 0.625rem;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px -4px rgba(16, 185, 129, 0.4);
-    transition: all 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.5rem 0.875rem;
+    border-radius: 2px !important;
+    border: 1px solid #1B1D1A !important;
+    box-shadow: none !important;
+    transition: background-color 120ms ease;
   }
   .btn-accent:hover {
-    filter: brightness(1.08);
-  }
-  .btn-accent:active {
-    transform: scale(0.98);
+    background-color: #3B4433 !important;
   }
 
-  /* Quiet Tabular Figure Numerals */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
@@ -321,13 +374,13 @@ html:not(.dark) body {
   color: #171717;
 }
 
-html:not(.dark) main,
+html:not(.dark) main:not(.util-main),
 html:not(.dark) .bg-slate-950,
 html:not(.dark) .bg-\[\#070b14\] {
   background-color: #fafafa !important;
 }
 
-html:not(.dark) header {
+html:not(.dark) header:not(.util-header) {
   background-color: rgba(255, 255, 255, 0.9) !important;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
 }

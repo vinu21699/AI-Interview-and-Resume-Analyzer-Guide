@@ -1,12 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
-import { Sun, Moon, LogOut, ShieldCheck, Sparkles, Menu, X } from 'lucide-react';
+import { LogOut, ShieldCheck, Menu, X } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }) {
   const { user, logout } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -18,99 +16,83 @@ export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }) {
   };
 
   return (
-    <header className="sticky top-3 z-40 w-full max-w-7xl mx-auto px-4 sm:px-6">
-      <div className="aurora-glass rounded-2xl px-4 sm:px-6 h-16 flex items-center justify-between border border-white/[0.14] shadow-[0_14px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.2)]">
+    <header className="util-header sticky top-0 z-40 w-full bg-[#D7D6CE] border-b border-[#1B1D1A]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between font-mono">
         
-        {/* Brand Emblem */}
+        {/* System Identification */}
         <div className="flex items-center gap-3">
           {setMobileMenuOpen && (
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl bg-white/[0.06] border border-white/[0.1] text-slate-200 hover:text-white"
+              className="md:hidden p-1.5 border border-[#1B1D1A] bg-[#F2F1EC] text-[#1B1D1A]"
               aria-label="Toggle workspace menu"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           )}
 
-          <Link to={isAdmin ? "/admin" : "/dashboard"} className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 via-indigo-500 to-cyan-400 flex items-center justify-center text-white shadow-[0_0_20px_rgba(99,102,241,0.55),inset_0_1px_1px_rgba(255,255,255,0.55)] border border-white/25 group-hover:scale-105 transition-transform">
-              <ShieldCheck className="w-4 h-4" />
+          <Link to={isAdmin ? "/admin" : "/dashboard"} className="flex items-center gap-2.5">
+            <div className="w-7 h-7 bg-[#1B1D1A] text-[#F2F1EC] util-ink-light flex items-center justify-center">
+              <ShieldCheck className="w-4 h-4 util-ink-light" />
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-bold text-base tracking-tight bg-gradient-to-r from-white via-indigo-100 to-cyan-200 bg-clip-text text-transparent">
-                NexHire
-              </span>
-              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-500/20 to-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-                {isAdmin ? 'Admin Studio' : 'Aurora Studio'}
+            <div className="flex items-center gap-2 text-xs">
+              <span className="font-bold tracking-wider text-[#1B1D1A] uppercase">NEXHIRE</span>
+              <span className="text-[#4B4F47]">//</span>
+              <span className="px-1.5 py-0.5 bg-[#4B5542] text-[#F2F1EC] util-ink-light text-[10px] uppercase tracking-wider">
+                {isAdmin ? 'SYS-ADMIN' : 'OPS-2.0'}
               </span>
             </div>
           </Link>
         </div>
 
-        {/* Right Controls */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        {/* Operational Status & Operator Controls */}
+        <div className="flex items-center gap-2 sm:gap-3 text-[11px]">
           {isAdmin ? (
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-xs text-rose-200 font-medium shadow-[0_0_16px_rgba(244,63,94,0.2)]">
-              <Sparkles className="w-3.5 h-3.5 text-rose-400" />
-              <span>Admin Authority</span>
+            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 border border-[#1B1D1A] bg-[#991B1B] text-[#F2F1EC] util-ink-light uppercase">
+              <span className="w-1.5 h-1.5 bg-[#F2F1EC] util-ink-light"></span>
+              <span className="util-ink-light">ROLE: ADMIN</span>
             </div>
           ) : (
             user?.preferred_job_role && (
-              <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 border border-emerald-400/30 text-xs text-emerald-200 font-medium shadow-[0_0_16px_rgba(16,185,129,0.18)]">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>{user.preferred_job_role}</span>
+              <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 border border-[#1B1D1A] bg-[#F2F1EC] text-[#1B1D1A] uppercase">
+                <span className="w-1.5 h-1.5 bg-[#4B5542]"></span>
+                <span>TARGET: {user.preferred_job_role}</span>
               </div>
             )
           )}
 
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-slate-300 hover:text-white transition-all"
-            title="Toggle theme"
-            aria-label="Toggle theme"
-          >
-            {isDark ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-indigo-400" />}
-          </button>
-
           {user ? (
-            <div className="flex items-center gap-2.5 pl-2.5 border-l border-white/[0.1]">
+            <div className="flex items-center gap-2 pl-2 border-l border-[#1B1D1A]/30">
               <Link
                 to="/profile"
-                className={`flex items-center gap-2.5 p-1 pr-2.5 rounded-xl transition-all ${
+                className={`flex items-center gap-2 px-2.5 py-1 border border-[#1B1D1A] transition-colors ${
                   location.pathname === '/profile'
-                    ? 'bg-white/[0.12] border border-cyan-400/30'
-                    : 'hover:bg-white/[0.06]'
+                    ? 'bg-[#4B5542] text-[#F2F1EC] util-ink-light'
+                    : 'bg-[#F2F1EC] text-[#1B1D1A] hover:bg-[#E4E3DC]'
                 }`}
               >
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-fuchsia-500 via-violet-500 to-cyan-500 p-[1.5px] shadow-[0_0_14px_rgba(168,85,247,0.4)]">
-                  <div className="w-full h-full rounded-[10px] bg-[#0b1022] flex items-center justify-center font-bold text-xs text-white">
-                    {user.name ? user.name[0].toUpperCase() : 'U'}
-                  </div>
-                </div>
-                <div className="hidden sm:block text-left">
-                  <span className="block text-xs font-semibold text-white leading-tight">{user.name}</span>
-                  <span className="block text-[10px] text-slate-400 font-mono leading-tight">{user.email}</span>
-                </div>
+                <span className={`font-bold uppercase ${location.pathname === '/profile' ? 'util-ink-light' : ''}`}>
+                  {user.name}
+                </span>
+                <span className={`hidden sm:inline ${location.pathname === '/profile' ? 'util-ink-light opacity-80' : 'text-[#4B4F47]'}`}>
+                  [{user.email}]
+                </span>
               </Link>
 
               <button
                 onClick={handleLogout}
-                className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-300 hover:text-rose-200 transition-all"
+                className="util-btn px-2.5 py-1 bg-[#F2F1EC] hover:bg-[#991B1B] hover:text-[#F2F1EC] text-[#1B1D1A] flex items-center gap-1 text-[11px] uppercase"
                 title="Logout"
                 aria-label="Logout"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Exit</span>
               </button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Link to="/login" className="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition-colors">
-                Log in
-              </Link>
-              <Link to="/register" className="btn-primary text-xs py-1.5">
-                Get started
-              </Link>
+              <Link to="/login" className="btn-secondary py-1 px-2.5">Log in</Link>
+              <Link to="/register" className="btn-primary py-1 px-2.5">Register</Link>
             </div>
           )}
         </div>
