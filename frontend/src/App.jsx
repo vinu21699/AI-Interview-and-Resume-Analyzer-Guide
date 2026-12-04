@@ -64,13 +64,14 @@ function AdminAccessGuard({ children }) {
 function ProtectedLayout() {
   const { user, loading } = useAuth();
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#141415] text-white flex items-center justify-center font-sans">
-        <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
-          <span className="w-3.5 h-3.5 rounded-full border border-emerald-500 border-t-transparent animate-spin"></span>
-          <span>Loading session...</span>
+      <div className="min-h-screen workspace-aurora-bg text-white flex items-center justify-center font-sans">
+        <div className="aurora-glass px-5 py-3 rounded-2xl flex items-center gap-2.5 text-xs text-cyan-200 font-mono">
+          <span className="w-4 h-4 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin"></span>
+          <span>Loading Aurora workspace...</span>
         </div>
       </div>
     );
@@ -82,40 +83,38 @@ function ProtectedLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#141415] text-slate-100 flex flex-col font-sans">
-      <Navbar />
-      <div className="flex flex-1">
-        <Sidebar />
-        <main className="flex-1 bg-[#141415] min-h-[calc(100vh-56px)]">
-          <Routes>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/resume-claim-verification" element={<ResumeClaimVerification />} />
-            <Route path="/project-defense" element={<ProjectDefense />} />
-            <Route path="/company-prep" element={<CompanyPrep />} />
-            <Route path="/resume-analyzer" element={<ResumeAnalyzer />} />
-            <Route path="/job-match" element={<JobMatch />} />
-            <Route path="/mock-interview" element={<MockInterview />} />
-            <Route path="/coding-interview" element={<CodingInterview />} />
-            <Route path="/career-roadmap" element={<CareerRoadmap />} />
-            <Route path="/learning-assistant" element={<LearningAssistant />} />
-            <Route path="/resume-builder" element={<ResumeBuilder />} />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/system-analytics" element={<Navigate to="/admin?tab=analytics" replace />} />
-            <Route path="/system_analytics" element={<Navigate to="/admin?tab=analytics" replace />} />
-            <Route path="/admin/analytics" element={<Navigate to="/admin?tab=analytics" replace />} />
-            <Route
-              path="/admin"
-              element={
-                <AdminAccessGuard>
-                  <AdminPanel />
-                </AdminAccessGuard>
-              }
-            />
-            <Route path="/profile" element={<UserProfile />} />
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-          </Routes>
-        </main>
-      </div>
+    <div className="min-h-screen workspace-aurora-bg text-slate-100 flex flex-col font-sans">
+      <Navbar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
+      <Sidebar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
+      <main className="flex-1 w-full">
+        <Routes>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/resume-claim-verification" element={<ResumeClaimVerification />} />
+          <Route path="/project-defense" element={<ProjectDefense />} />
+          <Route path="/company-prep" element={<CompanyPrep />} />
+          <Route path="/resume-analyzer" element={<ResumeAnalyzer />} />
+          <Route path="/job-match" element={<JobMatch />} />
+          <Route path="/mock-interview" element={<MockInterview />} />
+          <Route path="/coding-interview" element={<CodingInterview />} />
+          <Route path="/career-roadmap" element={<CareerRoadmap />} />
+          <Route path="/learning-assistant" element={<LearningAssistant />} />
+          <Route path="/resume-builder" element={<ResumeBuilder />} />
+          <Route path="/analytics" element={<Analytics />} />
+          <Route path="/system-analytics" element={<Navigate to="/admin?tab=analytics" replace />} />
+          <Route path="/system_analytics" element={<Navigate to="/admin?tab=analytics" replace />} />
+          <Route path="/admin/analytics" element={<Navigate to="/admin?tab=analytics" replace />} />
+          <Route
+            path="/admin"
+            element={
+              <AdminAccessGuard>
+                <AdminPanel />
+              </AdminAccessGuard>
+            }
+          />
+          <Route path="/profile" element={<UserProfile />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </main>
       <Footer />
     </div>
   );
