@@ -97,7 +97,7 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
   if (isAdmin) {
     return (
       <nav aria-label="Admin navigation" className="w-full max-w-6xl mx-auto px-4 pt-6">
-        <div className="bg-white rounded-full p-2 border border-stone-100 shadow-soft flex flex-wrap items-center gap-2">
+        <div className="bg-white rounded-full p-2 border border-stone-300 shadow-soft flex flex-wrap items-center gap-2">
           {adminNavItems.map((item) => {
             const Icon = item.icon;
             const isTabActive = activeTab === item.tab;
@@ -133,7 +133,7 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
   return (
     <div className="w-full max-w-6xl mx-auto px-4 pt-6 space-y-2.5">
       <div className={`${mobileMenuOpen ? 'block' : 'hidden md:block'}`}>
-        <div className="bg-white rounded-full p-2 border border-stone-100 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="bg-white rounded-full p-2 border border-stone-300 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {WORKSPACE_HUBS.map((hub) => {
               const Icon = hub.icon;
@@ -189,7 +189,7 @@ export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen }) {
                 `px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap ${
                   isActive
                     ? 'bg-[#C9B393] text-[#292524]'
-                    : 'bg-white border border-stone-200 text-[#57534E]'
+                    : 'bg-white border border-stone-300 text-[#57534E]'
                 }`
               }
             >

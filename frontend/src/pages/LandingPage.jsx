@@ -169,7 +169,7 @@ export default function LandingPage() {
       {/* ─── FLOATING PILL NAVIGATION (70% white, 20px backdrop-blur, coral logo w/ white dot, stone pill CTA) ─── */}
       <div className="fixed top-4 inset-x-0 z-40 px-4">
         <header
-          className="w-[calc(100%-32px)] sm:w-full max-w-5xl mx-auto h-14 px-4 sm:px-6 rounded-full border border-stone-200/70 shadow-soft flex items-center justify-between gap-4"
+          className="w-[calc(100%-32px)] sm:w-full max-w-5xl mx-auto h-14 px-4 sm:px-6 rounded-full border border-stone-300 shadow-soft flex items-center justify-between gap-4"
           style={{
             backgroundColor: 'rgba(255, 255, 255, 0.70)',
             backdropFilter: 'blur(20px)',
@@ -240,7 +240,7 @@ export default function LandingPage() {
         />
 
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-7">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-stone-200 shadow-soft text-sm font-medium text-[#57534E]">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-stone-300 shadow-soft text-sm font-medium text-[#57534E]">
             <Sparkles className="w-3.5 h-3.5 text-[#C9B393]" />
             <span>A quieter space for technical interview prep</span>
           </div>
@@ -302,7 +302,7 @@ export default function LandingPage() {
               key={item.time}
               type="button"
               onClick={() => handleProtectedNavigation(item.route, item.text)}
-              className="group w-[288px] h-[160px] shrink-0 bg-white rounded-3xl p-6 shadow-soft border border-stone-100 flex flex-col justify-between text-left transition-transform duration-300 hover:-translate-y-1"
+              className="group w-[288px] h-[160px] shrink-0 bg-white rounded-3xl p-6 shadow-soft border border-stone-300 flex flex-col justify-between text-left transition-transform duration-300 hover:-translate-y-1"
             >
               <span className="text-[14px] text-stone-400">{item.time}</span>
               <p className={`text-[20px] leading-snug font-medium text-stone-800 transition-colors duration-300 ${item.hoverClass}`}>
@@ -455,7 +455,7 @@ export default function LandingPage() {
             {DIARY_NOTES.map((entry, idx) => (
               <article
                 key={idx}
-                className={`bg-white rounded-[2rem] p-8 shadow-soft border border-stone-100 flex flex-col justify-between gap-6 ${entry.rotate}`}
+                className={`bg-white rounded-[2rem] p-8 shadow-soft border border-stone-300 flex flex-col justify-between gap-6 ${entry.rotate}`}
               >
                 <p className="text-base text-[#292524] leading-relaxed">
                   &ldquo;{entry.note}&rdquo;
@@ -490,7 +490,7 @@ export default function LandingPage() {
               return (
                 <div
                   key={item.q}
-                  className="bg-white rounded-2xl border border-stone-100 shadow-soft overflow-hidden"
+                  className="bg-white rounded-2xl border border-stone-300 shadow-soft overflow-hidden"
                 >
                   <button
                     type="button"
@@ -557,7 +557,7 @@ export default function LandingPage() {
               value={waitlistEmail}
               onChange={(e) => setWaitlistEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full flex-1 px-5 py-3.5 rounded-full bg-stone-50 border border-stone-200 text-base text-[#292524] placeholder:text-[#57534E] focus:outline-none focus:border-[#C9B393]"
+              className="w-full flex-1 px-5 py-3.5 rounded-full bg-stone-50 border border-stone-300 text-base text-[#292524] placeholder:text-[#57534E] focus:outline-none focus:border-[#C9B393]"
             />
             <button
               type="submit"
@@ -568,7 +568,7 @@ export default function LandingPage() {
           </form>
         </div>
 
-        <footer className="relative z-10 max-w-5xl mx-auto mt-24 pt-8 border-t border-stone-200/70 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#57534E]">
+        <footer className="relative z-10 max-w-5xl mx-auto mt-24 pt-8 border-t border-stone-300 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#57534E]">
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full bg-[#C9B393]" />
             <span>nexhire studio</span>

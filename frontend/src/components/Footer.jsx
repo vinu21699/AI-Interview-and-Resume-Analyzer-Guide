@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 export default function Footer() {
   return (
     <footer className="w-full max-w-6xl mx-auto px-4 pb-8 pt-4">
-      <div className="border-t border-stone-200/80 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#57534E]">
+      <div className="border-t border-stone-300 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#57534E]">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-[#C9B393]" />
           <span>nexhire studio</span>

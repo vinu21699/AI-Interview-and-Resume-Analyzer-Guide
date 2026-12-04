@@ -83,7 +83,7 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-300 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
               />
             </div>
           </div>
@@ -98,7 +98,7 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-300 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
               />
             </div>
           </div>
@@ -119,7 +119,7 @@ export default function Login() {
           </button>
         </form>
 
-        <div className="text-center text-sm text-[#57534E] pt-3 border-t border-stone-100">
+        <div className="text-center text-sm text-[#57534E] pt-3 border-t border-stone-300">
           New here?{' '}
           <Link to="/register" className="text-[#292524] font-medium underline underline-offset-4">
             Create your space

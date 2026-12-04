@@ -18,7 +18,7 @@ export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }) {
   return (
     <div className="sticky top-3 z-40 px-4">
       <header
-        className="w-[calc(100%-8px)] sm:w-full max-w-6xl mx-auto h-14 px-4 sm:px-6 rounded-full border border-stone-200/70 shadow-soft flex items-center justify-between gap-4"
+        className="w-[calc(100%-8px)] sm:w-full max-w-6xl mx-auto h-14 px-4 sm:px-6 rounded-full border border-stone-300 shadow-soft flex items-center justify-between gap-4"
         style={{
           backgroundColor: 'rgba(255, 255, 255, 0.72)',
           backdropFilter: 'blur(20px)',
@@ -63,13 +63,13 @@ export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }) {
           )}
 
           {user ? (
-            <div className="flex items-center gap-2.5 pl-2.5 border-l border-stone-200">
+            <div className="flex items-center gap-2.5 pl-2.5 border-l border-stone-300">
               <Link
                 to="/profile"
                 className={`flex items-center gap-2 px-3 py-1 rounded-full border transition-colors ${
                   location.pathname === '/profile'
                     ? 'bg-[#F2EAE0] border-[#C9B393] text-[#292524]'
-                    : 'bg-stone-50 border-stone-200 text-[#57534E] hover:text-[#292524]'
+                    : 'bg-stone-50 border-stone-300 text-[#57534E] hover:text-[#292524]'
                 }`}
               >
                 <span className="w-2 h-2 rounded-full bg-[#C9B393]" />

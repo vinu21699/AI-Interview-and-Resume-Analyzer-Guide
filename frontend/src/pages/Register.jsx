@@ -86,7 +86,7 @@ export default function Register() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Alex Mercer"
-                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-300 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
               />
             </div>
           </div>
@@ -101,7 +101,7 @@ export default function Register() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="alex@example.com"
-                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-300 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
               />
             </div>
           </div>
@@ -116,7 +116,7 @@ export default function Register() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-300 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
               />
             </div>
           </div>
@@ -128,7 +128,7 @@ export default function Register() {
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-200 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
+                className="w-full py-3 pl-11 pr-4 text-sm bg-stone-50 border border-stone-300 rounded-full text-[#292524] focus:border-[#C9B393] focus:outline-none"
               >
                 <option value="Software Engineer">Software Engineer</option>
                 <option value="Frontend Developer">Frontend Developer</option>
@@ -157,7 +157,7 @@ export default function Register() {
           </button>
         </form>
 
-        <div className="text-center text-sm text-[#57534E] pt-3 border-t border-stone-100">
+        <div className="text-center text-sm text-[#57534E] pt-3 border-t border-stone-300">
           Already registered?{' '}
           <Link to="/login" className="text-[#292524] font-medium underline underline-offset-4">
             Sign in

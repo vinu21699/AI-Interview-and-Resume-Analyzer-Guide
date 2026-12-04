@@ -10,7 +10,7 @@ import api from '../services/api';
 const SoftlyTooltip = ({ active, payload, label }) => {
   if (!active || !payload || !payload.length) return null;
   return (
-    <div className="bg-white border border-stone-100 rounded-2xl px-3.5 py-2.5 shadow-soft">
+    <div className="bg-white border border-stone-300 rounded-2xl px-3.5 py-2.5 shadow-soft">
       <p className="text-sm font-medium text-[#57534E] mb-1">{label}</p>
       {payload.map((entry, idx) => (
         <div key={idx} className="flex items-center justify-between gap-4 text-sm text-[#292524]">
@@ -119,7 +119,7 @@ export default function Analytics() {
                 <TrendingUp className="w-4 h-4 text-[#C9B393]" />
                 <span>Score trajectory</span>
               </h3>
-              <div className="bg-[#FDFCF8] border border-stone-100 rounded-3xl p-3 h-64">
+              <div className="bg-[#FDFCF8] border border-stone-300 rounded-3xl p-3 h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={stats.trajectory || []}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0ece4" />
@@ -137,7 +137,7 @@ export default function Analytics() {
                 <Award className="w-4 h-4 text-[#57534E]" />
                 <span>Component breakdown</span>
               </h3>
-              <div className="bg-[#FDFCF8] border border-stone-100 rounded-3xl p-3 h-64">
+              <div className="bg-[#FDFCF8] border border-stone-300 rounded-3xl p-3 h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={categoryScoreData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0ece4" />

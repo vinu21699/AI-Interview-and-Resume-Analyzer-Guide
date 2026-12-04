@@ -13,6 +13,10 @@
 }
 
 @layer base {
+  html {
+    font-size: 17.5px;
+  }
+
   body {
     background-color: #FDFCF8;
     color: #292524;
@@ -45,28 +49,29 @@
 
 .soft-card {
   background-color: #ffffff;
-  border: 1px solid #f0ece4;
+  border: 1.5px solid #c9c2b5;
   border-radius: 2rem;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06);
 }
 
 .soft-card-sage {
   background-color: #E8EFE8;
-  border: 1px solid rgba(41, 37, 36, 0.06);
+  border: 1.5px solid rgba(41, 37, 36, 0.24);
   border-radius: 2rem;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06);
 }
 
 .soft-card-lavender {
   background-color: #EDE8DF;
-  border: 1px solid rgba(41, 37, 36, 0.06);
+  border: 1.5px solid rgba(41, 37, 36, 0.24);
   border-radius: 2rem;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06);
 }
 
 .soft-pill-coral {
   background-color: #C9B393;
   color: #292524;
+  border: 1.5px solid #9f8665;
   border-radius: 9999px;
   font-weight: 500;
   box-shadow: 0 4px 20px -2px rgba(201, 179, 147, 0.45);
@@ -95,7 +100,7 @@
 .soft-pill-white {
   background-color: #ffffff;
   color: #292524;
-  border: 1px solid #e7e5e4;
+  border: 1.5px solid #bcb4a6;
   border-radius: 9999px;
   font-weight: 500;
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
@@ -134,16 +139,16 @@
 .workspace-softly-bg .app-card {
   background-color: #ffffff !important;
   color: #292524 !important;
-  border: 1px solid #f0ece4 !important;
+  border: 1.5px solid #c9c2b5 !important;
   border-radius: 2rem !important;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06) !important;
 }
 
 .workspace-softly-bg .bg-\[\#141415\],
 .workspace-softly-bg .bg-\[\#232325\] {
   background-color: #F6F4EF !important;
   color: #292524 !important;
-  border: 1px solid #e7e5e4 !important;
+  border: 1.5px solid #d1cabd !important;
   border-radius: 1.5rem !important;
 }
 
@@ -163,7 +168,7 @@
 .workspace-softly-bg select,
 .workspace-softly-bg textarea {
   background-color: #fafaf9 !important;
-  border: 1px solid #e7e5e4 !important;
+  border: 1.5px solid #bdb5a7 !important;
   color: #292524 !important;
   border-radius: 9999px !important;
 }

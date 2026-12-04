@@ -14,7 +14,7 @@ import {
 const SoftlyChartTooltip = ({ active, payload, label }) => {
   if (!active || !payload || !payload.length) return null;
   return (
-    <div className="bg-white border border-stone-100 rounded-2xl px-3.5 py-2.5 shadow-soft">
+    <div className="bg-white border border-stone-300 rounded-2xl px-3.5 py-2.5 shadow-soft">
       <p className="text-sm font-medium text-[#57534E] mb-1">{label}</p>
       {payload.map((entry, idx) => (
         <div key={idx} className="flex items-center justify-between gap-4 text-sm text-[#292524]">
@@ -156,7 +156,7 @@ export default function AdminPanel() {
             className={`px-5 py-2 rounded-full text-sm font-medium shrink-0 transition-colors ${
               activeTab === tab.id
                 ? 'bg-[#C9B393] text-[#292524]'
-                : 'bg-white border border-stone-200 text-[#57534E] hover:text-[#292524]'
+                : 'bg-white border border-stone-300 text-[#57534E] hover:text-[#292524]'
             }`}
           >
             {tab.label}
@@ -252,7 +252,7 @@ export default function AdminPanel() {
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
                       placeholder="Search users..."
-                      className="w-full py-2 pl-9 pr-3 text-sm rounded-full bg-stone-50 border border-stone-200"
+                      className="w-full py-2 pl-9 pr-3 text-sm rounded-full bg-stone-50 border border-stone-300"
                     />
                   </div>
 
@@ -275,7 +275,7 @@ export default function AdminPanel() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-stone-200 text-[#57534E]">
+                    <tr className="border-b border-stone-300 text-[#57534E]">
                       <th className="p-2.5 font-medium">ID</th>
                       <th className="p-2.5 font-medium">Name</th>
                       <th className="p-2.5 font-medium">Email</th>
@@ -372,7 +372,7 @@ export default function AdminPanel() {
                     <Activity className="w-4 h-4 text-[#C9B393]" />
                     <span>Weekly feature usage</span>
                   </h3>
-                  <div className="bg-[#FDFCF8] border border-stone-100 rounded-3xl p-3 h-64">
+                  <div className="bg-[#FDFCF8] border border-stone-300 rounded-3xl p-3 h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={analyticsData?.usage_trends || usageChartData}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#f0ece4" />
@@ -392,7 +392,7 @@ export default function AdminPanel() {
                     <Cpu className="w-4 h-4 text-[#57534E]" />
                     <span>API response time (ms)</span>
                   </h3>
-                  <div className="bg-[#FDFCF8] border border-stone-100 rounded-3xl p-3 h-64">
+                  <div className="bg-[#FDFCF8] border border-stone-300 rounded-3xl p-3 h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={analyticsData?.latency_trends || latencyChartData}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#f0ece4" />
@@ -461,7 +461,7 @@ export default function AdminPanel() {
                       value={logSearch}
                       onChange={(e) => setLogSearch(e.target.value)}
                       placeholder="Search logs..."
-                      className="w-full py-2 pl-9 pr-3 text-sm rounded-full bg-stone-50 border border-stone-200"
+                      className="w-full py-2 pl-9 pr-3 text-sm rounded-full bg-stone-50 border border-stone-300"
                     />
                   </div>
 
