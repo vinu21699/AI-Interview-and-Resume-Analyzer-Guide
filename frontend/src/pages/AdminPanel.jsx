@@ -4,13 +4,30 @@ import { useNotification } from '../context/NotificationContext';
 import api from '../services/api';
 import {
   ShieldCheck, Users, FileText, Mic, Code2, Trash2, Search,
-  CheckCircle2, Server, Database, Cpu, RefreshCw
+  CheckCircle2, Server, Database, Cpu, RefreshCw, Activity
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   AreaChart, Area
 } from 'recharts';
+
+const TenebrismChartTooltip = ({ active, payload, label }) => {
+  if (!active || !payload || !payload.length) return null;
+  return (
+    <div className="tenebrism-card rounded-2xl px-3.5 py-2.5 border border-[rgba(220,169,91,0.3)] shadow-2xl">
+      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#DCA95B] mb-1">
+        {label}
+      </p>
+      {payload.map((entry, idx) => (
+        <div key={idx} className="flex items-center justify-between gap-4 text-xs text-[#F5EFE6]">
+          <span className="text-[#9E8F7B]">{entry.name || entry.dataKey}:</span>
+          <span className="font-mono font-semibold text-[#FAE1B4]">{entry.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 export default function AdminPanel() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -39,7 +56,7 @@ export default function AdminPanel() {
         api.get('/admin/analytics').catch(() => null)
       ]);
       setStats(resStats.data);
-      setUsers(resUsers.data);
+      setUsers(Array.isArray(resUsers.data) ? resUsers.data : []);
       if (resAnalytics?.data) {
         setAnalyticsData(resAnalytics.data);
       }
@@ -62,21 +79,24 @@ export default function AdminPanel() {
   };
 
   const filteredUsers = users.filter((u) => {
+    const q = userSearch.toLowerCase();
     const matchesSearch =
-      u.name.toLowerCase().includes(userSearch.toLowerCase()) ||
-      u.email.toLowerCase().includes(userSearch.toLowerCase()) ||
-      (u.preferred_job_role || '').toLowerCase().includes(userSearch.toLowerCase());
-    
-    if (roleFilter === 'ADMIN') return matchesSearch && (u.is_admin || u.email?.includes('admin'));
-    if (roleFilter === 'CANDIDATE') return matchesSearch && !u.is_admin && !u.email?.includes('admin');
+      (u?.name || '').toLowerCase().includes(q) ||
+      (u?.email || '').toLowerCase().includes(q) ||
+      (u?.preferred_job_role || '').toLowerCase().includes(q);
+
+    const isAdminUser = Boolean(u?.is_admin || u?.email?.includes('admin'));
+    if (roleFilter === 'ADMIN') return matchesSearch && isAdminUser;
+    if (roleFilter === 'CANDIDATE') return matchesSearch && !isAdminUser;
     return matchesSearch;
   });
 
   const filteredLogs = (stats?.system_logs || []).filter((log) => {
-    const matchesSev = logFilter === 'ALL' || log.level.toUpperCase() === logFilter;
+    const matchesSev = logFilter === 'ALL' || (log?.level || '').toUpperCase() === logFilter;
+    const q = logSearch.toLowerCase();
     const matchesSearch =
-      log.action.toLowerCase().includes(logSearch.toLowerCase()) ||
-      log.details.toLowerCase().includes(logSearch.toLowerCase());
+      (log?.action || '').toLowerCase().includes(q) ||
+      (log?.details || '').toLowerCase().includes(q);
     return matchesSev && matchesSearch;
   });
 
@@ -101,24 +121,26 @@ export default function AdminPanel() {
   ];
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
-            <ShieldCheck className="w-3.5 h-3.5" />
+      <div className="tenebrism-card rounded-[28px] p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[rgba(220,169,91,0.1)] border border-[rgba(220,169,91,0.28)] text-[#FAE1B4] text-[10px] font-mono uppercase tracking-[0.2em]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#DCA95B]" />
             <span>Platform Administration</span>
           </div>
-          <h1 className="text-2xl font-semibold text-white tracking-tight">System control panel</h1>
-          <p className="text-sm text-slate-400 max-w-2xl leading-relaxed">
-            User directory governance, database audit logging, and service health monitoring.
+          <h1 className="font-display tenebrism-title text-3xl sm:text-4xl font-semibold tracking-tight">
+            System Control Panel
+          </h1>
+          <p className="text-sm text-[#9E8F7B] max-w-2xl leading-relaxed">
+            User directory governance, telemetry analytics, database audit logging, and service health monitoring.
           </p>
         </div>
 
         <button
           onClick={fetchAdminData}
           disabled={loading}
-          className="px-3.5 py-2 rounded-lg bg-[#232325] hover:bg-[#2c2c30] text-xs font-medium text-slate-300 border border-white/[0.08] flex items-center gap-2 self-start md:self-auto shrink-0 transition-colors"
+          className="btn-3d-gold px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 self-start md:self-auto shrink-0"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh metrics</span>
@@ -126,7 +148,7 @@ export default function AdminPanel() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 border-b border-white/[0.08] pb-1 overflow-x-auto text-xs font-medium">
+      <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
         {[
           { id: 'overview', label: 'Overview' },
           { id: 'users', label: 'User Directory' },
@@ -136,10 +158,8 @@ export default function AdminPanel() {
           <button
             key={tab.id}
             onClick={() => setSearchParams({ tab: tab.id })}
-            className={`px-3 py-1.5 rounded-md transition-colors ${
-              activeTab === tab.id
-                ? 'bg-[#232325] text-white border border-white/[0.08]'
-                : 'text-slate-400 hover:text-white'
+            className={`px-5 py-2 rounded-full text-xs font-medium shrink-0 ${
+              activeTab === tab.id ? 'btn-3d-gold font-semibold' : 'btn-3d-obsidian text-[#C5B8A8]'
             }`}
           >
             {tab.label}
@@ -148,8 +168,8 @@ export default function AdminPanel() {
       </div>
 
       {loading ? (
-        <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-12 text-center text-slate-500 text-xs flex items-center justify-center gap-2">
-          <span className="w-4 h-4 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin"></span>
+        <div className="tenebrism-card rounded-[26px] p-12 text-center text-[#9E8F7B] text-xs flex items-center justify-center gap-2.5">
+          <span className="w-4 h-4 rounded-full border-2 border-[#DCA95B] border-t-transparent animate-spin"></span>
           <span>Loading system diagnostics...</span>
         </div>
       ) : (
@@ -157,83 +177,64 @@ export default function AdminPanel() {
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-              {/* Stats Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-4 space-y-1.5">
-                  <div className="flex items-center justify-between text-slate-400 text-xs">
-                    <span className="font-mono text-[11px] uppercase">Registered users</span>
-                    <Users className="w-3.5 h-3.5 text-slate-400" />
+                <div className="tenebrism-card rounded-[22px] p-5 space-y-1.5">
+                  <div className="flex items-center justify-between text-[#9E8F7B] text-xs">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em]">Registered users</span>
+                    <Users className="w-4 h-4 text-[#DCA95B]" />
                   </div>
-                  <div className="text-2xl font-mono font-semibold text-white tabular-nums">{stats?.total_users || 0}</div>
-                  <span className="text-[10px] text-slate-500">Active accounts</span>
+                  <div className="font-display text-3xl font-semibold text-[#FAE1B4] tabular-nums">{stats?.total_users || 0}</div>
+                  <span className="text-[11px] text-[#7D6E5D]">Active accounts</span>
                 </div>
 
-                <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-4 space-y-1.5">
-                  <div className="flex items-center justify-between text-slate-400 text-xs">
-                    <span className="font-mono text-[11px] uppercase">Resumes analyzed</span>
-                    <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="tenebrism-card rounded-[22px] p-5 space-y-1.5">
+                  <div className="flex items-center justify-between text-[#9E8F7B] text-xs">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em]">Resumes analyzed</span>
+                    <FileText className="w-4 h-4 text-[#8CE0A7]" />
                   </div>
-                  <div className="text-2xl font-mono font-semibold text-white tabular-nums">{stats?.total_resumes_analyzed || 0}</div>
-                  <span className="text-[10px] text-slate-500">ATS parsing jobs</span>
+                  <div className="font-display text-3xl font-semibold text-[#F5EFE6] tabular-nums">{stats?.total_resumes_analyzed || 0}</div>
+                  <span className="text-[11px] text-[#7D6E5D]">ATS parsing jobs</span>
                 </div>
 
-                <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-4 space-y-1.5">
-                  <div className="flex items-center justify-between text-slate-400 text-xs">
-                    <span className="font-mono text-[11px] uppercase">Interviews conducted</span>
-                    <Mic className="w-3.5 h-3.5 text-slate-400" />
+                <div className="tenebrism-card rounded-[22px] p-5 space-y-1.5">
+                  <div className="flex items-center justify-between text-[#9E8F7B] text-xs">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em]">Interviews conducted</span>
+                    <Mic className="w-4 h-4 text-[#DCA95B]" />
                   </div>
-                  <div className="text-2xl font-mono font-semibold text-white tabular-nums">{stats?.total_interviews_conducted || 0}</div>
-                  <span className="text-[10px] text-slate-500">Mock sessions completed</span>
+                  <div className="font-display text-3xl font-semibold text-[#F5EFE6] tabular-nums">{stats?.total_interviews_conducted || 0}</div>
+                  <span className="text-[11px] text-[#7D6E5D]">Mock sessions completed</span>
                 </div>
 
-                <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-4 space-y-1.5">
-                  <div className="flex items-center justify-between text-slate-400 text-xs">
-                    <span className="font-mono text-[11px] uppercase">Coding tests</span>
-                    <Code2 className="w-3.5 h-3.5 text-slate-400" />
+                <div className="tenebrism-card rounded-[22px] p-5 space-y-1.5">
+                  <div className="flex items-center justify-between text-[#9E8F7B] text-xs">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em]">Coding tests</span>
+                    <Code2 className="w-4 h-4 text-[#DCA95B]" />
                   </div>
-                  <div className="text-2xl font-mono font-semibold text-white tabular-nums">{stats?.total_coding_tests || 0}</div>
-                  <span className="text-[10px] text-slate-500">Sandbox submissions</span>
+                  <div className="font-display text-3xl font-semibold text-[#F5EFE6] tabular-nums">{stats?.total_coding_tests || 0}</div>
+                  <span className="text-[11px] text-[#7D6E5D]">Sandbox submissions</span>
                 </div>
               </div>
 
-              {/* Service Health */}
-              <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-3">
-                <h3 className="text-xs font-medium text-white uppercase tracking-wider flex items-center gap-2">
-                  <Server className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Infrastructure status</span>
+              <div className="tenebrism-card rounded-[26px] p-6 space-y-4">
+                <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-[#DCA95B] flex items-center gap-2">
+                  <Server className="w-4 h-4" />
+                  <span>Infrastructure Status</span>
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                  <div className="p-3 rounded-lg bg-[#141415] border border-white/[0.08] space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-slate-300">FastAPI backend</span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  {[
+                    { name: 'FastAPI backend', detail: 'Port 8000 · operational' },
+                    { name: 'Google Gemini API', detail: 'Verified · operational' },
+                    { name: 'SQLite database', detail: 'Local · healthy' },
+                    { name: 'Auth & RBAC guard', detail: 'JWT security active' },
+                  ].map((svc) => (
+                    <div key={svc.name} className="tenebrism-well rounded-2xl p-3.5 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-[#F5EFE6]">{svc.name}</span>
+                        <span className="w-2 h-2 rounded-full bg-[#5FA876] shadow-[0_0_8px_rgba(95,168,118,0.6)]"></span>
+                      </div>
+                      <p className="text-[11px] text-[#9E8F7B] font-mono">{svc.detail}</p>
                     </div>
-                    <p className="text-[11px] text-slate-500 font-mono">Port 8000 · operational</p>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-[#141415] border border-white/[0.08] space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-slate-300">Google Gemini API</span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 font-mono">Verified · operational</p>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-[#141415] border border-white/[0.08] space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-slate-300">SQLite database</span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 font-mono">Local · healthy</p>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-[#141415] border border-white/[0.08] space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-slate-300">Auth & RBAC guard</span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 font-mono">JWT security active</p>
-                  </div>
+                  ))}
                 </div>
               </div>
             </motion.div>
@@ -242,32 +243,32 @@ export default function AdminPanel() {
           {/* TAB 2: USER DIRECTORY */}
           {activeTab === 'users' && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-              <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-4">
+              <div className="tenebrism-card rounded-[26px] p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h3 className="text-xs font-medium text-white uppercase tracking-wider flex items-center gap-2">
-                    <Users className="w-3.5 h-3.5 text-slate-400" />
+                  <h3 className="text-xs font-mono text-[#DCA95B] uppercase tracking-[0.2em] flex items-center gap-2">
+                    <Users className="w-4 h-4" />
                     <span>User directory ({filteredUsers.length})</span>
                   </h3>
 
                   <div className="flex flex-col sm:flex-row items-center gap-2">
                     <div className="relative w-full sm:w-56">
-                      <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+                      <Search className="w-3.5 h-3.5 text-[#9E8F7B] absolute left-3 top-2.5" />
                       <input
                         type="text"
                         value={userSearch}
                         onChange={(e) => setUserSearch(e.target.value)}
                         placeholder="Search users..."
-                        className="w-full bg-[#141415] border border-white/[0.08] rounded-lg py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-slate-600 focus:outline-none"
+                        className="w-full rounded-full py-1.5 pl-9 pr-3 text-xs"
                       />
                     </div>
 
-                    <div className="flex items-center gap-1 bg-[#141415] p-1 rounded-lg border border-white/[0.08]">
+                    <div className="flex items-center gap-1.5">
                       {['ALL', 'ADMIN', 'CANDIDATE'].map((rf) => (
                         <button
                           key={rf}
                           onClick={() => setRoleFilter(rf)}
-                          className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
-                            roleFilter === rf ? 'bg-[#232325] text-white' : 'text-slate-400 hover:text-white'
+                          className={`px-3 py-1.5 rounded-full text-[10px] font-mono ${
+                            roleFilter === rf ? 'btn-3d-gold font-bold' : 'btn-3d-obsidian text-[#C5B8A8]'
                           }`}
                         >
                           {rf}
@@ -280,7 +281,7 @@ export default function AdminPanel() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-white/[0.06] text-slate-400 font-mono text-[11px] uppercase">
+                      <tr className="border-b border-[rgba(220,169,91,0.14)] text-[#9E8F7B] font-mono text-[11px] uppercase">
                         <th className="p-2.5">ID</th>
                         <th className="p-2.5">Name</th>
                         <th className="p-2.5">Email</th>
@@ -289,18 +290,20 @@ export default function AdminPanel() {
                         <th className="p-2.5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.04]">
+                    <tbody className="divide-y divide-[rgba(220,169,91,0.08)]">
                       {filteredUsers.map((u) => {
                         const userIsAdmin = u.is_admin || u.email?.includes('admin');
                         return (
-                          <tr key={u.id} className="hover:bg-[#141415] transition-colors">
-                            <td className="p-2.5 text-slate-500 font-mono">#{u.id}</td>
-                            <td className="p-2.5 font-medium text-white">{u.name}</td>
-                            <td className="p-2.5 text-slate-400 font-mono text-[11px]">{u.email}</td>
-                            <td className="p-2.5 text-slate-300">{u.preferred_job_role || 'Software Engineer'}</td>
+                          <tr key={u.id} className="hover:bg-[rgba(220,169,91,0.04)] transition-colors">
+                            <td className="p-2.5 text-[#7D6E5D] font-mono">#{u.id}</td>
+                            <td className="p-2.5 font-medium text-[#F5EFE6]">{u.name}</td>
+                            <td className="p-2.5 text-[#9E8F7B] font-mono text-[11px]">{u.email}</td>
+                            <td className="p-2.5 text-[#D2C5B4]">{u.preferred_job_role || 'Software Engineer'}</td>
                             <td className="p-2.5">
-                              <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono ${
-                                userIsAdmin ? 'bg-[#232325] text-amber-400 border border-amber-500/20' : 'bg-[#141415] text-slate-400 border border-white/[0.08]'
+                              <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono ${
+                                userIsAdmin
+                                  ? 'bg-[rgba(220,169,91,0.14)] text-[#FAE1B4] border border-[rgba(220,169,91,0.3)]'
+                                  : 'bg-[rgba(255,255,255,0.04)] text-[#9E8F7B] border border-[rgba(255,255,255,0.08)]'
                               }`}>
                                 {userIsAdmin ? 'Admin' : 'Candidate'}
                               </span>
@@ -308,7 +311,7 @@ export default function AdminPanel() {
                             <td className="p-2.5 text-right">
                               <button
                                 onClick={() => handleDeleteUser(u.id)}
-                                className="p-1 rounded text-slate-500 hover:text-white hover:bg-[#232325] transition-colors"
+                                className="btn-3d-crimson p-1.5 rounded-full"
                                 title="Delete user"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -329,86 +332,92 @@ export default function AdminPanel() {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
               {/* Telemetry KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-4 space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 uppercase">
+                <div className="tenebrism-card rounded-[22px] p-5 space-y-1">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#9E8F7B] uppercase tracking-[0.16em]">
                     <span>System health</span>
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span className="w-2 h-2 rounded-full bg-[#5FA876] animate-pulse"></span>
                   </div>
-                  <div className="text-xl font-mono font-semibold text-emerald-400">
+                  <div className="font-display text-2xl font-semibold text-[#8CE0A7]">
                     {analyticsData?.kpis?.system_health || 'Operational'}
                   </div>
-                  <span className="text-[10px] text-slate-500">Uptime: {analyticsData?.kpis?.api_uptime || '99.98%'}</span>
+                  <span className="text-[11px] text-[#7D6E5D]">Uptime: {analyticsData?.kpis?.api_uptime || '99.98%'}</span>
                 </div>
 
-                <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-4 space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 uppercase">
+                <div className="tenebrism-card rounded-[22px] p-5 space-y-1">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#9E8F7B] uppercase tracking-[0.16em]">
                     <span>Avg API latency</span>
-                    <Cpu className="w-3.5 h-3.5 text-slate-400" />
+                    <Cpu className="w-3.5 h-3.5 text-[#DCA95B]" />
                   </div>
-                  <div className="text-xl font-mono font-semibold text-white">
+                  <div className="font-display text-2xl font-semibold text-[#FAE1B4]">
                     {analyticsData?.kpis?.avg_latency_ms || 125} ms
                   </div>
-                  <span className="text-[10px] text-slate-500">Gemini 2.5 Flash gateway</span>
+                  <span className="text-[11px] text-[#7D6E5D]">Gemini 2.5 Flash gateway</span>
                 </div>
 
-                <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-4 space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 uppercase">
+                <div className="tenebrism-card rounded-[22px] p-5 space-y-1">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#9E8F7B] uppercase tracking-[0.16em]">
                     <span>Platform throughput</span>
-                    <Activity className="w-3.5 h-3.5 text-slate-400" />
+                    <Activity className="w-3.5 h-3.5 text-[#DCA95B]" />
                   </div>
-                  <div className="text-xl font-mono font-semibold text-white">
+                  <div className="font-display text-2xl font-semibold text-[#F5EFE6]">
                     {(stats?.total_resumes_analyzed || 0) + (stats?.total_interviews_conducted || 0) + (stats?.total_coding_tests || 0)} ops
                   </div>
-                  <span className="text-[10px] text-slate-500">Total pipeline evaluations</span>
+                  <span className="text-[11px] text-[#7D6E5D]">Total pipeline evaluations</span>
                 </div>
 
-                <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-4 space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 uppercase">
+                <div className="tenebrism-card rounded-[22px] p-5 space-y-1">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#9E8F7B] uppercase tracking-[0.16em]">
                     <span>Active directory</span>
-                    <Users className="w-3.5 h-3.5 text-slate-400" />
+                    <Users className="w-3.5 h-3.5 text-[#8CE0A7]" />
                   </div>
-                  <div className="text-xl font-mono font-semibold text-emerald-400">
+                  <div className="font-display text-2xl font-semibold text-[#8CE0A7]">
                     {stats?.total_users || 0} registered
                   </div>
-                  <span className="text-[10px] text-slate-500">SQLite active connection pool</span>
+                  <span className="text-[11px] text-[#7D6E5D]">SQLite active connection pool</span>
                 </div>
               </div>
 
               {/* Charts Section */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-3">
-                  <h3 className="text-xs font-medium text-white uppercase tracking-wider flex items-center gap-2">
-                    <Activity className="w-3.5 h-3.5 text-slate-400" />
+                <div className="tenebrism-card rounded-[26px] p-6 space-y-4">
+                  <h3 className="text-xs font-mono text-[#DCA95B] uppercase tracking-[0.18em] flex items-center gap-2">
+                    <Activity className="w-4 h-4" />
                     <span>Weekly feature usage</span>
                   </h3>
-                  <div className="h-60">
+                  <div className="tenebrism-well rounded-2xl p-3 h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={analyticsData?.usage_trends || usageChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#232325" />
-                        <XAxis dataKey="name" stroke="#6b7280" tick={{ fontSize: 10, fontFamily: 'monospace' }} />
-                        <YAxis stroke="#6b7280" tick={{ fontSize: 10, fontFamily: 'monospace' }} />
-                        <Tooltip contentStyle={{ backgroundColor: '#141415', borderColor: 'rgba(255,255,255,0.08)', borderRadius: '8px', fontSize: '11px', color: '#fff' }} />
-                        <Bar dataKey="Resumes" fill="#10b981" radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Interviews" fill="#232325" stroke="rgba(255,255,255,0.2)" strokeWidth={1} radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Coding" fill="#374151" radius={[3, 3, 0, 0]} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(220,169,91,0.1)" />
+                        <XAxis dataKey="name" stroke="#9E8F7B" tick={{ fontSize: 10, fontFamily: 'JetBrains Mono' }} />
+                        <YAxis stroke="#9E8F7B" tick={{ fontSize: 10, fontFamily: 'JetBrains Mono' }} />
+                        <Tooltip content={<TenebrismChartTooltip />} />
+                        <Bar dataKey="Resumes" fill="#DCA95B" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="Interviews" fill="#5FA876" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="Coding" fill="#7D6E5D" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
 
-                <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-3">
-                  <h3 className="text-xs font-medium text-white uppercase tracking-wider flex items-center gap-2">
-                    <Cpu className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="tenebrism-card rounded-[26px] p-6 space-y-4">
+                  <h3 className="text-xs font-mono text-[#DCA95B] uppercase tracking-[0.18em] flex items-center gap-2">
+                    <Cpu className="w-4 h-4" />
                     <span>API response time (ms)</span>
                   </h3>
-                  <div className="h-60">
+                  <div className="tenebrism-well rounded-2xl p-3 h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={analyticsData?.latency_trends || latencyChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#232325" />
-                        <XAxis dataKey="time" stroke="#6b7280" tick={{ fontSize: 10, fontFamily: 'monospace' }} />
-                        <YAxis stroke="#6b7280" tick={{ fontSize: 10, fontFamily: 'monospace' }} />
-                        <Tooltip contentStyle={{ backgroundColor: '#141415', borderColor: 'rgba(255,255,255,0.08)', borderRadius: '8px', fontSize: '11px', color: '#fff' }} />
-                        <Area type="monotone" dataKey="Latency" stroke="#10b981" fill="#10b98115" strokeWidth={1.5} />
+                        <defs>
+                          <linearGradient id="adminLatencyGold" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#DCA95B" stopOpacity={0.45} />
+                            <stop offset="95%" stopColor="#DCA95B" stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(220,169,91,0.1)" />
+                        <XAxis dataKey="time" stroke="#9E8F7B" tick={{ fontSize: 10, fontFamily: 'JetBrains Mono' }} />
+                        <YAxis stroke="#9E8F7B" tick={{ fontSize: 10, fontFamily: 'JetBrains Mono' }} />
+                        <Tooltip content={<TenebrismChartTooltip />} />
+                        <Area type="monotone" dataKey="Latency" stroke="#DCA95B" fill="url(#adminLatencyGold)" strokeWidth={2} />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -416,13 +425,13 @@ export default function AdminPanel() {
               </div>
 
               {/* Subsystems Health Matrix */}
-              <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-medium text-white uppercase tracking-wider flex items-center gap-2">
-                    <Server className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="tenebrism-card rounded-[26px] p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs font-mono text-[#DCA95B] uppercase tracking-[0.18em] flex items-center gap-2">
+                    <Server className="w-4 h-4" />
                     <span>Core Subsystems & Runtime Telemetry</span>
                   </h3>
-                  <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1.5">
+                  <span className="text-[11px] font-mono text-[#8CE0A7] flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     All 6 services nominal
                   </span>
@@ -437,16 +446,16 @@ export default function AdminPanel() {
                     { name: 'SQLite Database Engine', status: 'Operational', latency_ms: 6, uptime: '100.00%' },
                     { name: 'Auth JWT Token Engine', status: 'Operational', latency_ms: 4, uptime: '100.00%' },
                   ]).map((svc, idx) => (
-                    <div key={idx} className="p-3.5 rounded-lg bg-[#141415] border border-white/[0.08] space-y-1.5">
+                    <div key={idx} className="tenebrism-well rounded-2xl p-4 space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-slate-200 font-medium">{svc.name}</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <span className="text-[#F5EFE6] font-medium">{svc.name}</span>
+                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[rgba(95,168,118,0.16)] text-[#8CE0A7] border border-[rgba(95,168,118,0.3)]">
                           {svc.status}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] font-mono text-slate-500">
-                        <span>Latency: <strong className="text-slate-300 font-normal">{svc.latency_ms}ms</strong></span>
-                        <span>Uptime: <strong className="text-slate-300 font-normal">{svc.uptime}</strong></span>
+                      <div className="flex items-center justify-between text-[11px] font-mono text-[#9E8F7B]">
+                        <span>Latency: <strong className="text-[#FAE1B4] font-normal">{svc.latency_ms}ms</strong></span>
+                        <span>Uptime: <strong className="text-[#FAE1B4] font-normal">{svc.uptime}</strong></span>
                       </div>
                     </div>
                   ))}
@@ -458,32 +467,32 @@ export default function AdminPanel() {
           {/* TAB 4: AUDIT LOGS */}
           {activeTab === 'logs' && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-              <div className="bg-[#19191b] border border-white/[0.08] rounded-xl p-5 space-y-4">
+              <div className="tenebrism-card rounded-[26px] p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h3 className="text-xs font-medium text-white uppercase tracking-wider flex items-center gap-2">
-                    <Database className="w-3.5 h-3.5 text-slate-400" />
+                  <h3 className="text-xs font-mono text-[#DCA95B] uppercase tracking-[0.2em] flex items-center gap-2">
+                    <Database className="w-4 h-4" />
                     <span>Audit logs ({filteredLogs.length})</span>
                   </h3>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <div className="relative w-full sm:w-56">
-                      <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+                      <Search className="w-3.5 h-3.5 text-[#9E8F7B] absolute left-3 top-2.5" />
                       <input
                         type="text"
                         value={logSearch}
                         onChange={(e) => setLogSearch(e.target.value)}
                         placeholder="Search logs..."
-                        className="w-full bg-[#141415] border border-white/[0.08] rounded-lg py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-slate-600 focus:outline-none"
+                        className="w-full rounded-full py-1.5 pl-9 pr-3 text-xs"
                       />
                     </div>
 
-                    <div className="flex items-center gap-1 bg-[#141415] p-1 rounded-lg border border-white/[0.08]">
+                    <div className="flex items-center gap-1.5">
                       {['ALL', 'INFO', 'WARN', 'ERROR'].map((lvl) => (
                         <button
                           key={lvl}
                           onClick={() => setLogFilter(lvl)}
-                          className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
-                            logFilter === lvl ? 'bg-[#232325] text-white' : 'text-slate-400 hover:text-white'
+                          className={`px-3 py-1.5 rounded-full text-[10px] font-mono ${
+                            logFilter === lvl ? 'btn-3d-gold font-bold' : 'btn-3d-obsidian text-[#C5B8A8]'
                           }`}
                         >
                           {lvl}
@@ -493,26 +502,26 @@ export default function AdminPanel() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5 font-mono text-xs">
+                <div className="space-y-2 font-mono text-xs">
                   {filteredLogs.length === 0 ? (
-                    <div className="p-8 text-center text-slate-500 text-xs">No matching audit logs.</div>
+                    <div className="p-8 text-center text-[#9E8F7B] text-xs">No matching audit logs.</div>
                   ) : (
                     filteredLogs.map((log, idx) => (
-                      <div key={idx} className="p-2.5 rounded-lg bg-[#141415] border border-white/[0.08] flex items-center justify-between text-slate-300">
-                        <div className="flex items-center gap-2.5">
-                          <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono uppercase ${
+                      <div key={idx} className="tenebrism-well rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-[#D2C5B4]">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-mono uppercase ${
                             log.level === 'error'
-                              ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                              ? 'bg-[rgba(163,56,42,0.2)] text-[#E88577] border border-[rgba(163,56,42,0.4)]'
                               : log.level === 'warn'
-                              ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                              : 'bg-[#232325] text-slate-300 border border-white/[0.08]'
+                              ? 'bg-[rgba(220,169,91,0.16)] text-[#FAE1B4] border border-[rgba(220,169,91,0.3)]'
+                              : 'bg-[rgba(95,168,118,0.14)] text-[#8CE0A7] border border-[rgba(95,168,118,0.28)]'
                           }`}>
                             {log.level}
                           </span>
-                          <span className="font-semibold text-white">{log.action}:</span>
-                          <span className="text-slate-400">{log.details}</span>
+                          <span className="font-semibold text-[#F5EFE6]">{log.action}:</span>
+                          <span className="text-[#9E8F7B]">{log.details}</span>
                         </div>
-                        <span className="text-[10px] text-slate-500 shrink-0 ml-4">{log.created_at}</span>
+                        <span className="text-[10px] text-[#7D6E5D] shrink-0">{log.created_at}</span>
                       </div>
                     ))
                   )}
