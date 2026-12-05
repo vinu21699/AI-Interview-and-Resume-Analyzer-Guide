@@ -162,7 +162,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFCF8] text-[#292524] font-sans antialiased overflow-x-clip relative">
+    <div className="min-h-screen workspace-softly-bg text-[#292524] font-sans antialiased overflow-x-clip relative">
       {/* Global Analog Grain Overlay */}
       <div className="softly-grain-overlay" aria-hidden="true" />
 

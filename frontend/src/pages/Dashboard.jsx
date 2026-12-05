@@ -46,6 +46,12 @@ const CircularReadinessRing = ({ score = 0, size = 150, strokeWidth = 10 }) => {
       style={{ width: size, height: size }}
     >
       <svg width={size} height={size} className="-rotate-90 relative z-10">
+        <defs>
+          <linearGradient id="tailoredRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#3D6B52" />
+            <stop offset="100%" stopColor="#C2A47E" />
+          </linearGradient>
+        </defs>
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -59,7 +65,7 @@ const CircularReadinessRing = ({ score = 0, size = 150, strokeWidth = 10 }) => {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#C9B393"
+          stroke="url(#tailoredRingGradient)"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}

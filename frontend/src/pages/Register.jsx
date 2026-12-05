@@ -42,7 +42,7 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFCF8] text-[#292524] flex items-center justify-center p-6 relative overflow-hidden">
+    <div className="min-h-screen workspace-softly-bg text-[#292524] flex items-center justify-center p-6 relative overflow-hidden">
       <div className="softly-grain-overlay" aria-hidden="true" />
       <div className="pointer-events-none absolute top-10 left-1/4 w-96 h-96 rounded-full bg-[#E8EFE8] opacity-70 blur-[90px] animate-floatBlob" />
       <div className="pointer-events-none absolute bottom-10 right-1/4 w-96 h-96 rounded-full bg-[#F2EAE0] opacity-60 blur-[90px] animate-floatBlobAlt" />
